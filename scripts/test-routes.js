@@ -14,6 +14,7 @@ for(const [key,id] of [['mahzam',2],['azwa',4],['cg',3]]){
 }
 for(const [page,params,path] of cases){assert.equal(routes.url(page,params),path);const parsed=routes.read(path);assert.equal(parsed.page,page,path);assert.equal(routes.url(parsed.page,parsed.params),path,'round trip '+path);}
 const filtered=routes.url('reports',{reportTab:'azwa',period:'custom',from:'2026-11-01',to:'2026-11-30',emp:9});assert.equal(routes.read(filtered).params.emp,9);assert.equal(routes.read(filtered).params.reportTab,'azwa');
+const searched=routes.url('evaluations',{dept:2,page:3,q:'#123 محزم'});assert.equal(routes.read(searched).params.page,3);assert.equal(routes.read(searched).params.q,'#123 محزم');assert.equal(routes.url('evaluations',routes.read(searched).params),searched);
 assert.equal(routes.read('/azwa/evaluations?dept=2&section=mahzam').params.dept,4,'path department takes precedence');
 assert(!routes.url('evaluations',{dept:4,password:'x',token:'y'}).includes('password'));
 for(const path of ['https://bad.invalid','//bad.invalid','/\\bad.invalid','/missing','/azwa/evaluations/nope','/admin/users/not-real'])assert.equal(routes.read(path).page,'not-found',path);
@@ -23,7 +24,7 @@ setURL('/login?next=https%3A%2F%2Fevil.invalid');assert.equal(routes.initial().p
 setURL('/');routes.commit('dashboard',{},'replace');routes.commit('evaluations',{dept:2});const before=entries.length;routes.commit('evaluations',{dept:2});assert.equal(entries.length,before,'refresh must not add history entries');
 routes.commit('evaluations',{dept:4});history.go(-1);assert.equal(navigations.at(-1)[1].dept,2);routes.commit(...navigations.at(-1).slice(0,2),'none');
 dirty=true;allowLeave=false;const original=location.pathname;history.go(-1);assert.equal(location.pathname,original,'cancel browser back preserves form and URL');dirty=false;
-setURL('/azwa/evaluations/new');assert.equal(routes.url('evaluations'),'/azwa/evaluations','form cancel stays in its department');setURL('/');
+setURL('/azwa/evaluations/new');assert.equal(routes.url('evaluations'),'/evaluations','explicit all-department link remains unscoped');setURL('/');
 // Retryable, deduplicated lazy module loading; unknown routes need no module.
 const scripts=[],timers=[];const w={MIYAR_PAGE_MANIFEST:{evaluations:{name:'renderEvaluations',dependencies:[]}}};const loader={window:w,Map,Set,Promise,encodeURIComponent,setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},document:{querySelector:()=>({dataset:{pagesSource:'/js/04-pages.js?v=136'}}),createElement:()=>({remove(){}}),head:{appendChild:s=>scripts.push(s)}}};vm.createContext(loader);vm.runInContext(fs.readFileSync('public/js/page-loader.js','utf8'),loader);
 (async()=>{

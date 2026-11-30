@@ -43,9 +43,29 @@ await db.exec(await readFile('security-migration/82_section_reads.sql','utf8'));
 await db.exec(await readFile('security-migration/78_scoped_reads.sql','utf8'));
 await db.exec(`ALTER TABLE evaluations ADD week_start date, ADD week_end date, ADD supervisor_action text, ADD supervisor_action_other text, ADD supervisor_notes text, ADD supervisor_action_at timestamptz, ADD supervisor_action_by_name text, ADD approved boolean, ADD approved_at timestamptz, ADD approved_by bigint;`);
 await db.exec(await readFile('security-migration/83_navigation_performance.sql','utf8'));
+await db.exec(`CREATE TABLE departments(id bigint PRIMARY KEY,name text);
+ INSERT INTO departments VALUES(2,'Mahzam'),(3,'Creative Gene');
+ ALTER TABLE users ADD job_title text;
+ UPDATE users SET job_title='Designer' WHERE id=5;`);
+await db.exec(await readFile('security-migration/84_paged_evaluation_list.sql','utf8'));
 const read=async(token,table,filters=[],order='id',asc=true,offset=0,limit=1000)=>(await db.query('select read_scoped_data($1,$2,$3,$4,$5,$6,$7) as v',[token,table,JSON.stringify(filters),order,asc,offset,limit])).rows[0].v;
 const eq=(a,b)=>{assert.deepEqual(a,b);checks++};
 const section=async(token,kind,offset=0,limit=4000)=>(await db.query('select read_section_page($1,$2,$3,$4) as v',[token,kind,offset,limit])).rows[0].v;
+const list=async(token,dept=null,search='',offset=0,limit=10,ids=null)=>(await db.query('select read_evaluation_list($1,$2,$3,$4,$5,$6) as v',[token,dept,search,offset,limit,ids])).rows[0].v;
+eq((await list('1')).total,3);
+eq((await list('1',null,'',0,1)).rows.map(e=>e.id),[12]);
+eq((await list('1',null,'',1,1)).rows.map(e=>e.id),[11]);
+eq((await list('1',3)).total,1);
+eq((await list('3',3)).total,0);
+eq((await list('4')).rows.map(e=>e.id),[10]);
+eq((await list('1',null,'Designer')).rows.map(e=>e.id),[11]);
+eq((await list('1',null,'#10')).rows.map(e=>e.id),[10]);
+eq((await list('1',null,"' OR true--")).total,0);
+eq((await list('1',null,'',0,10,[10,12])).total,2);
+eq((await list('4',null,'',0,10,[11])).total,0);
+eq((await list('1',null,'',0,10,[])).total,0);
+eq((await list('1')).rows[0].template_snapshot,undefined);
+for(const args of [['bad'],['7'],['1',null,'',-1],['1',null,'',0,1001],['1',null,'x'.repeat(201)]]){await assert.rejects(list(...args));checks++;}
 for (const token of ['1','2','3','4','5','6']) {
  const records=await read(token,'evaluations');
  eq((await section(token,'evaluation_list')).map(x=>x.id),records.map(x=>x.id));
@@ -77,6 +97,7 @@ await db.exec(await readFile('security-migration/80_close_public_reads.sql','utf
 await db.exec('set role anon');
 for(const table of ['users','users_public','evaluations','notifications','objections','audit_logs']) {await assert.rejects(db.query('select id from '+table));checks++;}
 eq((await read('4','evaluations')).length,1);
+eq((await list('4')).total,1);
 await assert.rejects(read('bad','evaluations'));checks++;
 await db.exec('reset role');
 await db.close();console.log(`Scoped reads: ${checks} checks passed (roles, filters, directory privacy, injection rejection, column grants and anonymous denial)`);

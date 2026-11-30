@@ -1,7 +1,7 @@
 'use strict';
 window.PageModules = (() => {
   const pending=new Map(), manifest=window.MIYAR_PAGE_MANIFEST || {};
-  const version=document.querySelector('script[data-pages-source]')?.dataset.pagesSource.split('?v=')[1] || '136';
+  const version=document.querySelector('script[data-pages-source]')?.dataset.pagesSource.split('?v=')[1] || '137';
   function ready(page,seen=new Set()) {
     if(!manifest[page]||seen.has(page))return true;seen.add(page);
     return typeof window[manifest[page].name]==='function' && manifest[page].dependencies.every(p=>ready(p,seen));

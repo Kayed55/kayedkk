@@ -2,8 +2,8 @@
 function renderViewEmployee(id) {
 const emp = DB.getUser(id);
 if (!emp) return '<div class="alert alert-danger">الموظف غير موجود</div>';
-const evals = DB.getEvaluations({ employee_id: id });
-const avg = DB.getAvgScore(id);
+const evals = evaluationSummaries().filter(e=>e.employee_id===id).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+const avg = evals.length ? Math.round(evals.reduce((sum,e)=>sum+Number(e.percentage||0),0)/evals.length*10)/10 : 0;
 
 const rows = evals.map(e => {
 const evr = DB.getUser(e.evaluator_id);

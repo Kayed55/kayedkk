@@ -35,6 +35,7 @@ charts = [];
 }
 
 function navigate(page, params={}, options={}) {
+if(page==='settings' && params.tab==='evals'){page='evaluations';params={};}
 const routes = window.MiyarRoutes;
 if (routes) params = routes.normalize(page, params);
 const routeVersion = ++_routeVersion;
@@ -859,7 +860,7 @@ const it = (page,icon,label) => `<div class="menu-item ${currentPage===page?'act
 // "رفع التقييم" لموظفي Creative Gene فقط (على أساس department_id لا الاسم)
 const isCgEmp = (myDeptId != null) && (myDeptId === cId || isCreativeGeneDept(myDeptId));
 const cgUp = isCgEmp ? it('cg-upload','📤','رفع تقييم') : '';
-return it('dashboard','🏠','الرئيسية') + cgUp + it('evaluations','📋','تقييماتي') + it('objections','⚖️','اعتراضاتي') + it('profile','👤','حسابي');
+return it('dashboard','🏠','الرئيسية') + cgUp + it('evaluations','📋','تقييماتي') + it('objections','⚖️','اعتراضاتي') + it('notifications','🔔','الإشعارات') + it('profile','👤','حسابي');
 }
 const aId = azwaDeptId();
 // ★ Bug#114: مشرف CG = supervisor لديه موظف واحد على الأقل في قسم CG (dept=cId) — يطابق فلتر loadCgMyTeam بالضبط
@@ -906,6 +907,8 @@ let html = `<div class="menu-item ${currentPage==='dashboard'?'active':''}" data
 html += `<div class="nav-label">الأقسام</div>`;
 sections.forEach(sec => {
 if (role === 'supervisor' && supDepts && !supDepts.has(sec.dept)) return;
+if(Perms.can('create_evaluation'))sec.items.splice(1,0,{icon:'📝',label:'تقييم جديد',nav:'new-evaluation',params:{dept:sec.dept}});
+if(sec.key==='cg')sec.items.push({icon:'📅',label:'متابعة الأسابيع',nav:'cg-week',params:{}});
 const isOpen = currentParams.section===sec.key || sec.items.some(itemActive) || window._openSections[sec.key];
 const itemsHTML = sec.items.filter(it => (!it.roles || it.roles.indexOf(role) !== -1) && (!it.show || it.show())).map(it => `<div class="menu-item ${itemActive(it)?'active':''}" data-nav="${it.nav}" data-navparams='${JSON.stringify(it.params)}' style="padding-right:38px;font-size:13px;${itemActive(it)?'background:'+sec.color+'22;border-right:3px solid '+sec.color:''}">${uiIcon(it.icon)}<span>${it.label}</span></div>`).join('');
 html += `<div class="menu-section" data-section="${sec.key}">
@@ -920,9 +923,15 @@ bottom.push(['employees','👥','إدارة الموظفين']);
 if (role==='admin' || role==='quality_officer') bottom.push(['users','🛡️','إدارة المستخدمين']);
 if (role==='admin') bottom.push(['deleted-users','🗑','المستخدمون المحذوفون']);
 if (Perms.can('view_audit_log')) bottom.push(['audit-log','📜','سجل العمليات']);
+if(role==='admin' || role==='quality_officer') {
+ bottom.push(['departments','📋','نماذج التقييم',{tab:'templates'}]);
+ bottom.push(['settings','⚙️','الإعدادات']);
+}
+if(role==='admin')bottom.push(['evaluations','✏️','إدارة جميع التقييمات']);
+bottom.push(['notifications','🔔','الإشعارات']);
 bottom.push(['profile','👤','حسابي']);
 html += `<div class="nav-label">الإدارة</div><div class="menu-item" data-nav="admin-home">${uiIcon('⚙️')}<span>صفحة الإدارة</span></div>`;
-html += bottom.map(([k,ic,lb]) => `<div class="menu-item ${currentPage===k?'active':''}" data-nav="${k}">${uiIcon(ic)}<span>${lb}</span></div>`).join('');
+html += bottom.map(([k,ic,lb,p]) => `<div class="menu-item ${currentPage===k&&(k!=='evaluations'||!currentParams.dept)&&(p?currentParams.tab===p.tab:k!=='departments'||currentParams.tab!=='templates')?'active':''}" data-nav="${k}" data-navparams='${JSON.stringify(p||{})}'>${uiIcon(ic)}<span>${lb}</span></div>`).join('');
 return html;
 }
 function availableSections() {
@@ -937,37 +946,21 @@ return Object.entries(sections).filter(([key])=>{
 function pageLink(page,params,label,cls='btn btn-secondary') {
 return `<a class="${cls}" href="${Utils.escape(MiyarRoutes.url(page,params))}" data-nav="${page}" data-navparams='${Utils.escape(JSON.stringify(params))}'>${Utils.escape(label)}</a>`;
 }
-function sectionCardsHTML() {
-return `<div class="section-links">${availableSections().map(([key,sec])=>pageLink('section-home',{section:key},sec.name,'card section-link')).join('')}</div>`;
-}
 function renderSectionHome() {
 const key=currentParams.section;
 if(!availableSections().some(([k])=>k===key))return '<div class="alert alert-danger">هذا القسم غير متاح لحسابك</div>';
-const cfg=MiyarRoutes.sections[key], dept=MiyarRoutes.dept(key), role=currentUser.role;
-const links=[['evaluations',{dept},'التقييمات']];
-if(Perms.can('create_evaluation'))links.push(['new-evaluation',{dept},'تقييم جديد']);
-links.push([key==='cg'&&['admin','quality_officer'].includes(role)?'cg-objections':'objections',{dept},'الاعتراضات']);
-if(role!=='employee')links.push(['reports',{reportTab:key},'التقارير'],['monthly-report',{dept},'التقرير الشهري'],[key==='cg'?'cg-frequent-errors':'errors-report',{dept},key==='cg'?'المعايير الأدنى أداءً':'الأخطاء المتكررة'],[key==='cg'?'cg-actions-report':'actions-report',{dept},'تقرير الإجراءات']);
-if(key==='cg') {
- if(['admin','quality_officer'].includes(role))links.push(['cg-requests',{},'طلبات التقييم']);
- if(role==='employee')links.push(['cg-upload',{},'رفع تقييم']);
- if(role==='supervisor')links.push(['cg-my-team',{},'موظفوني']);
-}
-return `<div class="page-header"><div><div class="page-title">قسم ${cfg.name}</div><div class="page-subtitle">صفحات وبيانات ${cfg.name}</div></div></div><div class="section-links">${links.map(([page,params,label])=>pageLink(page,params,label,'card section-link')).join('')}</div><div id="dash-body"><div class="card"><div class="card-body">جارٍ تحميل الإحصائيات…</div></div></div>`;
+const cfg=MiyarRoutes.sections[key];
+return `<div class="page-header"><div><div class="page-title">قسم ${cfg.name}</div><div class="page-subtitle">ملخص أداء القسم</div></div></div><div id="dash-body"><div class="card"><div class="card-body">جارٍ تحميل الإحصائيات…</div></div></div>`;
 }
 function renderAdminHome() {
 if(!['admin','quality_officer','supervisor'].includes(currentUser.role))return '<div class="alert alert-danger">غير مصرح</div>';
-const links=[['employees','إدارة الموظفين']];
-if(['admin','quality_officer'].includes(currentUser.role))links.push(['quality-report','تقرير الجودة'],['users','إدارة المستخدمين'],['departments','الأقسام والنماذج']);
-if(currentUser.role==='admin')links.push(['deleted-users','المستخدمون المحذوفون'],['audit-log','سجل العمليات'],['settings','الإعدادات']);
-return `<div class="page-header"><div class="page-title">الإدارة</div></div><div class="section-links">${links.map(([page,label])=>pageLink(page,{},label,'card section-link')).join('')}${Perms.can('manage_criteria')?pageLink('departments',{tab:'templates'},'نماذج التقييم','card section-link'):''}</div>`;
+return '<div class="page-header"><div><div class="page-title">الإدارة</div><div class="page-subtitle">اختر الصفحة من القائمة الجانبية.</div></div></div>';
 }
 function renderNotFound() {
 return `<div class="card"><div class="card-body"><h1>الصفحة غير موجودة</h1><p>تحقق من الرابط أو اختر صفحة من القائمة.</p>${pageLink('dashboard',{},'العودة للرئيسية')}</div></div>`;
 }
 function renderLayout(content) {
 const menuHTML = buildSidebarMenu();
-const sectionOptions = availableSections().map(([key,sec])=>`<option value="${key}" ${currentParams.section===key?'selected':''}>${sec.name}</option>`).join('');
 
 const unread = DB.getNotifications(currentUser.id).filter(n => !n.is_read).length;
 
@@ -997,7 +990,6 @@ return `
 </div>
 </div>
 <div class="topbar-actions">
-<select id="section-switcher" class="form-control" aria-label="الانتقال إلى قسم" style="max-width:165px"><option value="">اختر القسم</option>${sectionOptions}</select>
 <div aria-label="الإشعارات" style="position:relative;cursor:pointer;font-size:22px" data-nav="notifications">
 ${uiIcon('🔔')}${unread > 0 ? `<span style="position:absolute;top:-4px;left:-4px;background:var(--danger);color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700">${unread}</span>` : ''}
 </div>
@@ -1120,7 +1112,7 @@ const welcomeBanner = `<div class="dashboard-heading"><div><div class="page-subt
 
 return `
 ${welcomeBanner}
-${sectionCardsHTML()}
+
 ${currentUser.role === 'admin' ? cgNoSupervisorCardHTML() : ''}
 <div id="dash-body"><div class="card"><div class="card-body" style="text-align:center;padding:44px"><div class="spinner"></div><div style="margin-top:12px;color:var(--muted)">جارٍ تحميل الإحصائيات…</div></div></div></div>`;
 }
@@ -2293,8 +2285,8 @@ btn.dataset.busy = '0';
 function renderViewEmployee(id) {
 const emp = DB.getUser(id);
 if (!emp) return '<div class="alert alert-danger">الموظف غير موجود</div>';
-const evals = DB.getEvaluations({ employee_id: id });
-const avg = DB.getAvgScore(id);
+const evals = evaluationSummaries().filter(e=>e.employee_id===id).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+const avg = evals.length ? Math.round(evals.reduce((sum,e)=>sum+Number(e.percentage||0),0)/evals.length*10)/10 : 0;
 
 const rows = evals.map(e => {
 const evr = DB.getUser(e.evaluator_id);
@@ -2520,6 +2512,7 @@ function listEvaluations() {
 }
 
 function renderEvaluations() {
+if(window.sb && window.EvaluationList)return window.EvaluationList.render();
 const isEmp = currentUser.role === 'employee';
 const isSup = currentUser.role === 'supervisor';
 let evals = listEvaluations();
@@ -2836,7 +2829,7 @@ ${sectionsHTML}
 <div id="live-grade">${Utils.gradeBadge(100)}</div>
 </div>
 <div style="display:flex;gap:10px">
-<button type="button" class="btn btn-secondary" data-nav="evaluations">إلغاء</button>
+<button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button>
 <button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التقييم</button>
 </div>
 </div>
@@ -2940,7 +2933,7 @@ return `<form id="weekly-eval-form">
 <div class="card" style="position:sticky;bottom:0;z-index:10;border:2px solid var(--primary)"><div class="card-body">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
 <div><div style="font-size:13px;color:var(--muted)">النتيجة التقديرية</div><div id="wk-score" style="font-size:32px;font-weight:800;color:var(--primary)">—</div><div id="wk-grade"></div></div>
-<div style="display:flex;gap:10px"><button type="button" class="btn btn-secondary" data-nav="evaluations">إلغاء</button><button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التقييم الأسبوعي</button></div>
+<div style="display:flex;gap:10px"><button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button><button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التقييم الأسبوعي</button></div>
 </div></div></div>
 </form>`;
 }
@@ -3316,7 +3309,7 @@ ${critHTML}
 </div>
 </div></div>
 <div class="card" style="position:sticky;bottom:0;z-index:10;border:2px solid var(--primary)"><div class="card-body" style="display:flex;justify-content:flex-end;gap:10px">
-<button type="button" class="btn btn-secondary" data-nav="evaluations">إلغاء</button>
+<button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button>
 <button type="submit" class="btn btn-success" id="pdf-save" disabled style="padding:12px 26px;font-size:15px">💾 حفظ التقييم</button>
 </div></div>` : ''}
 </form>`;
@@ -3452,10 +3445,13 @@ if (!host) return;
 const { data, error } = await window.secureRead('creative_gene_objections').select('*').order('raised_at', { ascending:false });
 if (error) { if(!handleSessionError(error.message)) host.innerHTML = `<div class="alert alert-danger">${Utils.escape(error.message)}</div>`; return; }
 const objs = data || [];
+let referenced=[];
+try { referenced=await EvaluationList.byIds(objs.map(o=>o.evaluation_id)); } catch(error) { host.innerHTML='<div class="alert alert-danger">'+Utils.escape(error.message)+'</div>';return; }
+if(!host.isConnected)return;
 const pending = objs.filter(o => o.status === 'pending');
 const history = objs.filter(o => o.status !== 'pending');
 const canReview = (currentUser.role==='quality_officer' || currentUser.role==='admin');
-const rowHtml = (o) => { const emp = DB.getUser(o.employee_id), ev = evaluationSummaries().find(e => e.id === o.evaluation_id);
+const rowHtml = (o) => { const emp = DB.getUser(o.employee_id), ev = referenced.find(e => e.id === o.evaluation_id);
 const stB = objBadge(o.status);
 const act = (o.status==='pending' && canReview)
 ? `<button class="btn btn-sm btn-primary" onclick="reviewObjectionModal(${o.id})">⚖️ الرد على الاعتراض</button> <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${o.evaluation_id})">📄</button>`
@@ -3568,7 +3564,10 @@ acts = scoped.filter(a => a.supervisor_id != null && a.superseded_at == null &&
 acts.sort((a,b) => String(b.taken_at||'').localeCompare(String(a.taken_at||'')));
 } catch(error) { host.innerHTML = '<div class="alert alert-danger">تعذّر تحميل جميع الإجراءات. أعد فتح التقرير للمحاولة.</div>'; return; }
 if (!acts.length) { host.innerHTML = '<div class="alert alert-info">لا توجد إجراءات في هذا القسم.</div>'; return; }
-const rows = acts.map(a => { const emp = DB.getUser(a.employee_id), sup = DB.getUser(a.supervisor_id), ev = evaluationSummaries().find(e => e.id === a.evaluation_id);
+let referenced=[];
+try { referenced=await EvaluationList.byIds(acts.map(a=>a.evaluation_id)); } catch(error) { host.innerHTML='<div class="alert alert-danger">'+Utils.escape(error.message)+'</div>';return; }
+if(!host.isConnected)return;
+const rows = acts.map(a => { const emp = DB.getUser(a.employee_id), sup = DB.getUser(a.supervisor_id), ev = referenced.find(e => e.id === a.evaluation_id);
 return `<tr><td>${emp?Utils.escape(emp.full_name):'-'}</td><td>${ev?('#'+ev.id+' ('+ev.percentage+'%)'):'-'}</td><td>${actionTypeLabel(a.action_type)}</td><td>${Utils.escape(a.action_details||'')}</td><td>${sup?Utils.escape(sup.full_name):'—'}</td><td>${Utils.formatDate(a.taken_at)}</td></tr>`;
 }).join('');
 host.innerHTML = `<div class="card"><div style="overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>التقييم</th><th>نوع الإجراء</th><th>التفاصيل</th><th>المشرف</th><th>التاريخ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -6001,9 +6000,9 @@ ${notifs.length ? notifs.map(n => `
 // ============================================
 // Excel & PDF Export
 // ============================================
-function exportListXLSX() {
+function exportListXLSX(evaluationRows) {
 const isEmp = currentUser.role === 'employee';
-let evals = listEvaluations();
+let evals = Array.isArray(evaluationRows) ? evaluationRows : listEvaluations();
 const deptF = currentParams.dept ? parseInt(currentParams.dept) : null;
 if (deptF) evals = evals.filter(e => { const u = DB.getUser(e.employee_id); return u && u.department_id == deptF; });
 const rows = evals.map(e => {
@@ -6210,9 +6209,9 @@ document.body.removeChild(footerEl);
 }
 }
 
-function exportListPDF() {
+function exportListPDF(evaluationRows) {
 const isEmp = currentUser.role === 'employee';
-let evals = listEvaluations();
+let evals = Array.isArray(evaluationRows) ? evaluationRows : listEvaluations();
 const deptF = currentParams.dept ? parseInt(currentParams.dept) : null;
 if (deptF) evals = evals.filter(e => { const u = DB.getUser(e.employee_id); return u && u.department_id == deptF; });
 const today = new Date();
@@ -6493,7 +6492,7 @@ return renderCgEditEvaluation(ev);
 if (ev.template_type && ev.template_type !== 'section_based') {
 return `<div class="page-header">
 <div><div class="page-title">تعديل تقييم #${ev.id}</div></div>
-<button class="btn btn-secondary" data-nav="evaluations">← العودة إلى القائمة</button>
+<button class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>← العودة إلى القائمة</button>
 </div>
 <div class="alert alert-warning" style="font-size:14px;line-height:1.9">
 تعديل التقييمات الأسبوعية غير مدعوم من هنا بعد. مسار التعديل هنا للتقييمات القطاعية (محزم) فقط.
@@ -6676,7 +6675,7 @@ if (isAdmin) tabs.push({ key:'evals', label:'✏️ تعديل التقييما�
 // موظف الجودة لا يصل لتبويب evals — حوّله لـ form
 if (activeTab === 'evals' && !isAdmin) activeTab = 'form';
 const tabsHTML = tabs.map(t => `
-<button class="btn ${activeTab === t.key ? 'btn-primary' : 'btn-secondary'}" data-nav-settings="${t.key}">${t.label}</button>
+<a class="btn ${activeTab === t.key ? 'btn-primary' : 'btn-secondary'}" href="${MiyarRoutes.url('settings',{tab:t.key})}" data-nav="settings" data-navparams='{"tab":"${t.key}"}'>${t.label}</a>
 `).join('');
 
 let body = '';
@@ -8263,7 +8262,8 @@ const pdfBtn = document.getElementById('mr-export-pdf');
 if (pdfBtn) pdfBtn.addEventListener('click', exportMonthlyReportPDF);
 }
 
-if (page === 'evaluations') {
+if (page === 'evaluations' && window.sb && window.EvaluationList) window.EvaluationList.attach();
+if (page === 'evaluations' && !(window.sb && window.EvaluationList)) {
 paintEvalPage();   // ★ #64: يملأ tbody + الترقيم ويربط أزرار الصفحات ذاتياً (renderPagination)
 const s = document.getElementById('eval-search');
 if (s) s.addEventListener('input', () => {   // ★ #61: debounce 150ms + data-filter على _haystack (بدل toggle DOM)

@@ -15,7 +15,7 @@ if (isAdmin) tabs.push({ key:'evals', label:'✏️ تعديل التقييما�
 // موظف الجودة لا يصل لتبويب evals — حوّله لـ form
 if (activeTab === 'evals' && !isAdmin) activeTab = 'form';
 const tabsHTML = tabs.map(t => `
-<button class="btn ${activeTab === t.key ? 'btn-primary' : 'btn-secondary'}" data-nav-settings="${t.key}">${t.label}</button>
+<a class="btn ${activeTab === t.key ? 'btn-primary' : 'btn-secondary'}" href="${MiyarRoutes.url('settings',{tab:t.key})}" data-nav="settings" data-navparams='{"tab":"${t.key}"}'>${t.label}</a>
 `).join('');
 
 let body = '';
