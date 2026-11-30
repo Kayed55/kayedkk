@@ -15,7 +15,7 @@ return renderCgEditEvaluation(ev);
 if (ev.template_type && ev.template_type !== 'section_based') {
 return `<div class="page-header">
 <div><div class="page-title">تعديل تقييم #${ev.id}</div></div>
-<button class="btn btn-secondary" data-nav="evaluations">← العودة إلى القائمة</button>
+<button class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>← العودة إلى القائمة</button>
 </div>
 <div class="alert alert-warning" style="font-size:14px;line-height:1.9">
 تعديل التقييمات الأسبوعية غير مدعوم من هنا بعد. مسار التعديل هنا للتقييمات القطاعية (محزم) فقط.

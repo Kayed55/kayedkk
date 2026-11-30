@@ -359,7 +359,7 @@ return ev;
 // حذف ذرّي متزامن: السحابة أولاً (RPC) ثم مزامنة محلية لضمان اتساق كل الأقسام.
 // يُرجع: { ok, employee_name?, deleted_objections?, message? }
 async deleteEvaluation(id) {
-const ev = this.getEvaluation(id) || this.data.evaluation_list?.find(row => row.id === id);
+const ev = this.getEvaluation(id) || this.data.evaluation_list?.find(row => row.id === id) || window.EvaluationList?.rows.find(row => row.id === id);
 if (!ev) return { ok:false, message:'التقييم غير موجود' };
 
 if (window.sb && window.sb.rpc) {

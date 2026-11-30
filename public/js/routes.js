@@ -5,8 +5,8 @@ window.MiyarRoutes = (() => {
   const staticPaths = {dashboard:'/',login:'/login','admin-home':'/admin',employees:'/admin/employees',users:'/admin/users','deleted-users':'/admin/users/deleted','audit-log':'/admin/audit-log','quality-report':'/admin/quality-report',profile:'/account',notifications:'/notifications'};
   const departmentPages = {evaluations:'evaluations','new-evaluation':'evaluations/new',objections:'objections',reports:'reports','monthly-report':'reports/monthly','actions-report':'reports/actions','errors-report':'reports/errors'};
   const cgPaths = {'cg-requests':'requests','cg-upload':'upload','cg-pending-approval':'pending-approval','cg-my-team':'team','cg-objections':'objections/review','cg-frequent-errors':'reports/criteria','cg-actions-report':'reports/supervisor-actions'};
-  const keys = ['dept','deptName','emp','evaluation_id','from','id','month','period','reportTab','role','state','sup','tab','to','week','year'];
-  const numeric = new Set(['dept','emp','evaluation_id','id','sup','year']);
+  const keys = ['dept','deptName','emp','evaluation_id','from','id','month','page','q','period','reportTab','role','state','sup','tab','to','week','year'];
+  const numeric = new Set(['dept','emp','evaluation_id','id','sup','year','page']);
   let index = 0, lastURL = null, restoring = false;
   const dept = key => (window._departments || []).find(d=>d.code===sections[key]?.code)?.id ?? null;
   const keyForDept = id => Object.keys(sections).find(k=>dept(k)!=null && Number(dept(k))===Number(id)) || null;
@@ -36,7 +36,7 @@ window.MiyarRoutes = (() => {
     if (sections[params.section]) return params.section;
     if (params.dept) return keyForDept(params.dept);
     if (page==='reports' && sections[params.reportTab]) return params.reportTab;
-    if (useCurrent && (departmentPages[page] || ['view-evaluation','edit-evaluation','view-objection','new-objection'].includes(page))) { const current=read(location.pathname+location.search).params.section; if(current)return current; }
+    if (useCurrent && ['view-evaluation','edit-evaluation','view-objection','new-objection'].includes(page)) { const current=read(location.pathname+location.search).params.section; if(current)return current; }
     if (['evaluations','objections'].includes(page) && typeof currentUser!=='undefined' && currentUser?.role==='employee') return keyForDept(currentUser.department_id);
     return null;
   }

@@ -1,5 +1,6 @@
 'use strict';
 function renderEvaluations() {
+if(window.sb && window.EvaluationList)return window.EvaluationList.render();
 const isEmp = currentUser.role === 'employee';
 const isSup = currentUser.role === 'supervisor';
 let evals = listEvaluations();

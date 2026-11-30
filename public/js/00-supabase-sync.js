@@ -196,18 +196,17 @@ window.SupabaseSync = {
     switch (page) {
       case 'dashboard': case 'section-home': case 'admin-home': case 'not-found': case 'profile': case 'users': case 'deleted-users':
       case 'audit-log': case 'quality-report': case 'notifications':
-      case 'cg-requests': case 'cg-upload': case 'cg-pending-approval':
+      case 'cg-requests': case 'cg-upload': case 'cg-pending-approval': case 'evaluations': case 'cg-objections': case 'cg-actions-report':
         return base;
-      case 'departments': case 'new-evaluation':
+      case 'departments': case 'new-evaluation': case 'settings':
         return [...base, 'evaluation_templates'];
       case 'view-evaluation': case 'edit-evaluation': case 'cg-eval': case 'new-objection':
         return [...base, 'evaluation_templates', 'objections'];
       case 'cg-frequent-errors': case 'cg-my-team': case 'cg-week':
         return [...base, 'cg_evaluations', 'evaluation_templates'];
-      case 'employees':
+      case 'employees': case 'view-employee':
         return [...base, 'evaluation_list', 'evaluation_templates'];
-      case 'evaluations': case 'errors-report': case 'actions-report': case 'monthly-report':
-      case 'cg-actions-report': case 'cg-objections':
+      case 'errors-report': case 'actions-report': case 'monthly-report':
         return [...base, 'evaluation_list'];
       case 'objections': case 'view-objection':
         return [...base, 'evaluation_list', 'objections'];
@@ -594,6 +593,7 @@ window.SupabaseSync = {
       const version = this._dataVersion;
       await this.pushAll();
       const pulled = await this.pullAll(false, this.tablesForPage(currentPage, currentParams));
+      if (currentPage === 'evaluations' && window.EvaluationList) { await window.EvaluationList.load(true); return; }
       const detailId = this.detailIdForPage(currentPage, currentParams);
       if (detailId) await this.loadEvaluation(detailId);
       // Dashboard/workflow views have their own small RPC, so keep their refresh.
