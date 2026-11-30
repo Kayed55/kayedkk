@@ -34,7 +34,9 @@ charts.forEach(c => { try { c.destroy(); } catch(e){} });
 charts = [];
 }
 
-function navigate(page, params={}) {
+function navigate(page, params={}, options={}) {
+const routes = window.MiyarRoutes;
+if (routes) params = routes.normalize(page, params);
 const routeVersion = ++_routeVersion;
 destroyCharts();
 _formDirty = false;   // صفحة جديدة = لا تعديلات معلّقة
@@ -42,10 +44,32 @@ currentPage = page;
 currentParams = params;
 // عنوان تبويب المتصفّح يتغيّر حسب القسم
 document.title = (PAGE_TITLES[page] ? PAGE_TITLES[page] + ' | ' : '') + 'مِعيار — نظام الجودة';
+if(page==='section-home')document.title='قسم '+(routes?.sections[params.section]?.name||'')+' | مِعيار';
+if(page==='admin-home')document.title='الإدارة | مِعيار';
+if(page==='not-found')document.title='الصفحة غير موجودة | مِعيار';
 const app = document.getElementById('app');
 
-if (page === 'login') { app.innerHTML = renderLogin(); attachLogin(); return; }
+if (page === 'login') { if(routes)routes.commit(page,params,options.history); app.innerHTML = renderLogin(); attachLogin(); return; }
 if (!currentUser) { navigate('login'); return; }
+if (routes) routes.commit(page,params,options.history);
+
+if (params.section && routes && routes.dept(params.section)==null) {
+  app.innerHTML=renderLayout('<div class="alert alert-danger">تعذّر العثور على بيانات القسم. أعد تحميل الصفحة للمحاولة مجددًا.</div>');
+  attachLayoutHandlers();
+  return;
+}
+
+if (window.PageModules && !PageModules.ready(page)) {
+  app.innerHTML = renderLayout('<div class="card"><div class="card-body" id="page-loading" role="status">جاري فتح الصفحة…</div></div>');
+  attachLayoutHandlers();
+  const host = document.getElementById('page-loading');
+  PageModules.load(page).then(() => { if(routeVersion===_routeVersion) navigate(page,params,{history:'replace'}); }).catch(() => {
+    if(routeVersion!==_routeVersion || !host.isConnected)return;
+    host.innerHTML='تعذّر فتح الصفحة. <button class="btn btn-secondary">إعادة المحاولة</button>';
+    host.querySelector('button').onclick=()=>navigate(page,params,{history:'replace'});
+  });
+  return;
+}
 
 const sync = window.SupabaseSync;
 let refreshTables = [];
@@ -65,10 +89,10 @@ if (window.sb && sync && getSessionToken()) {
     Promise.all(jobs).then(results => {
       if (!status.isConnected || routeVersion !== _routeVersion) return;
       if (results.every(Boolean) && missing.every(table => sync._tableAppliedSeq[table])) {
-        navigate(page, params);
+        navigate(page, params, {history:'replace'});
       } else {
         status.innerHTML = 'تعذّر تحميل بيانات القسم. <button class="btn btn-secondary">إعادة المحاولة</button>';
-        status.querySelector('button').onclick = () => navigate(page, params);
+        status.querySelector('button').onclick = () => navigate(page, params, {history:'replace'});
       }
     });
     return;
@@ -76,36 +100,39 @@ if (window.sb && sync && getSessionToken()) {
 }
 
 const pages = {
-'dashboard': renderDashboard,
-'employees': renderEmployees,
+'section-home': renderSectionHome,
+'admin-home': renderAdminHome,
+'not-found': renderNotFound,
+'dashboard': () => renderDashboard(),
+'employees': () => renderEmployees(),
 'view-employee': () => renderViewEmployee(params.id),
-'evaluations': renderEvaluations,
+'evaluations': () => renderEvaluations(),
 'new-evaluation': () => renderNewEvaluation(params.dept),
 'cg-week': () => renderCgWeek(params.week),
 'cg-eval': () => renderCgEvaluation(params.id),   // ★ #70
-'cg-objections': renderCgObjections,
-'cg-my-team': renderCgMyTeam,
-'cg-frequent-errors': renderCgFrequentErrors,
-'cg-actions-report': renderCgActionsReport,
-'cg-upload': renderCgUpload,
+'cg-objections': () => renderCgObjections(),
+'cg-my-team': () => renderCgMyTeam(),
+'cg-frequent-errors': () => renderCgFrequentErrors(),
+'cg-actions-report': () => renderCgActionsReport(),
+'cg-upload': () => renderCgUpload(),
 'cg-requests': () => renderCgRequests(),
-'cg-pending-approval': renderCgPending,
+'cg-pending-approval': () => renderCgPending(),
 'view-evaluation': () => renderViewEvaluation(params.id),
 'edit-evaluation': () => renderEditEvaluation(params.id),
-'reports': renderReports,
-'monthly-report': renderMonthlyReport,
-'actions-report': renderActionsReport,
-'errors-report': renderErrorsReport,
-'objections': renderObjections,
+'reports': () => renderReports(),
+'monthly-report': () => renderMonthlyReport(),
+'actions-report': () => renderActionsReport(),
+'errors-report': () => renderErrorsReport(),
+'objections': () => renderObjections(),
 'view-objection': () => renderViewObjection(params.id),
 'new-objection': () => renderNewObjection(params.evaluation_id),
-'audit-log': renderAuditLog,
-'quality-report': renderQualityReport,
-'users': renderUsersAdmin,
-'deleted-users': renderDeletedUsers,
+'audit-log': () => renderAuditLog(),
+'quality-report': () => renderQualityReport(),
+'users': () => renderUsersAdmin(),
+'deleted-users': () => renderDeletedUsers(),
 'departments': () => renderDepartments(params.tab || 'depts', params.dept),
-'profile': renderProfile,
-'notifications': renderNotificationsPage,
+'profile': () => renderProfile(),
+'notifications': () => renderNotificationsPage(),
 'settings': () => renderSettings(params.tab || 'form')
 };
 const fn = pages[page] || pages['dashboard'];
@@ -129,13 +156,13 @@ if (refreshTables.length) {
       const retry = document.createElement('button');
       retry.className = 'btn btn-secondary btn-sm';
       retry.textContent = 'إعادة المحاولة';
-      retry.onclick = () => navigate(page, params);
+      retry.onclick = () => navigate(page, params, {history:'replace'});
       notice.append(retry);
       return;
     }
     notice.remove();
     if (version !== sync._dataVersion && !_FORM_PAGES.includes(page) && !hasUnsavedWork() &&
-        !Array.from(document.querySelectorAll('.content input[type=search], .content input[id*=search]')).some(el => el.value)) navigate(page, params);
+        !Array.from(document.querySelectorAll('.content input[type=search], .content input[id*=search]')).some(el => el.value)) navigate(page, params, {history:'replace'});
   });
 }
 }
@@ -879,10 +906,10 @@ let html = `<div class="menu-item ${currentPage==='dashboard'?'active':''}" data
 html += `<div class="nav-label">الأقسام</div>`;
 sections.forEach(sec => {
 if (role === 'supervisor' && supDepts && !supDepts.has(sec.dept)) return;
-const isOpen = sec.items.some(itemActive) || window._openSections[sec.key];
+const isOpen = currentParams.section===sec.key || sec.items.some(itemActive) || window._openSections[sec.key];
 const itemsHTML = sec.items.filter(it => (!it.roles || it.roles.indexOf(role) !== -1) && (!it.show || it.show())).map(it => `<div class="menu-item ${itemActive(it)?'active':''}" data-nav="${it.nav}" data-navparams='${JSON.stringify(it.params)}' style="padding-right:38px;font-size:13px;${itemActive(it)?'background:'+sec.color+'22;border-right:3px solid '+sec.color:''}">${uiIcon(it.icon)}<span>${it.label}</span></div>`).join('');
 html += `<div class="menu-section" data-section="${sec.key}">
-<div class="menu-item" data-section-toggle="${sec.key}" style="font-weight:700;border-right:3px solid ${sec.color};cursor:pointer"><span class="section-dot" style="background:${sec.color}"></span><span style="flex:1">${sec.label}</span><span class="sec-caret" style="display:inline-block;transition:.2s;${isOpen?'':'transform:rotate(-90deg)'}">▾</span></div>
+<div style="display:flex;align-items:center"><a href="${MiyarRoutes.url('section-home',{section:sec.key})}" class="menu-item" data-nav="section-home" data-navparams='{"section":"${sec.key}"}' style="flex:1;font-weight:700">${sec.label}</a><div class="menu-item" data-section-toggle="${sec.key}" style="font-weight:700;border-right:3px solid ${sec.color};cursor:pointer"><span class="section-dot" style="background:${sec.color}"></span><span class="sec-caret" style="display:inline-block;transition:.2s;${isOpen?'':'transform:rotate(-90deg)'}">▾</span></div></div>
 <div class="section-items" style="${isOpen?'':'display:none'}">${itemsHTML}</div>
 </div>`;
 });
@@ -894,12 +921,53 @@ if (role==='admin' || role==='quality_officer') bottom.push(['users','🛡️','
 if (role==='admin') bottom.push(['deleted-users','🗑','المستخدمون المحذوفون']);
 if (Perms.can('view_audit_log')) bottom.push(['audit-log','📜','سجل العمليات']);
 bottom.push(['profile','👤','حسابي']);
-html += `<div class="nav-label">الإدارة</div>`;
+html += `<div class="nav-label">الإدارة</div><div class="menu-item" data-nav="admin-home">${uiIcon('⚙️')}<span>صفحة الإدارة</span></div>`;
 html += bottom.map(([k,ic,lb]) => `<div class="menu-item ${currentPage===k?'active':''}" data-nav="${k}">${uiIcon(ic)}<span>${lb}</span></div>`).join('');
 return html;
 }
+function availableSections() {
+const sections=window.MiyarRoutes?.sections || {};
+return Object.entries(sections).filter(([key])=>{
+ const id=MiyarRoutes.dept(key); if(id==null)return false;
+ if(['admin','quality_officer'].includes(currentUser.role))return true;
+ if(currentUser.role==='employee')return Number(currentUser.department_id)===Number(id);
+ return DB.getUsers({role:'employee'}).some(u=>u.department_id===id && (u.supervisor_id===currentUser.id || u.supervisor_name===currentUser.full_name));
+});
+}
+function pageLink(page,params,label,cls='btn btn-secondary') {
+return `<a class="${cls}" href="${Utils.escape(MiyarRoutes.url(page,params))}" data-nav="${page}" data-navparams='${Utils.escape(JSON.stringify(params))}'>${Utils.escape(label)}</a>`;
+}
+function sectionCardsHTML() {
+return `<div class="section-links">${availableSections().map(([key,sec])=>pageLink('section-home',{section:key},sec.name,'card section-link')).join('')}</div>`;
+}
+function renderSectionHome() {
+const key=currentParams.section;
+if(!availableSections().some(([k])=>k===key))return '<div class="alert alert-danger">هذا القسم غير متاح لحسابك</div>';
+const cfg=MiyarRoutes.sections[key], dept=MiyarRoutes.dept(key), role=currentUser.role;
+const links=[['evaluations',{dept},'التقييمات']];
+if(Perms.can('create_evaluation'))links.push(['new-evaluation',{dept},'تقييم جديد']);
+links.push([key==='cg'&&['admin','quality_officer'].includes(role)?'cg-objections':'objections',{dept},'الاعتراضات']);
+if(role!=='employee')links.push(['reports',{reportTab:key},'التقارير'],['monthly-report',{dept},'التقرير الشهري'],[key==='cg'?'cg-frequent-errors':'errors-report',{dept},key==='cg'?'المعايير الأدنى أداءً':'الأخطاء المتكررة'],[key==='cg'?'cg-actions-report':'actions-report',{dept},'تقرير الإجراءات']);
+if(key==='cg') {
+ if(['admin','quality_officer'].includes(role))links.push(['cg-requests',{},'طلبات التقييم']);
+ if(role==='employee')links.push(['cg-upload',{},'رفع تقييم']);
+ if(role==='supervisor')links.push(['cg-my-team',{},'موظفوني']);
+}
+return `<div class="page-header"><div><div class="page-title">قسم ${cfg.name}</div><div class="page-subtitle">صفحات وبيانات ${cfg.name}</div></div></div><div class="section-links">${links.map(([page,params,label])=>pageLink(page,params,label,'card section-link')).join('')}</div><div id="dash-body"><div class="card"><div class="card-body">جارٍ تحميل الإحصائيات…</div></div></div>`;
+}
+function renderAdminHome() {
+if(!['admin','quality_officer','supervisor'].includes(currentUser.role))return '<div class="alert alert-danger">غير مصرح</div>';
+const links=[['employees','إدارة الموظفين']];
+if(['admin','quality_officer'].includes(currentUser.role))links.push(['quality-report','تقرير الجودة'],['users','إدارة المستخدمين'],['departments','الأقسام والنماذج']);
+if(currentUser.role==='admin')links.push(['deleted-users','المستخدمون المحذوفون'],['audit-log','سجل العمليات'],['settings','الإعدادات']);
+return `<div class="page-header"><div class="page-title">الإدارة</div></div><div class="section-links">${links.map(([page,label])=>pageLink(page,{},label,'card section-link')).join('')}${Perms.can('manage_criteria')?pageLink('departments',{tab:'templates'},'نماذج التقييم','card section-link'):''}</div>`;
+}
+function renderNotFound() {
+return `<div class="card"><div class="card-body"><h1>الصفحة غير موجودة</h1><p>تحقق من الرابط أو اختر صفحة من القائمة.</p>${pageLink('dashboard',{},'العودة للرئيسية')}</div></div>`;
+}
 function renderLayout(content) {
 const menuHTML = buildSidebarMenu();
+const sectionOptions = availableSections().map(([key,sec])=>`<option value="${key}" ${currentParams.section===key?'selected':''}>${sec.name}</option>`).join('');
 
 const unread = DB.getNotifications(currentUser.id).filter(n => !n.is_read).length;
 
@@ -924,11 +992,12 @@ return `
 <button class="menu-toggle" id="menu-toggle" aria-label="فتح القائمة">☰</button>
 
 <div>
-<div class="topbar-title">${titles[currentPage] || ''}</div>
+<div class="topbar-title">${currentPage==='section-home' ? 'قسم '+(MiyarRoutes.sections[currentParams.section]?.name||'') : currentPage==='admin-home' ? 'الإدارة' : titles[currentPage] || ''}</div>
 <div style="font-size:11px;color:var(--muted);font-weight:600">${SYSTEM_NAME} • ${COMPANY_NAME}</div>
 </div>
 </div>
 <div class="topbar-actions">
+<select id="section-switcher" class="form-control" aria-label="الانتقال إلى قسم" style="max-width:165px"><option value="">اختر القسم</option>${sectionOptions}</select>
 <div aria-label="الإشعارات" style="position:relative;cursor:pointer;font-size:22px" data-nav="notifications">
 ${uiIcon('🔔')}${unread > 0 ? `<span style="position:absolute;top:-4px;left:-4px;background:var(--danger);color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700">${unread}</span>` : ''}
 </div>
@@ -947,12 +1016,20 @@ ${uiIcon('🔔')}${unread > 0 ? `<span style="position:absolute;top:-4px;left:-4
 }
 
 function attachLayoutHandlers() {
+const sectionSelect=document.getElementById('section-switcher');
+if(sectionSelect && !sectionSelect.dataset.bound) { sectionSelect.dataset.bound='1'; sectionSelect.addEventListener('change',()=>{const section=sectionSelect.value;sectionSelect.value=currentParams.section||'';if(section)navigateToSection('section-home',{section});}); }
+document.querySelectorAll('[data-nav]').forEach(el=>{
+ if(el.tagName!=='DIV' || !el.classList.contains('menu-item'))return;
+ const a=document.createElement('a');for(const attr of el.attributes)a.setAttribute(attr.name,attr.value);a.innerHTML=el.innerHTML;
+ let params={};try{params=JSON.parse(el.dataset.navparams||'{}');}catch(_){}
+ a.href=MiyarRoutes.url(el.dataset.nav,params);el.replaceWith(a);
+});
 // idempotent: عناصر العرض جديدة بعد كل navigate (innerHTML)، لكن نضع حارس dataset.bound
 // كطبقة دفاع إضافية لمنع الربط المكرر إذا تم استدعاء الدالة مرتين على نفس الـ DOM.
 document.querySelectorAll('[data-nav]').forEach(el => {
 if (el.dataset.bound === '1') return;
 el.dataset.bound = '1';
-el.addEventListener('click', () => { let p; try { p = el.dataset.navparams ? JSON.parse(el.dataset.navparams) : undefined; } catch(_){} navigateToSection(el.dataset.nav, p); });
+el.addEventListener('click', event => { if(el.tagName==='A' && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0))return; event.preventDefault(); let p; try { p = el.dataset.navparams ? JSON.parse(el.dataset.navparams) : undefined; } catch(_){} navigateToSection(el.dataset.nav, p); });
 });
 // طيّ/فتح الأقسام الرئيسية (محزم / Creative Gene)
 document.querySelectorAll('[data-section-toggle]').forEach(el => {
@@ -1043,6 +1120,7 @@ const welcomeBanner = `<div class="dashboard-heading"><div><div class="page-subt
 
 return `
 ${welcomeBanner}
+${sectionCardsHTML()}
 ${currentUser.role === 'admin' ? cgNoSupervisorCardHTML() : ''}
 <div id="dash-body"><div class="card"><div class="card-body" style="text-align:center;padding:44px"><div class="spinner"></div><div style="margin-top:12px;color:var(--muted)">جارٍ تحميل الإحصائيات…</div></div></div></div>`;
 }
@@ -1134,16 +1212,16 @@ try { localStorage.setItem(_DASH_KEY, JSON.stringify({ j: j, at: _dashCacheAt })
 }
 if (!host.isConnected) return;
 const sections = j.sections || {};
-const order = ['mahzam','cg','azwa'].filter(k => sections[k]);
+const order = (currentPage==='section-home'?[currentParams.section]:['mahzam','cg','azwa']).filter(k => sections[k]);
 let html = order.map(k => sectionBlockHTML(k, sections[k])).join('');
 if (!order.length) html += '<div class="alert alert-info">لا توجد إحصائيات متاحة لعرضها.</div>';
 // آخر النشاطات
-const rec = j.recent || [];
+const rec = currentPage==='section-home'?[]:(j.recent || []);
 const recHtml = rec.length ? rec.map(a => { const [ic,col] = activityIcon(a.action); return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)">
 <div style="width:34px;height:34px;border-radius:50%;background:${col}22;color:${col};display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic}</div>
 <div style="flex:1;min-width:0"><div style="font-size:13px">${Utils.escape((a.details||a.action||'').slice(0,90))}</div><div style="font-size:11px;color:var(--muted)">${Utils.escape(a.user_name||'')} · ${timeAgo(a.at)}</div></div>
 </div>`; }).join('') : '<div style="color:var(--muted);padding:12px">لا نشاطات بعد.</div>';
-html += `<div class="card"><div class="card-header"><div class="card-title">🕒 آخر النشاطات</div></div><div class="card-body">${recHtml}</div></div>`;
+if(currentPage!=='section-home')html += `<div class="card"><div class="card-header"><div class="card-title">🕒 آخر النشاطات</div></div><div class="card-body">${recHtml}</div></div>`;
 host.innerHTML = html;
 order.forEach(k => buildSectionCharts(k, sections[k]));
 }
@@ -7909,7 +7987,7 @@ document.querySelectorAll('[data-nav-newobj]').forEach(el => {
 el.addEventListener('click', e => { e.stopPropagation(); navigate('new-objection', { evaluation_id: parseInt(el.dataset.navNewobj) }); });
 });
 
-if (page === 'dashboard') {
+if (page === 'dashboard' || page === 'section-home') {
 loadDashboard();
 clearInterval(window._dashTimer);
 window._dashTimer = setInterval(() => { if (currentPage === 'dashboard') loadDashboard(true); else { clearInterval(window._dashTimer); } }, 60000);

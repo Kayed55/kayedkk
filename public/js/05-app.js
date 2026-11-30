@@ -66,9 +66,11 @@ async function bootApp(destination) {
       sync._tableLoadedAt = {};
       sync._detailLoadedAt = {};
       sync._detailAppliedSeq = {};
-      const ok = await sync.pullAll(true, sync.tablesForPage('dashboard'));
+      const [ok] = await Promise.all([
+        sync.pullAll(true, sync.tablesForPage('dashboard')),
+        typeof loadDepartments === 'function' ? loadDepartments() : null
+      ]);
       if (!ok) throw new Error('تعذّر تحميل البيانات');
-      if (typeof loadDepartments === 'function') loadDepartments();
     }
     routeInitial(destination);
     clearTimeout(window.bootWatchdog);
@@ -87,7 +89,11 @@ function routeInitial(destination) {
     try {
       currentUser = JSON.parse(saved);
       const user = DB.getUser(currentUser.id);
-      navigate(destination === 'profile' || (user && user.must_change_password) ? 'profile' : 'dashboard');
+      if (destination === 'profile' || (user && user.must_change_password)) navigate('profile', {}, {history:'replace'});
+      else {
+        const route = window.MiyarRoutes ? MiyarRoutes.initial() : {page:'dashboard',params:{}};
+        navigate(route.page, route.params, {history:'replace'});
+      }
     }
     catch (e) { navigate('login'); }
   } else {
@@ -145,7 +151,7 @@ if (document.readyState === 'loading') {
   function parseV(text) { var m = text.match(/04-pages\.js\?v=(\d+)/); return m ? parseInt(m[1], 10) : null; }
   // النسخة المُحمّلة حالياً من وسم السكربت نفسه
   var loaded = (function () {
-    try { var s = document.querySelector('script[src*="04-pages.js"]'); return s ? parseV(s.src) : null; } catch (_) { return null; }
+    try { var s = document.querySelector('script[data-pages-source]'); return s ? parseV(s.dataset.pagesSource) : null; } catch (_) { return null; }
   })();
   if (!loaded) return;
   var busy = false, triggered = false;

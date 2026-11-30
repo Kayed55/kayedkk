@@ -22,7 +22,7 @@
   <!-- App Stylesheet -->
   <link rel="stylesheet" href="/css/styles.css?v=82">
 
-  <link rel="stylesheet" href="/css/mahzam-design.css?v=20261022-otp">
+  <link rel="stylesheet" href="/css/mahzam-design.css?v=136">
 
   <!-- Same-origin dependencies; defer preserves execution order without blocking first paint. -->
   <script defer src="/vendor/supabase-v2.js?v=129"></script>
@@ -70,18 +70,22 @@
       02-db.js       → طبقة قاعدة البيانات (CRUD)
       03-core.js     → calculateScores + Utils + Perms + Toast + Modal
       services/email-service.js → طبقة الإشعارات البريدية (EmailJS)
-      04-pages.js    → جميع الصفحات + PDF/Excel exports
+      routes.js + page-loader.js → روابط الصفحات وتحميلها عند الطلب
+      page-modules/core.js → الواجهة المشتركة (مولّدة من 04-pages.js)
       05-app.js      → التشغيل وبدء الجلسة
   -->
   <script defer src="/js/secure-read.js?v=129"></script>
-  <script defer src="/js/00-supabase-sync.js?v=134"></script>
+  <script defer src="/js/00-supabase-sync.js?v=136"></script>
   <script defer src="/js/01-constants.js?v=129"></script>
   <script defer src="/js/02-db.js?v=132"></script>
   <script defer src="/js/03-core.js?v=133"></script>
   <script defer src="/js/services/email-service.js?v=20261105-info-titan"></script>
-  <script defer src="/js/04-pages.js?v=135"></script>
+  <script defer src="/js/routes.js?v=136"></script>
+  <script defer src="/js/page-modules/manifest.js?v=136"></script>
+  <script defer src="/js/page-loader.js?v=136"></script>
+  <script defer src="/js/page-modules/core.js?v=136" data-pages-source="/js/04-pages.js?v=136"></script>
   <script defer src="/js/lazy-exports.js?v=129"></script>
-  <script defer src="/js/05-app.js?v=134"></script>
+  <script defer src="/js/05-app.js?v=136"></script>
   <script defer src="/js/realtime-service.js?v=129"></script>
 </body>
 </html>
