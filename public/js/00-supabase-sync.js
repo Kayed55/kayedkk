@@ -194,7 +194,7 @@ window.SupabaseSync = {
   tablesForPage(page, params = {}) {
     const base = ['users', 'notifications'];
     switch (page) {
-      case 'dashboard': case 'profile': case 'users': case 'deleted-users':
+      case 'dashboard': case 'section-home': case 'admin-home': case 'not-found': case 'profile': case 'users': case 'deleted-users':
       case 'audit-log': case 'quality-report': case 'notifications':
       case 'cg-requests': case 'cg-upload': case 'cg-pending-approval':
         return base;
