@@ -4,7 +4,7 @@ window.ReportData = (() => {
   const todayMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
   const supported=page=>['reports','monthly-report'].includes(page);
   function spec(page,params) {
-    const p={...params},kind=page==='reports'&&(p.reportTab==='cg'||p.section==='cg')?'cg':'summary';
+    const p={...params},kind=reportUsesWeeklyDates(p)?(page==='monthly-report'?'cg_summary':'cg'):'summary';
     const dept=Number(p.dept)||(p.reportTab?window.MiyarRoutes?.dept(p.reportTab):null)||null;
     let from=null,to=null;
     if(page==='monthly-report'||p.period==='month'){
@@ -35,6 +35,14 @@ window.ReportData = (() => {
   return {supported,spec,get,load,invalidate,todayMonth};
 })();
 
+function reportUsesWeeklyDates(params) {
+  return (params.section||params.reportTab||window.MiyarRoutes?.keyForDept?.(params.dept))==='cg';
+}
+function normalizeReportEmployee(params) {
+  const p={...params},dept=Number(p.dept)||(p.reportTab?window.MiyarRoutes?.dept(p.reportTab):null)||null;
+  if(p.emp&&!reportEmployees(dept,{sup:p.sup}).some(e=>e.id===Number(p.emp)))delete p.emp;
+  return p;
+}
 function reportSupervisor(employee) {
   const supervisor=employee.supervisor_id!=null?DB.getUser(Number(employee.supervisor_id)):null;
   return {key:employee.supervisor_id!=null?String(employee.supervisor_id):(employee.supervisor_name||''),name:supervisor?.full_name||employee.supervisor_name||'بدون مشرف'};
@@ -43,7 +51,10 @@ function reportEmployees(dept,params={}) {
   return DB.getUsers({role:'employee'}).filter(e=>(!dept||e.department_id===Number(dept))&&
     (currentUser.role!=='supervisor'||e.supervisor_id===currentUser.id)&&
     (!params.sup||reportSupervisor(e).key===String(params.sup)||reportSupervisor(e).name===String(params.sup))&&
-    (!params.emp||e.id===Number(params.emp)));
+    (!params.emp||e.id===Number(params.emp))&&
+    (!params.qname||String(e.full_name||'').toLowerCase().includes(String(params.qname).trim().toLowerCase()))&&
+    (!params.qnum||String(e.employee_number||'').toLowerCase().includes(String(params.qnum).trim().toLowerCase()))&&
+    (!params.qsup||reportSupervisor(e).name.toLowerCase().includes(String(params.qsup).trim().toLowerCase())));
 }
 function reportEmployeeRows(page,params) {
   const dept=Number(params.dept)||(params.reportTab?window.MiyarRoutes?.dept(params.reportTab):null)||null;
@@ -51,7 +62,7 @@ function reportEmployeeRows(page,params) {
   const summaries=new Map((snapshot?.rows||[]).map(r=>[r.employee_id,r]));
   if(!snapshot){
     const spec=ReportData.spec(page,params),ids=new Set(employees.map(e=>e.id));
-    evaluationSummaries().forEach(e=>{const day=String(e.evaluation_date||'').slice(0,10);if(!ids.has(e.employee_id)||(spec.p_from&&day<spec.p_from)||(spec.p_to&&day>spec.p_to))return;
+    evaluationSummaries().forEach(e=>{const weekly=spec.p_kind!=='summary',day=String((weekly?e.week_start||e.evaluation_date:e.evaluation_date)||'').slice(0,10);if((weekly&&e.template_type!=='pdf_based_weekly')||!ids.has(e.employee_id)||(spec.p_from&&day<spec.p_from)||(spec.p_to&&day>spec.p_to))return;
       let r=summaries.get(e.employee_id);if(!r){r={count:0,sum:0,high:0,low:100};summaries.set(e.employee_id,r);}r.count++;r.sum+=Number(e.percentage);r.high=Math.max(r.high,Number(e.percentage));r.low=Math.min(r.low,Number(e.percentage));r.avg=Math.round(r.sum/r.count*10)/10;});
   }
   return employees.map(e=>{const r=summaries.get(e.id)||{},sup=reportSupervisor(e);return {id:e.id,employee_number:e.employee_number||'-',name:e.full_name,job_title:e.job_title||'',position:e.job_title||e.position||'-',department:e.department||'-',supervisor:sup.name,supervisorKey:sup.key,count:Number(r.count)||0,avg:r.avg==null?0:Number(r.avg),high:r.high==null?0:Number(r.high),low:r.low==null?0:Number(r.low)};});

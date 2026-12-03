@@ -17,6 +17,10 @@ assert.equal(routes.read('/admin').page,'dashboard');assert.equal(routes.url('ad
 for(const sup of ['مشرف عربي','23']){const url=routes.url('reports',{dept:2,sup});assert.equal(routes.read(url).params.sup,sup);}
 const filtered=routes.url('reports',{reportTab:'azwa',period:'custom',from:'2026-11-01',to:'2026-11-30',emp:9});assert.equal(routes.read(filtered).params.emp,9);assert.equal(routes.read(filtered).params.reportTab,'azwa');
 const searched=routes.url('evaluations',{dept:2,page:3,q:'#123 محزم'});assert.equal(routes.read(searched).params.page,3);assert.equal(routes.read(searched).params.q,'#123 محزم');assert.equal(routes.url('evaluations',routes.read(searched).params),searched);
+const monthlySearch=routes.url('monthly-report',{dept:3,month:'2026-11',qname:'موظف',qnum:'001',qsup:'مشرف'});
+const monthlyParams=routes.read(monthlySearch).params;
+assert.equal(monthlyParams.qname,'موظف');assert.equal(monthlyParams.qnum,'001');assert.equal(monthlyParams.qsup,'مشرف');
+assert.equal(routes.url('monthly-report',monthlyParams),monthlySearch);
 assert.equal(routes.read('/azwa/evaluations?dept=2&section=mahzam').params.dept,4,'path department takes precedence');
 assert(!routes.url('evaluations',{dept:4,password:'x',token:'y'}).includes('password'));
 for(const path of ['https://bad.invalid','//bad.invalid','/\\bad.invalid','/missing','/azwa/evaluations/nope','/admin/users/not-real'])assert.equal(routes.read(path).page,'not-found',path);
