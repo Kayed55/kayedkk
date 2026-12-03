@@ -40,6 +40,7 @@ if(page==='reports'&&!params.reportTab&&!params.section)params={...params,report
 if(page==='settings' && params.tab==='evals'){page='evaluations';params={};}
 const routes = window.MiyarRoutes;
 if (routes) params = routes.normalize(page, params);
+if (page==='reports' && currentUser && typeof normalizeReportEmployee==='function') params=normalizeReportEmployee(params);
 const routeVersion = ++_routeVersion;
 destroyCharts();
 _formDirty = false;   // صفحة جديدة = لا تعديلات معلّقة
@@ -3875,7 +3876,7 @@ const cgEmps=reportEmployees(cgDeptId(),{sup:currentParams.sup});
 const empOpts=cgEmps.map(e=>`<option value="${e.id}" ${String(e.id)===String(empF)?'selected':''}>${Utils.escape(e.full_name)}</option>`).join('');
 const monthOpts=reportMonthsFor('reports',currentParams).map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 return `
-<div class="page-header"><div><div class="page-title">🎨 تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات</div></div>
+<div class="page-header"><div><div class="page-title">🎨 تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات — الفترة حسب بداية أسبوع التقييم</div></div>
 <div style="display:flex;gap:8px"><button class="btn btn-success" id="rep-export-xlsx">📊 تصدير Excel</button><button class="btn btn-danger" id="rep-export-pdf">📄 تصدير PDF</button></div></div>
 <div class="card" style="margin-bottom:20px"><div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">
@@ -4047,6 +4048,107 @@ return { employees: evaluated, finalAvg, totalEvals, distribution, deptSummary }
 }
 
 /* Page renderer loaded on demand. */
+
+function monthlyReportResults(data,currentMonth) {
+const withEvals = data.filter(d => d.count > 0);
+const totalEvals = data.reduce((s,d) => s+d.count, 0);
+const avgOverall = withEvals.length ? Math.round(withEvals.reduce((s,d)=>s+d.avg,0)/withEvals.length*10)/10 : 0;
+const topEmp = withEvals.length ? [...withEvals].sort((a,b)=>b.avg-a.avg)[0] : null;
+const needCount = withEvals.filter(d => d.avg < 90).length;
+
+const rows = data.map(d => `<tr>
+<td><strong>${Utils.escape(d.employee_number)}</strong></td>
+<td><div style="display:flex;align-items:center;gap:10px"><div class="user-avatar">${Utils.getInitials(d.name)}</div>${Utils.escape(d.name)}</div></td>
+<td>${d.job_title?Utils.escape(d.job_title):'<span style="color:var(--muted)">—</span>'}</td>
+<td>${Utils.escape(d.supervisor)}</td>
+<td style="text-align:center">${d.count}</td>
+<td style="text-align:center">${d.count>0?'<strong>'+d.avg+'%</strong>':'<span class="badge badge-info">لا يوجد</span>'}</td>
+<td style="text-align:center;color:var(--success);font-weight:600">${d.count>0?d.high+'%':'-'}</td>
+<td style="text-align:center;color:var(--danger);font-weight:600">${d.count>0?d.low+'%':'-'}</td>
+<td>${d.count>0?Utils.gradeBadge(d.avg):'<span class="badge badge-info">لم يقيّم</span>'}</td>
+</tr>`).join('');
+
+return `
+<div class="stats-grid">
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👥</div><div class="stat-value" style="color:white">${data.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات هذا الشهر</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⭐</div><div class="stat-value" style="color:white">${avgOverall}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">متوسط الأداء</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🏆</div><div class="stat-value" style="color:white;font-size:14px;line-height:1.2">${topEmp?Utils.escape(topEmp.name):'-'}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">أفضل أداء${topEmp?' ('+topEmp.avg+'%)':''}</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚠️</div><div class="stat-value" style="color:white">${needCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
+</div>
+
+${(()=>{
+const oe = getOverallEval(data);
+if (!oe.employees.length) return '';
+const gc = miyarGrade(oe.finalAvg).color;
+const gl = Utils.gradeLabel(oe.finalAvg);
+return `
+<div style="background:linear-gradient(135deg,#1B202C 0%,#202E4D 50%,#1D5BD8 100%);color:white;margin-bottom:20px;display:flex;align-items:center;padding:22px 28px;gap:22px;border-radius:14px;box-shadow:0 8px 25px rgba(27,32,44,0.3);flex-wrap:wrap">
+<div style="font-size:54px">📊</div>
+<div style="flex:1;min-width:200px">
+<div style="font-size:13px;opacity:0.95;font-weight:600">مؤشر رئيسي لملخص التقرير الشهري للإدارة</div>
+<div style="font-size:22px;font-weight:800;color:white;margin:4px 0">التقييم النهائي العام للموظفين</div>
+<div style="font-size:13px;opacity:0.9">متوسط نتائج <strong>${oe.employees.length}</strong> موظف مقيم خلال ${arabicMonthName(currentMonth)} • <strong>${oe.totalEvals}</strong> تقييم</div>
+</div>
+<div style="text-align:center;background:rgba(255,255,255,0.18);padding:18px 30px;border-radius:14px;border:2px solid rgba(255,255,255,0.25)">
+<div style="font-size:46px;font-weight:800;color:white;line-height:1">${oe.finalAvg}%</div>
+<div style="font-size:12px;color:rgba(255,255,255,0.95);margin-top:6px;font-weight:700">${gl}</div>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:20px;border:2px solid #1B202C;background:linear-gradient(to bottom,#f8fafc,white)">
+<div class="card-header" style="background:linear-gradient(135deg,#1B202C,#1D5BD8);color:white">
+<div class="card-title" style="color:white">📊 التقييم العام للموظفين</div>
+</div>
+<div class="card-body" style="padding:14px 18px;background:#f1f5f9;border-bottom:1px solid var(--border);font-size:13px">
+${miyarDistributionHTML(oe.distribution)}
+${oe.deptSummary.length>1?`<div style="margin-top:10px"><strong>حسب القسم:</strong> ${oe.deptSummary.map(d => `${d.dept}: ${d.avg}% (${d.count})`).join(' • ')}</div>`:''}
+</div>
+<div style="overflow-x:auto">
+<table class="table" style="margin:0">
+<thead style="background:#f8fafc"><tr><th style="text-align:center">#</th><th>الرقم</th><th>الموظف</th><th>القسم</th><th>المشرف</th><th style="text-align:center">التقييمات</th><th style="text-align:center">المتوسط</th><th>التقدير</th></tr></thead>
+<tbody>${oe.employees.map((e,i)=>`<tr>
+<td style="text-align:center"><strong>${i+1}</strong></td>
+<td><strong>${Utils.escape(e.employee_number)}</strong></td>
+<td>${Utils.escape(e.name)}</td>
+<td>${Utils.escape(e.department||'-')}</td>
+<td>${Utils.escape(e.supervisor)}</td>
+<td style="text-align:center">${e.count}</td>
+<td style="text-align:center"><strong style="color:${miyarGrade(e.avg).color}">${e.avg}%</strong></td>
+<td>${Utils.gradeBadge(e.avg)}</td>
+</tr>`).join('')}</tbody>
+<tfoot style="background:linear-gradient(to left,#e0e7ff,#f1f5f9);border-top:2px solid #1B202C">
+<tr>
+<td colspan="6" style="text-align:left;padding:14px 18px;font-weight:800;color:#1B202C">📊 التقييم النهائي العام (متوسط جميع الموظفين)</td>
+<td style="text-align:center"><strong style="font-size:18px;color:${gc}">${oe.finalAvg}%</strong></td>
+<td>${Utils.gradeBadge(oe.finalAvg)}</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</div>`;
+})()}
+
+${reportSupervisorTable(data)}
+<div class="card">
+<div style="overflow-x:auto">
+<table class="table" id="mr-table">
+<thead><tr><th>الرقم الوظيفي</th><th>الموظف</th><th>المسمى</th><th>المشرف</th><th style="text-align:center">عدد التقييمات</th><th style="text-align:center">المتوسط الشهري</th><th style="text-align:center">أعلى</th><th style="text-align:center">أدنى</th><th>التقدير</th></tr></thead>
+<tbody>${rows || '<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد نتائج مطابقة للفلاتر</td></tr>'}</tbody>
+</table>
+</div>
+</div>`;
+}
+
+function applyMonthlyReportFilters() {
+for(const [id,key] of [['mr-search-name','qname'],['mr-search-num','qnum'],['mr-search-sup','qsup']]){
+  const value=(document.getElementById(id)?.value||'').trim().slice(0,200);
+  if(value)currentParams[key]=value;else delete currentParams[key];
+}
+window.MiyarRoutes?.commit('monthly-report',currentParams,'replace');
+const host=document.getElementById('monthly-report-results');
+if(host)host.innerHTML=monthlyReportResults(getMonthlyData(currentParams.month||ReportData.todayMonth(),currentParams.dept),currentParams.month||ReportData.todayMonth());
+}
 
 function renderMonthlyReportCharts() { /* placeholder */ }
 
@@ -6781,25 +6883,11 @@ if (addBtn) addBtn.addEventListener('click', () => showEmployeeModal());
 }
 
 if (page === 'monthly-report') {
-const filterMR = () => {
-const qn = (document.getElementById('mr-search-name')?.value || '').trim().toLowerCase();
-const qnum = (document.getElementById('mr-search-num')?.value || '').trim().toLowerCase();
-const qsup = (document.getElementById('mr-search-sup')?.value || '').trim().toLowerCase();
-document.querySelectorAll('#mr-table tbody tr').forEach(tr => {
-const cells = tr.querySelectorAll('td');
-if (cells.length < 4) return;
-const num = (cells[0].textContent || '').toLowerCase();
-const name = (cells[1].textContent || '').toLowerCase();
-const sup = (cells[3].textContent || '').toLowerCase();
-const okName = !qn || name.includes(qn);
-const okNum = !qnum || num.includes(qnum);
-const okSup = !qsup || sup.includes(qsup);
-tr.style.display = (okName && okNum && okSup) ? '' : 'none';
-});
-};
-document.querySelectorAll('.mr-filter').forEach(inp => inp.addEventListener('input', filterMR));
+document.querySelectorAll('.mr-filter').forEach(inp => inp.addEventListener('input', applyMonthlyReportFilters));
+const clearSearch=document.getElementById('mr-clear-search');
+if(clearSearch)clearSearch.addEventListener('click',()=>{document.querySelectorAll('.mr-filter').forEach(inp=>inp.value='');applyMonthlyReportFilters();});
 const monthSel = document.getElementById('mr-month');
-if (monthSel) monthSel.addEventListener('change', () => { const p = { month: monthSel.value, sup:currentParams.sup }; if (currentParams.dept) p.dept = currentParams.dept; navigate('monthly-report', p); });
+if (monthSel) monthSel.addEventListener('change', () => navigate('monthly-report', {...currentParams,month:monthSel.value}));
 const monthlySup=document.getElementById('mr-sup');if(monthlySup)monthlySup.onchange=()=>navigate('monthly-report',{...currentParams,sup:monthlySup.value});
 const xlsBtn = document.getElementById('mr-export-xlsx');
 if (xlsBtn) xlsBtn.addEventListener('click', exportMonthlyReportXLSX);
@@ -6857,7 +6945,7 @@ const pdfBtn = document.getElementById('rep-export-pdf');
 if (pdfBtn) pdfBtn.addEventListener('click', exportReportsPDF);
 if (window._reportTab === 'cg') loadCgReports();
 
-const applyRepFilters = () => {
+const applyRepFilters = event => {
 const period = document.getElementById('rep-period')?.value || 'all';
 const params = { period };
 if (window._reportTab) params.reportTab = window._reportTab; // إبقاء التبويب الحالي
@@ -6866,7 +6954,7 @@ if (period === 'month') params.month = document.getElementById('rep-month')?.val
 if (period === 'custom') { params.from = document.getElementById('rep-from')?.value; params.to = document.getElementById('rep-to')?.value; }
 if(params.from&&params.to&&params.from>params.to){Toast.error('تاريخ البداية يجب أن يسبق تاريخ النهاية');return;}
 const s = document.getElementById('rep-sup')?.value; if (s) params.sup = s;
-const em = document.getElementById('rep-emp')?.value; if (em) params.emp = em;
+const em = document.getElementById('rep-emp')?.value; if (em && event?.target?.id!=='rep-sup') params.emp = em;
 navigate('reports', params);
 };
 document.querySelectorAll('.rep-filter').forEach(el => el.addEventListener('change', applyRepFilters));
