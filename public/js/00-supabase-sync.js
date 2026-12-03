@@ -140,6 +140,7 @@ window.SupabaseSync = {
     this.invalidateTTL('users_public');
     this.invalidateTTL('evaluation_templates');
     if (window.invalidateDashCache) window.invalidateDashCache();
+    if (window.ReportData) window.ReportData.invalidate();
     const jobs = [];
     if (tables.length) jobs.push(this.pullAll(true, tables));
     if (evaluationId) jobs.push(this.loadEvaluation(Number(evaluationId), true));
@@ -206,13 +207,12 @@ window.SupabaseSync = {
         return [...base, 'cg_evaluations', 'evaluation_templates'];
       case 'employees': case 'view-employee':
         return [...base, 'evaluation_list', 'evaluation_templates'];
-      case 'errors-report': case 'actions-report': case 'monthly-report':
+      case 'errors-report': case 'actions-report':
         return [...base, 'evaluation_list'];
       case 'objections': case 'view-objection':
         return [...base, 'evaluation_list', 'objections'];
-      case 'reports':
-        return params.reportTab === 'cg' || !params.reportTab
-          ? [...base, 'cg_evaluations', 'evaluation_templates'] : [...base, 'evaluation_list'];
+      case 'reports': case 'monthly-report':
+        return base;
       default:
         return [...base, 'evaluations', 'evaluation_templates'];
     }
@@ -594,6 +594,15 @@ window.SupabaseSync = {
       await this.pushAll();
       const pulled = await this.pullAll(false, this.tablesForPage(currentPage, currentParams));
       if (currentPage === 'evaluations' && window.EvaluationList) { await window.EvaluationList.load(true); return; }
+      if(window.ReportData && ReportData.supported(currentPage)){
+        const page=currentPage,params={...currentParams};
+        try { if(await ReportData.load(page,params,true) && currentPage===page) this.scheduleUIRefresh(); }
+        catch(error) {
+          if(currentPage===page && !(typeof handleSessionError==='function' && handleSessionError(error.message)) && typeof Toast!=='undefined')
+            Toast.error('تعذّر تحديث التقرير؛ المعروض آخر بيانات محمّلة. أعد فتح التقرير للمحاولة.');
+        }
+        return;
+      }
       const detailId = this.detailIdForPage(currentPage, currentParams);
       if (detailId) await this.loadEvaluation(detailId);
       // Dashboard/workflow views have their own small RPC, so keep their refresh.

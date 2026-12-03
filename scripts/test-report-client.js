@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const employees=[{id:4,role:'employee',department_id:2,supervisor_id:3,supervisor_name:'old name',full_name:'A'},{id:5,role:'employee',department_id:2,supervisor_id:3,full_name:'B'},{id:7,role:'employee',department_id:2,supervisor_id:6,full_name:'C'},{id:9,role:'employee',department_id:2,supervisor_id:3,full_name:'No evaluations'}];
+let token='admin',count=0,reply=async()=>({data:{rows:[{employee_id:4,count:2,avg:90,high:100,low:80},{employee_id:5,count:1,avg:60,high:60,low:60},{employee_id:7,count:1,avg:100,high:100,low:100}],months:['2026-11'],groups:[]},error:null});
+const ctx={window:{getSessionToken:()=>token,MiyarRoutes:{dept:()=>2},sb:{rpc:async(name,args)=>{assert.equal(name,'read_report_data');count++;return reply(args);}}},Date,Map,Set,Number,JSON,currentUser:{id:1,role:'admin'},DB:{getUsers:()=>employees,getUser:id=>({full_name:id===3?'Supervisor A':'Supervisor B'})},Utils:{escape:String},evaluationSummaries:()=>[],arabicMonthName:m=>m};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('public/js/report-data.js','utf8'),ctx);ctx.ReportData=ctx.window.ReportData;const report=ctx.ReportData;
+(async()=>{
+ const p={dept:2,period:'month',month:'2026-11'};
+ await Promise.all([report.load('reports',p),report.load('reports',p)]);assert.equal(count,1,'Report reads deduplicate');
+ await report.load('reports',{...p,sup:'3'});assert.equal(count,1,'Changing supervisors reuses the authorized snapshot');
+ const rows=ctx.reportEmployeeRows('reports',{...p,sup:'3'});assert.equal(rows.length,3);assert.equal(rows[0].supervisor,'Supervisor A');
+ const summary=ctx.reportSupervisorRows(rows)[0];assert.equal(summary.avg,75,'Each evaluated employee has equal weight');assert.equal(summary.coverage,66.7);assert.equal(summary.count,3);
+ assert(ctx.reportSupervisorTable(rows).includes('75%'));assert.equal(ctx.reportSupervisorExportRows(rows)[0]['متوسط أداء الفريق %'],75);
+ ctx.currentUser={id:3,role:'supervisor'};assert.equal(ctx.reportEmployeeRows('reports',p).length,3,'No name-based expansion of supervisor scope');ctx.currentUser={id:1,role:'admin'};
+ assert.equal(report.spec('monthly-report',{dept:2,month:'2024-02'}).p_to,'2024-02-29');assert.equal(report.spec('reports',{dept:2,period:'custom',from:'2026-11-10'}).p_to,null);
+ await assert.rejects(report.load('reports',{period:'custom',from:'2026-12-02',to:'2026-12-01'}));
+ let release;report.invalidate();reply=()=>new Promise(r=>release=r);const stale=report.load('reports',p);report.invalidate();release({data:{rows:[],months:[],groups:[]},error:null});assert.equal(await stale,false);assert.equal(report.get('reports',p),null);
+ reply=async()=>({error:{message:'network'}});await assert.rejects(report.load('reports',p));assert.equal(report.get('reports',p),null);
+ reply=async()=>{token='other';return {data:{rows:[],months:[],groups:[]},error:null};};assert.equal(await report.load('reports',p),false,'Session changes reject late data');
+ console.log('Report client: filtered totals, supervisor percentages, chart/export data parity, scopes, deduplication, invalidation and failed reads passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

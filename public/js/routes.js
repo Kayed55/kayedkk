@@ -2,11 +2,11 @@
 'use strict';
 window.MiyarRoutes = (() => {
   const sections = {mahzam:{slug:'mahzam',code:'mahzam',name:'محزم'},azwa:{slug:'azwa',code:'azwa',name:'عزوة'},cg:{slug:'creative-gene',code:'creative_gen',name:'كريتف جين'}};
-  const staticPaths = {dashboard:'/',login:'/login','admin-home':'/admin',employees:'/admin/employees',users:'/admin/users','deleted-users':'/admin/users/deleted','audit-log':'/admin/audit-log','quality-report':'/admin/quality-report',profile:'/account',notifications:'/notifications'};
+  const staticPaths = {dashboard:'/',login:'/login',employees:'/admin/employees',users:'/admin/users','deleted-users':'/admin/users/deleted','audit-log':'/admin/audit-log','quality-report':'/admin/quality-report',profile:'/account',notifications:'/notifications'};
   const departmentPages = {evaluations:'evaluations','new-evaluation':'evaluations/new',objections:'objections',reports:'reports','monthly-report':'reports/monthly','actions-report':'reports/actions','errors-report':'reports/errors'};
   const cgPaths = {'cg-requests':'requests','cg-upload':'upload','cg-pending-approval':'pending-approval','cg-my-team':'team','cg-objections':'objections/review','cg-frequent-errors':'reports/criteria','cg-actions-report':'reports/supervisor-actions'};
   const keys = ['dept','deptName','emp','evaluation_id','from','id','month','page','q','period','reportTab','role','state','sup','tab','to','week','year'];
-  const numeric = new Set(['dept','emp','evaluation_id','id','sup','year','page']);
+  const numeric = new Set(['dept','emp','evaluation_id','id','year','page']);
   let index = 0, lastURL = null, restoring = false;
   const dept = key => (window._departments || []).find(d=>d.code===sections[key]?.code)?.id ?? null;
   const keyForDept = id => Object.keys(sections).find(k=>dept(k)!=null && Number(dept(k))===Number(id)) || null;
@@ -52,7 +52,8 @@ window.MiyarRoutes = (() => {
   function url(page,input={}) {
     const p=normalize(page,input), key=sectionFor(page,p), prefix=key?'/'+sections[key].slug:'';
     let path=staticPaths[page], used=new Set(['section']);
-    if(page==='section-home') path=prefix || '/';
+    if(page==='admin-home')path='/';
+    else if(page==='section-home') path=prefix || '/';
     else if(cgPaths[page]) path='/creative-gene/'+cgPaths[page];
     else if(departmentPages[page]) path=prefix+'/'+departmentPages[page];
     else if(page==='view-evaluation' || page==='edit-evaluation') {path=prefix+'/evaluations/'+p.id+(page==='edit-evaluation'?'/edit':'');used.add('id');}
@@ -74,6 +75,7 @@ window.MiyarRoutes = (() => {
     if(typeof raw!=='string'||!raw.startsWith('/')||raw.startsWith('//')||raw.includes('\\'))return invalid;
     let u;try{u=new URL(raw,'https://miyar.invalid');}catch{return invalid;}
     const path=u.pathname.replace(/\/+$/,'')||'/';let p=clean(Object.fromEntries(u.searchParams));
+    if(path==='/admin')return {page:'dashboard',params:{}};
     for(const [page,route] of Object.entries(staticPaths))if(path===route)return {page,params:p};
     if(path==='/admin/departments'||path==='/admin/templates')return {page:'departments',params:{...p,tab:path.endsWith('templates')?'templates':'depts'}};
     let m=path.match(/^\/admin\/settings(?:\/([a-z-]+))?$/);if(m)return {page:'settings',params:{...p,tab:m[1]||'form'}};

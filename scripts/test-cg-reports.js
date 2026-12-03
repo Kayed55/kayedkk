@@ -8,6 +8,8 @@ const tables={evaluations:evals,creative_gene_actions:[],creative_gene_objection
 const calls=[];
 const sb={from:table=>{let rows=tables[table];const q={select:()=>q,in:(col,ids)=>{assert(ids.length<=500);rows=rows.filter(r=>ids.includes(r[col]));return q},order:()=>q,range:async(a,b)=>{calls.push({table,a,b});return fail?{error:Error('network')}:{data:rows.slice(a,Math.min(b+1,a+137))}}};return q;}};
 const ctx={window:{sb,secureRead:sb.from},document:{getElementById:id=>id==='cg-reports-body'?host:id==='rep-export-xlsx'?buttons[0]:buttons[1]},currentParams:{period:'month',month:'2026-09',emp:'1'},currentUser:{role:'admin'},loadDepartments:async()=>{},cgDeptId:()=>7,DB:{data:{evaluations:evals},getUsers:()=>[{id:1,department_id:7},{id:2,department_id:7}],getUser:()=>({full_name:'fixture'})},usedTemplateLabel:e=>e.template_snapshot.name,Utils:{escape:String},jobTitleCell:()=>'',actionTypeLabel:()=>'',console};
+ctx.window.ReportData={get(){if(fail)throw Error('network');return {groups:evals.filter(e=>e.employee_id===1).map(e=>({rows:[e],template_snapshot:e.template_snapshot,items:e.items})),objections:tables.creative_gene_objections,actions:[],uploads:tables.creative_gene_weekly_status.filter(s=>s.week_start.startsWith('2026-09')).map(s=>({...s,has_file:!!s.pdf_file_path}))};}};
+ctx.reportEmployeeRows=()=>[{id:1}];ctx.reportSupervisorTable=()=>'';
 vm.createContext(ctx);vm.runInContext(fragment,ctx);
 (async()=>{
  assert.equal((await ctx.cgReadPages('large')).length,1203,'handles server caps smaller than requested');

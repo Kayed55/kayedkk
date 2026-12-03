@@ -35,6 +35,8 @@ charts = [];
 }
 
 function navigate(page, params={}, options={}) {
+if(page==='admin-home'){page='dashboard';params={};options={...options,history:'replace'};}
+if(page==='reports'&&!params.reportTab&&!params.section)params={...params,reportTab:availableSections()[0]?.[0]||'mahzam'};
 if(page==='settings' && params.tab==='evals'){page='evaluations';params={};}
 const routes = window.MiyarRoutes;
 if (routes) params = routes.normalize(page, params);
@@ -80,13 +82,15 @@ if (window.sb && sync && getSessionToken()) {
   refreshTables = required.filter(table => !missing.includes(table) && Date.now() - (sync._tableLoadedAt[table] || 0) > SUPABASE_CONFIG.syncInterval);
   const detailId = sync.detailIdForPage(page, params);
   const needsDetail = detailId && Date.now() - Math.max(sync._detailLoadedAt[detailId] || 0, sync._tableLoadedAt.evaluations || 0) > SUPABASE_CONFIG.syncInterval;
-  if (missing.length || needsDetail) {
+  const needsReport = window.ReportData && ReportData.supported(page) && !ReportData.get(page,params) && currentUser.role!=='employee';
+  if (missing.length || needsDetail || needsReport) {
     app.innerHTML = renderLayout('<div class="card"><div class="card-body" role="status" id="section-loading">جاري تحميل بيانات القسم…</div></div>');
     attachLayoutHandlers();
     const status = document.getElementById('section-loading');
     const jobs = [];
     if (missing.length) jobs.push(sync.pullAll(false, missing));
     if (needsDetail) jobs.push(sync.loadEvaluation(detailId));
+    if (needsReport) jobs.push(ReportData.load(page,params));
     Promise.all(jobs).then(results => {
       if (!status.isConnected || routeVersion !== _routeVersion) return;
       if (results.every(Boolean) && missing.every(table => sync._tableAppliedSeq[table])) {
@@ -95,6 +99,11 @@ if (window.sb && sync && getSessionToken()) {
         status.innerHTML = 'تعذّر تحميل بيانات القسم. <button class="btn btn-secondary">إعادة المحاولة</button>';
         status.querySelector('button').onclick = () => navigate(page, params, {history:'replace'});
       }
+    }).catch(error=>{
+      if(!status.isConnected||routeVersion!==_routeVersion)return;
+      if(handleSessionError(error.message))return;
+      status.innerHTML='تعذّر تحميل التقرير. '+Utils.escape(error.message)+' <button class="btn btn-secondary">إعادة المحاولة</button>';
+      status.querySelector('button').onclick=()=>navigate(page,params,{history:'replace'});
     });
     return;
   }
@@ -102,7 +111,6 @@ if (window.sb && sync && getSessionToken()) {
 
 const pages = {
 'section-home': renderSectionHome,
-'admin-home': renderAdminHome,
 'not-found': renderNotFound,
 'dashboard': () => renderDashboard(),
 'employees': () => renderEmployees(),
@@ -930,7 +938,7 @@ if(role==='admin' || role==='quality_officer') {
 if(role==='admin')bottom.push(['evaluations','✏️','إدارة جميع التقييمات']);
 bottom.push(['notifications','🔔','الإشعارات']);
 bottom.push(['profile','👤','حسابي']);
-html += `<div class="nav-label">الإدارة</div><div class="menu-item" data-nav="admin-home">${uiIcon('⚙️')}<span>صفحة الإدارة</span></div>`;
+html += `<div class="nav-label">الإدارة</div>`;
 html += bottom.map(([k,ic,lb,p]) => `<div class="menu-item ${currentPage===k&&(k!=='evaluations'||!currentParams.dept)&&(p?currentParams.tab===p.tab:k!=='departments'||currentParams.tab!=='templates')?'active':''}" data-nav="${k}" data-navparams='${JSON.stringify(p||{})}'>${uiIcon(ic)}<span>${lb}</span></div>`).join('');
 return html;
 }
@@ -951,10 +959,6 @@ const key=currentParams.section;
 if(!availableSections().some(([k])=>k===key))return '<div class="alert alert-danger">هذا القسم غير متاح لحسابك</div>';
 const cfg=MiyarRoutes.sections[key];
 return `<div class="page-header"><div><div class="page-title">قسم ${cfg.name}</div><div class="page-subtitle">ملخص أداء القسم</div></div></div><div id="dash-body"><div class="card"><div class="card-body">جارٍ تحميل الإحصائيات…</div></div></div>`;
-}
-function renderAdminHome() {
-if(!['admin','quality_officer','supervisor'].includes(currentUser.role))return '<div class="alert alert-danger">غير مصرح</div>';
-return '<div class="page-header"><div><div class="page-title">الإدارة</div><div class="page-subtitle">اختر الصفحة من القائمة الجانبية.</div></div></div>';
 }
 function renderNotFound() {
 return `<div class="card"><div class="card-body"><h1>الصفحة غير موجودة</h1><p>تحقق من الرابط أو اختر صفحة من القائمة.</p>${pageLink('dashboard',{},'العودة للرئيسية')}</div></div>`;
@@ -4258,73 +4262,20 @@ const filterSup = currentParams.sup || '';
 const fromDate = currentParams.from || '';
 const toDate = currentParams.to || '';
 
-// حصر صارم بقسم محزم عبر department_id (لا الحقل النصّي القديم)
-let employees = DB.getUsers({ role:'employee' }).filter(e => e.department_id === _reportDeptId());
-if (currentUser.role === 'supervisor') {
-employees = employees.filter(e => e.supervisor_name === currentUser.full_name || e.supervisor_id === currentUser.id);
-}
-if (filterSup) employees = employees.filter(e => (e.supervisor_name||'') === filterSup);
-const empIdSet = new Set(employees.map(e => e.id));
-
-// Filter evaluations by period + حصر بموظفي محزم فقط
-let allEvals = evaluationSummaries().filter(ev => empIdSet.has(ev.employee_id));
-if (period === 'year') {
-allEvals = allEvals.filter(ev => new Date(ev.evaluation_date).getFullYear() === year);
-} else if (period === 'month' && month) {
-const [y, m] = month.split('-').map(Number);
-allEvals = allEvals.filter(ev => { const d = new Date(ev.evaluation_date); return d.getFullYear()===y && d.getMonth()===m-1; });
-} else if (period === 'custom' && fromDate && toDate) {
-const f = new Date(fromDate), t = new Date(toDate);
-allEvals = allEvals.filter(ev => { const d = new Date(ev.evaluation_date); return d >= f && d <= t; });
-}
-
-const empData = employees.map(e => {
-const ue = allEvals.filter(ev => ev.employee_id === e.id);
-const sumP = ue.reduce((s,x)=>s+x.percentage,0);
-const high = ue.length ? Math.max(...ue.map(x=>x.percentage)) : 0;
-const low = ue.length ? Math.min(...ue.map(x=>x.percentage)) : 0;
-return {
-id: e.id,
-employee_number: e.employee_number || '-',
-name: e.full_name,
-job_title: e.job_title || '',
-supervisor: e.supervisor_name || '-',
-department: e.department || '-',
-position: e.position || '-',
-count: ue.length,
-avg: ue.length ? Math.round(sumP/ue.length*10)/10 : 0,
-high, low
-};
-}).filter(e => e.count > 0).sort((a,b) => b.avg - a.avg);
-
+const employees = reportEmployeeRows('reports',{...currentParams,dept:_reportDeptId()});
+const empData = employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 const totalEmps = employees.length;
-const totalEvals = allEvals.length;
+const totalEvals = employees.reduce((n,e)=>n+e.count,0);
 const overallAvg = empData.length ? Math.round(empData.reduce((s,e)=>s+e.avg,0)/empData.length*10)/10 : 0;
 const excellent = empData.filter(e => e.avg >= 90).length;
-const needFollow = empData.filter(e => e.avg <= 84).length;
+const needFollow = empData.filter(e => e.avg < 90).length;
 
-// Period label
-let periodLabel = 'كل البيانات';
-if (period === 'year') periodLabel = `سنة ${year}`;
-else if (period === 'month' && month) periodLabel = arabicMonthName(month);
-else if (period === 'custom' && fromDate && toDate) periodLabel = `${Utils.formatDate(fromDate)} → ${Utils.formatDate(toDate)}`;
+const periodLabel = reportPeriodLabel(currentParams);
 
-// Available year list
-const allYears = new Set([new Date().getFullYear()]);
-evaluationSummaries().forEach(ev => allYears.add(new Date(ev.evaluation_date).getFullYear()));
-const yearOpts = Array.from(allYears).sort().reverse().map(y => `<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('');
-
-// Supervisor list (محزم فقط)
-const supSet = new Set();
-DB.getUsers({role:'employee'}).filter(u => u.department_id === _reportDeptId()).forEach(u => { if (u.supervisor_name && u.supervisor_name !== '-') supSet.add(u.supervisor_name); });
-const supOpts = Array.from(supSet).map(s => `<option value="${s}" ${s===filterSup?'selected':''}>${s}</option>`).join('');
-
-// Month options
-const monthSet = new Set();
-evaluationSummaries().forEach(ev => { const d = new Date(ev.evaluation_date); monthSet.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`); });
-const now2 = new Date();
-monthSet.add(`${now2.getFullYear()}-${String(now2.getMonth()+1).padStart(2,'0')}`);
-const monthOpts = Array.from(monthSet).sort().reverse().map(m => `<option value="${m}" ${m===month?'selected':''}>${arabicMonthName(m)}</option>`).join('');
+const reportMonths=reportMonthsFor('reports',currentParams);
+const yearOpts=[...new Set([year,...reportMonths.map(m=>Number(m.slice(0,4)))])].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('');
+const supOpts=reportSupervisorOptions(_reportDeptId(),filterSup);
+const monthOpts=reportMonths.map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 
 const rows = empData.map((e, i) => `<tr>
 <td><div style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${i<3?(i===0?'#fbbf24':i===1?'#94a3b8':'#cd7f32'):'#e2e8f0'};color:white;font-weight:700">${i+1}</div></td>
@@ -4395,6 +4346,7 @@ return `
 <div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚠️</div><div class="stat-value" style="color:white">${needFollow}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
 </div>
 
+${reportSupervisorTable(employees)}
 <div class="grid grid-2">
 <div class="card">
 <div class="card-header"><div class="card-title">📊 مقارنة أداء الموظفين</div></div>
@@ -4419,15 +4371,7 @@ return `
 
 function renderReportsCharts() {
 if (window._reportTab === 'cg') return; // تبويب CG له عرضه الخاص بلا رسوم محزم
-const employees = DB.getUsers({ role:'employee' }).filter(e => e.department_id === _reportDeptId());
-const empData = employees.map(e => {
-const ue = evaluationSummaries().filter(ev => ev.employee_id === e.id);
-return {
-name: e.full_name,
-avg: ue.length ? Math.round(ue.reduce((s,x)=>s+x.percentage,0)/ue.length*10)/10 : 0,
-count: ue.length
-};
-}).filter(e => e.count > 0).sort((a,b) => b.avg - a.avg);
+const empData = reportEmployeeRows('reports',{...currentParams,dept:_reportDeptId()}).filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 
 const c = document.getElementById('cmp-chart');
 if (c && empData.length) charts.push(new Chart(c, {
@@ -4457,49 +4401,26 @@ options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:
 // ============================================
 function exportReportsXLSX() {
 if (window._reportTab === 'cg') return exportCgReportsXLSX();
-const employees = DB.getUsers({ role:'employee' }).filter(e => e.department_id === _reportDeptId());
-const allEvals = evaluationSummaries();
-const data = employees.map(e => {
-const ue = allEvals.filter(ev => ev.employee_id === e.id);
-const avg = ue.length ? Math.round(ue.reduce((s,x)=>s+x.percentage,0)/ue.length*10)/10 : 0;
-const high = ue.length ? Math.max(...ue.map(x=>x.percentage)) : 0;
-const low = ue.length ? Math.min(...ue.map(x=>x.percentage)) : 0;
-return {
-'الرقم الوظيفي': e.employee_number || '-',
-'اسم الموظف': e.full_name,
-'المسمى الوظيفي': e.job_title || '-',
-'اسم المشرف': e.supervisor_name || '-',
-'عدد التقييمات': ue.length,
-'المتوسط %': avg,
-'أعلى نتيجة %': high,
-'أدنى نتيجة %': low,
-'التقدير': ue.length ? (Utils.gradeLabel(avg)) : '-'
-};
-}).filter(r => r['عدد التقييمات'] > 0).sort((a,b) => b['المتوسط %'] - a['المتوسط %']);
+const employees=reportEmployeeRows('reports',{...currentParams,dept:_reportDeptId()});
+const data=employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg).map(e=>({'الرقم الوظيفي':e.employee_number,'اسم الموظف':e.name,'المسمى الوظيفي':e.job_title||'-','اسم المشرف':e.supervisor,'عدد التقييمات':e.count,'المتوسط %':e.avg,'أعلى نتيجة %':e.high,'أدنى نتيجة %':e.low,'التقدير':Utils.gradeLabel(e.avg)}));
 if (!data.length) { Toast.error('لا توجد بيانات للتصدير'); return; }
 const ws = XLSX.utils.json_to_sheet(data);
 ws['!cols'] = [{wch:15},{wch:25},{wch:20},{wch:20},{wch:14},{wch:12},{wch:12},{wch:12},{wch:14}];
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, 'تقرير الأداء');
+XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(reportSupervisorExportRows(employees)),'نسب المشرفين');
 XLSX.writeFile(wb, `تقرير_الأداء_${new Date().toISOString().slice(0,10)}.xlsx`);
 Toast.success('تم تصدير ملف Excel');
 }
 
 async function exportReportsPDF() {
 if (window._reportTab === 'cg') return exportCgReportsPDF();
-const employees = DB.getUsers({ role:'employee' }).filter(e => e.department_id === _reportDeptId());
-const allEvals = evaluationSummaries();
-const empData = employees.map(e => {
-const ue = allEvals.filter(ev => ev.employee_id === e.id);
-const avg = ue.length ? Math.round(ue.reduce((s,x)=>s+x.percentage,0)/ue.length*10)/10 : 0;
-const high = ue.length ? Math.max(...ue.map(x=>x.percentage)) : 0;
-const low = ue.length ? Math.min(...ue.map(x=>x.percentage)) : 0;
-return { employee_number:e.employee_number||'-', name:e.full_name, job_title:e.job_title||'-', supervisor:e.supervisor_name||'-', count:ue.length, avg, high, low };
-}).filter(e => e.count>0).sort((a,b) => b.avg - a.avg);
+const employees=reportEmployeeRows('reports',{...currentParams,dept:_reportDeptId()});
+const empData=employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 if (!empData.length) { Toast.error('لا توجد بيانات للتصدير'); return; }
 const overallAvg = Math.round(empData.reduce((s,e)=>s+e.avg,0)/empData.length*10)/10;
 const rows = empData.map((e,i) => `<tr><td>${i+1}</td><td>${Utils.escape(e.employee_number)}</td><td>${Utils.escape(e.name)}</td><td>${Utils.escape(e.job_title)}</td><td>${Utils.escape(e.supervisor)}</td><td style="text-align:center">${e.count}</td><td style="text-align:center"><strong>${e.avg}%</strong></td><td style="text-align:center;color:#059669">${e.high}%</td><td style="text-align:center;color:#dc2626">${e.low}%</td><td>${Utils.gradeLabel(e.avg)}</td></tr>`).join('');
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', 'تحليل أداء فريق العمل', '#1D5BD8')}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
+const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', reportPeriodLabel(currentParams), '#1D5BD8')}${reportSupervisorTable(employees)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_الأداء_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -4508,12 +4429,9 @@ await htmlToPDF(html, `تقرير_الأداء_${new Date().toISOString().slice(
 // ============================================
 function renderCgReports() {
 const period = currentParams.period||'all', month = currentParams.month||'', fromDate = currentParams.from||'', toDate = currentParams.to||'', empF = currentParams.emp||'';
-let cgEmps = DB.getUsers({ role:'employee' }).filter(e => e.department_id === cgDeptId());
-if (currentUser.role === 'supervisor') cgEmps = cgEmps.filter(e => e.supervisor_id === currentUser.id || e.supervisor_name === currentUser.full_name);
-const empOpts = cgEmps.map(e => `<option value="${e.id}" ${String(e.id)===String(empF)?'selected':''}>${Utils.escape(e.full_name)}</option>`).join('');
-const monthSet = new Set();
-(DB.data.evaluations||[]).filter(e => e.template_type==='pdf_based_weekly').forEach(e => { if (e.week_start) { const d=new Date(e.week_start); monthSet.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`); } });
-const monthOpts = Array.from(monthSet).sort().reverse().map(m => `<option value="${m}" ${m===month?'selected':''}>${arabicMonthName(m)}</option>`).join('');
+const cgEmps=reportEmployees(cgDeptId(),{sup:currentParams.sup});
+const empOpts=cgEmps.map(e=>`<option value="${e.id}" ${String(e.id)===String(empF)?'selected':''}>${Utils.escape(e.full_name)}</option>`).join('');
+const monthOpts=reportMonthsFor('reports',currentParams).map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 return `
 <div class="page-header"><div><div class="page-title">🎨 تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات</div></div>
 <div style="display:flex;gap:8px"><button class="btn btn-success" id="rep-export-xlsx">📊 تصدير Excel</button><button class="btn btn-danger" id="rep-export-pdf">📄 تصدير PDF</button></div></div>
@@ -4523,6 +4441,7 @@ return `
 <div class="form-group" style="margin:0;${period==='month'?'':'display:none'}" id="rep-month-wrap"><label class="form-label" style="font-size:12px">الشهر</label><select class="form-control rep-filter" id="rep-month">${monthOpts}</select></div>
 <div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-from-wrap"><label class="form-label" style="font-size:12px">من</label><input type="date" class="form-control rep-filter" id="rep-from" value="${fromDate}"></div>
 <div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-to-wrap"><label class="form-label" style="font-size:12px">إلى</label><input type="date" class="form-control rep-filter" id="rep-to" value="${toDate}"></div>
+<div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">المشرف</label><select class="form-control rep-filter" id="rep-sup"><option value="">الكل</option>${reportSupervisorOptions(cgDeptId(),currentParams.sup)}</select></div>
 <div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">الموظف</label><select class="form-control rep-filter" id="rep-emp"><option value="">الكل</option>${empOpts}</select></div>
 <button class="btn btn-secondary" id="rep-clear" style="height:42px">🔄 إعادة تعيين</button>
 </div></div></div>
@@ -4575,24 +4494,18 @@ host.innerHTML = '<div class="alert alert-info">جارٍ تحميل التقري
 try {
 await loadDepartments();
 if (params.from && params.to && params.from > params.to) throw new Error('تاريخ البداية يجب أن يسبق تاريخ النهاية');
-const empF = params.emp ? Number(params.emp) : null;
-const cgEmpIds = DB.getUsers({ role:'employee' }).filter(e => e.department_id === cgDeptId() && (!empF || e.id === empF) && (currentUser.role !== 'supervisor' || e.supervisor_id === currentUser.id)).map(e => e.id);
-const employeeIds = new Set(cgEmpIds);
-const allEvals = DB.data.evaluations.filter(e => employeeIds.has(e.employee_id));
-const evals = allEvals.filter(e => e.template_type === 'pdf_based_weekly' && cgInReportPeriod(e.week_start || e.evaluation_date,params)).sort((a,b) => String(b.week_start||'').localeCompare(String(a.week_start||'')));
-const criteria = cgReportCriteria(evals);
-const evalIds = evals.map(e => e.id);
-const [objs, acts, uploadsRows] = await Promise.all([
-cgReadByIds('creative_gene_objections','evaluation_id',evalIds),
-cgReadByIds('creative_gene_actions','evaluation_id',evalIds),
-cgReadByIds('creative_gene_weekly_status','employee_id',cgEmpIds)
-]);
+const snapshot=window.ReportData.get('reports',params,true);
+if(!snapshot)throw Error('التقرير غير جاهز');
+const employeeRows=reportEmployeeRows('reports',params),employeeIds=new Set(employeeRows.map(e=>e.id));
+const evals=snapshot.groups.flatMap(g=>g.rows.map(e=>({...e,items:g.items,template_snapshot:g.template_snapshot}))).filter(e=>employeeIds.has(e.employee_id)).sort((a,b)=>String(b.week_start||'').localeCompare(String(a.week_start||''))||b.id-a.id);
+const criteria=cgReportCriteria(evals),evalIds=new Set(evals.map(e=>e.id));
+const objs=snapshot.objections.filter(o=>evalIds.has(o.evaluation_id)),acts=snapshot.actions.filter(a=>evalIds.has(a.evaluation_id)),uploadsRows=snapshot.uploads.filter(w=>employeeIds.has(w.employee_id));
 if (window._cgReportRequest !== request || document.getElementById('cg-reports-body') !== host) return;
 const objMap = {}, actMap = {};
 objs.forEach(o => objMap[o.evaluation_id] = o);
 acts.filter(a => a.supervisor_id != null && a.superseded_at == null).forEach(a => actMap[a.evaluation_id] = a);
 // All report dates refer to the evaluation/upload week, not the time of review.
-const uploads = uploadsRows.filter(s => s.pdf_file_path && cgInReportPeriod(s.week_start,params)).length;
+const uploads = uploadsRows.filter(s => s.has_file).length;
 const openObj = objs.filter(o => o.status === 'pending').length;
 const evalCount = evals.length;
 const avg = evalCount ? Math.round(evals.reduce((s,e)=> s+(+e.percentage||0), 0)/evalCount*10)/10 : 0;
@@ -4609,6 +4522,7 @@ exportRows.push(row);
 return `<tr><td>${emp?Utils.escape(emp.full_name):'-'}</td><td>${jobTitleCell(emp)}</td><td>${e.week_start||''} ← ${e.week_end||''}</td><td style="font-size:12px;color:var(--muted)">${Utils.escape(tplLabel)}</td><td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${e.id})">📄 فتح</button></td>${critCells}<td style="text-align:center"><strong>${e.percentage} / 100</strong></td><td>${e.evaluation_notes?Utils.escape(e.evaluation_notes):'—'}</td><td>${objLabel(o)}</td><td>${a?actionTypeLabel(a.action_type):'—'}</td></tr>`;
 }).join('');
 window._cgReportData = exportRows;
+window._cgSupervisorRows=employeeRows;
 const critHeaders = criteria.map(c => `<th style="text-align:center">${Utils.escape(c.name)}</th>`).join('');
 host.innerHTML = `
 <div class="stats-grid">
@@ -4618,6 +4532,7 @@ host.innerHTML = `
 <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚖️</div><div class="stat-value" style="color:white">${openObj}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">اعتراضات مفتوحة</div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🎯</div><div class="stat-value" style="color:white">${actionsCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
 </div>
+${reportSupervisorTable(employeeRows)}
 <div class="card" style="margin-top:20px"><div class="card-header"><div class="card-title">📄 التقييمات الأسبوعية</div></div>
 <div style="overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>المسمى الوظيفي</th><th>الأسبوع</th><th>النموذج المُستخدم</th><th>PDF</th>${critHeaders}<th>الدرجة الكلية</th><th>الملاحظات</th><th>الاعتراض</th><th>الإجراء</th></tr></thead>
 <tbody>${rowsHtml || `<tr><td colspan="${9+criteria.length}" style="text-align:center;padding:20px;color:var(--muted)">لا توجد بيانات</td></tr>`}</tbody></table></div></div>`;
@@ -4634,6 +4549,7 @@ if (!data.length) { Toast.error('لا توجد بيانات للتصدير'); re
 const ws = XLSX.utils.json_to_sheet(data);
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, 'تقرير Creative Gene');
+XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(reportSupervisorExportRows(window._cgSupervisorRows||[])),'نسب المشرفين');
 XLSX.writeFile(wb, `تقرير_Creative_Gene_${new Date().toISOString().slice(0,10)}.xlsx`);
 Toast.success('تم تصدير ملف Excel');
 }
@@ -4643,7 +4559,7 @@ if (!data.length) { Toast.error('لا توجد بيانات للتصدير'); re
 const cols = Object.keys(data[0]);
 const head = cols.map(c => `<th style="padding:6px;border:1px solid #cbd5e1;background:#1D5BD8;color:white">${Utils.escape(c)}</th>`).join('');
 const body = data.map(r => `<tr>${cols.map(c => `<td style="padding:5px;border:1px solid #cbd5e1;text-align:center">${Utils.escape(r[c]!=null?String(r[c]):'')}</td>`).join('')}</tr>`).join('');
-const html = `<div style="padding:24px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene','التقييمات الأسبوعية بالملفات','#1D5BD8')}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+const html = `<div style="padding:24px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene',reportPeriodLabel(currentParams),'#1D5BD8')}${reportSupervisorTable(window._cgSupervisorRows||[])}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_Creative_Gene_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -4661,33 +4577,7 @@ months.add(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`);
 return Array.from(months).sort().reverse();
 }
 
-function getMonthlyData(monthKey, deptId) {
-const [y, m] = monthKey.split('-').map(Number);
-let employees = DB.getUsers({ role:'employee' });
-if (deptId) employees = employees.filter(e => e.department_id === deptId);
-if (currentUser.role === 'supervisor') employees = employees.filter(e => e.supervisor_id === currentUser.id || e.supervisor_name === currentUser.full_name);
-return employees.map(e => {
-const evs = evaluationSummaries().filter(ev => {
-if (ev.employee_id !== e.id) return false;
-const d = new Date(ev.evaluation_date);
-return d.getFullYear() === y && d.getMonth() === m - 1;
-});
-const avg = evs.length ? Math.round(evs.reduce((s,x)=>s+x.percentage,0)/evs.length*10)/10 : 0;
-const high = evs.length ? Math.max(...evs.map(x=>x.percentage)) : 0;
-const low = evs.length ? Math.min(...evs.map(x=>x.percentage)) : 0;
-return {
-id: e.id,
-employee_number: e.employee_number || '-',
-name: e.full_name,
-position: e.position || '-',
-job_title: e.job_title || '',
-supervisor: e.supervisor_name || '-',
-department: e.department || '-',
-count: evs.length,
-avg, high, low
-};
-});
-}
+function getMonthlyData(monthKey,deptId) { return reportEmployeeRows('monthly-report',{...currentParams,month:monthKey,dept:deptId}); }
 
 function arabicMonthName(monthKey) {
 const [y, m] = monthKey.split('-').map(Number);
@@ -4718,7 +4608,7 @@ function renderMonthlyReport() {
 if (!window._departments) loadDepartments(true).then(() => { if (currentPage === 'monthly-report') navigate('monthly-report', currentParams); });
 const deptId = currentParams.dept ? parseInt(currentParams.dept) : null;
 const deptObj = deptId ? (window._departments||[]).find(d => d.id === deptId) : null;
-const months = getMonthOptions();
+const months = reportMonthsFor('monthly-report',currentParams);
 const now = new Date();
 const currentMonth = currentParams.month || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
 const monthOpts = months.map(m => `<option value="${m}" ${m===currentMonth?'selected':''}>${arabicMonthName(m)}</option>`).join('');
@@ -4758,6 +4648,7 @@ return `
 <label class="form-label">اختر الشهر</label>
 <select class="form-control" id="mr-month">${monthOpts}</select>
 </div>
+<div class="form-group" style="margin:0"><label class="form-label">المشرف</label><select class="form-control" id="mr-sup"><option value="">الكل</option>${reportSupervisorOptions(deptId,currentParams.sup)}</select></div>
 <div style="font-size:14px;color:var(--muted);background:white;padding:10px 14px;border-radius:8px;border:1px solid var(--border)">
 الشهر المعروض: <strong style="color:var(--primary)">${arabicMonthName(currentMonth)}</strong>
 </div>
@@ -4825,6 +4716,7 @@ ${oe.deptSummary.length>1?`<div style="margin-top:10px"><strong>حسب القس�
 </div>`;
 })()}
 
+${reportSupervisorTable(data)}
 <div class="card">
 <div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div class="grid grid-3" style="gap:12px">
@@ -4851,8 +4743,7 @@ const data = getMonthlyData(monthKey, currentParams.dept ? parseInt(currentParam
 const rows = data.map(d => ({
 'الرقم الوظيفي': d.employee_number,
 'اسم الموظف': d.name,
-'المسمى الوظيفي': d.job_title || '-',
-'المسمى الوظيفي': d.position,
+'المسمى الوظيفي': d.job_title || d.position || '-',
 'اسم المشرف': d.supervisor,
 'عدد التقييمات': d.count,
 'المتوسط الشهري %': d.count?d.avg:'-',
@@ -4864,6 +4755,7 @@ const ws = XLSX.utils.json_to_sheet(rows);
 ws['!cols'] = [{wch:15},{wch:25},{wch:20},{wch:20},{wch:14},{wch:14},{wch:12},{wch:12},{wch:14}];
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, arabicMonthName(monthKey));
+XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(reportSupervisorExportRows(data)),'نسب المشرفين');
 XLSX.writeFile(wb, `التقرير_الشهري_${monthKey}.xlsx`);
 Toast.success('تم تصدير ملف Excel');
 }
@@ -4878,7 +4770,7 @@ const totalEvals = data.reduce((s,d) => s+d.count, 0);
 
 const trows = data.map(d => `<tr><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${Utils.escape(d.employee_number)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.name)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.position)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.supervisor)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${d.count}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center"><strong>${d.count?d.avg+'%':'-'}</strong></td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669">${d.count?d.high+'%':'-'}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626">${d.count?d.low+'%':'-'}</td><td style="padding:6px;border:1px solid #cbd5e1">${d.count?(Utils.gradeLabel(d.avg)):'لم يقيّم'}</td></tr>`).join('');
 
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('التقرير الشهري للأداء', arabicMonthName(monthKey), '#1D5BD8')}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${data.length}</div><div style="color:#64748b;font-size:12px">إجمالي الموظفين</div></div><div style="background:#cffafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#0891b2">${totalEvals}</div><div style="color:#64748b;font-size:12px">تقييمات الشهر</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${avg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${trows}</tbody></table></div>`;
+const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('التقرير الشهري للأداء', arabicMonthName(monthKey), '#1D5BD8')}${reportSupervisorTable(data)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${data.length}</div><div style="color:#64748b;font-size:12px">إجمالي الموظفين</div></div><div style="background:#cffafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#0891b2">${totalEvals}</div><div style="color:#64748b;font-size:12px">تقييمات الشهر</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${avg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${trows}</tbody></table></div>`;
 await htmlToPDF(html, `التقرير_الشهري_${monthKey}.pdf`);
 }
 
@@ -8255,7 +8147,8 @@ tr.style.display = (okName && okNum && okSup) ? '' : 'none';
 };
 document.querySelectorAll('.mr-filter').forEach(inp => inp.addEventListener('input', filterMR));
 const monthSel = document.getElementById('mr-month');
-if (monthSel) monthSel.addEventListener('change', () => { const p = { month: monthSel.value }; if (currentParams.dept) p.dept = currentParams.dept; navigate('monthly-report', p); });
+if (monthSel) monthSel.addEventListener('change', () => { const p = { month: monthSel.value, sup:currentParams.sup }; if (currentParams.dept) p.dept = currentParams.dept; navigate('monthly-report', p); });
+const monthlySup=document.getElementById('mr-sup');if(monthlySup)monthlySup.onchange=()=>navigate('monthly-report',{...currentParams,sup:monthlySup.value});
 const xlsBtn = document.getElementById('mr-export-xlsx');
 if (xlsBtn) xlsBtn.addEventListener('click', exportMonthlyReportXLSX);
 const pdfBtn = document.getElementById('mr-export-pdf');
@@ -8319,6 +8212,7 @@ if (window._reportTab) params.reportTab = window._reportTab; // إبقاء ال�
 if (period === 'year') params.year = document.getElementById('rep-year')?.value;
 if (period === 'month') params.month = document.getElementById('rep-month')?.value;
 if (period === 'custom') { params.from = document.getElementById('rep-from')?.value; params.to = document.getElementById('rep-to')?.value; }
+if(params.from&&params.to&&params.from>params.to){Toast.error('تاريخ البداية يجب أن يسبق تاريخ النهاية');return;}
 const s = document.getElementById('rep-sup')?.value; if (s) params.sup = s;
 const em = document.getElementById('rep-emp')?.value; if (em) params.emp = em;
 navigate('reports', params);

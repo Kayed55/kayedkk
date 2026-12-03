@@ -11,8 +11,8 @@
     "format": "npx prettier --write \"public/**/*.{html,css,js}\" \"*.{json,md}\"",
     "validate": "node scripts/validate.js",
     "check:rpc": "node scripts/check-rpc-sources.js",
-    "test": "node scripts/run-tests.js && node scripts/test-session-client.js && node scripts/test-cg-reports.js && node scripts/test-sync-races.js && node scripts/test-secure-client.js && node scripts/test-startup.js && node scripts/test-evaluation-snapshot.js && node scripts/test-navigation-performance.js && node scripts/test-routes.js && node scripts/test-paged-evaluations.js && node scripts/build-page-modules.js --check",
-    "test:sql": "node scripts/test-security-sql.mjs && node scripts/test-scoped-reads.mjs",
+    "test": "node scripts/run-tests.js && node scripts/test-session-client.js && node scripts/test-cg-reports.js && node scripts/test-sync-races.js && node scripts/test-secure-client.js && node scripts/test-startup.js && node scripts/test-evaluation-snapshot.js && node scripts/test-navigation-performance.js && node scripts/test-routes.js && node scripts/test-paged-evaluations.js && node scripts/test-report-exports.js && node scripts/test-report-client.js && node scripts/build-page-modules.js --check",
+    "test:sql": "node scripts/test-security-sql.mjs && node scripts/test-scoped-reads.mjs && node scripts/test-report-data.mjs",
     "test:miyar": "node scripts/test-miyar-ui.js && node scripts/test-miyar-sql.mjs",
     "build:pages": "node scripts/build-page-modules.js"
   },

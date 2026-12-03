@@ -24,7 +24,7 @@ function fixture(){
   assert.equal(f.sync._tableAppliedSeq.evaluations,undefined,'A detail is not a complete collection');
   assert(!f.sync.tablesForPage('view-evaluation').includes('evaluations'));
   assert(!f.sync.tablesForPage('edit-evaluation').includes('evaluations'));
-  assert(f.sync.tablesForPage('reports',{reportTab:'cg'}).includes('cg_evaluations'));
+  assert(!f.sync.tablesForPage('reports',{reportTab:'cg'}).includes('cg_evaluations'),'Reports use one scoped aggregate instead of full snapshots');
   assert(!f.sync.tablesForPage('reports',{reportTab:'cg'}).includes('evaluations'));
   await f.sync.loadEvaluation(1);assert.equal(f.calls.length,1,'Fresh detail is reused');
   const d=fixture(),g=gate();d.setRead(()=>g.promise);

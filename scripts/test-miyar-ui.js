@@ -1,8 +1,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const root=path.join(__dirname,'../public/js/');const html=[],sheets=[],charts=[];
 const c={console,window:{addEventListener(){}},document:{addEventListener(){},getElementById(){return {}}},localStorage:{getItem(){return null}},setTimeout(){},setInterval(){},URL,Date,Chart:function(el,config){charts.push(config)},XLSX:{utils:{book_new:()=>({}),book_append_sheet(){},json_to_sheet:r=>(sheets.push(r),{}),aoa_to_sheet:r=>(sheets.push(r),{})},writeFile(){}}};vm.createContext(c);
-for(const f of ['01-constants.js','03-core.js','04-pages.js'])vm.runInContext(fs.readFileSync(root+f,'utf8'),c);
-c.capture=x=>html.push(x);
+for(const f of ['01-constants.js','03-core.js','report-data.js','04-pages.js'])vm.runInContext(fs.readFileSync(root+f,'utf8'),c);
+c.ReportData=c.window.ReportData;c.capture=x=>html.push(x);
 vm.runInContext(`htmlToPDF=async h=>capture(h);Toast.success=()=>{};Toast.info=()=>{};Toast.error=e=>{throw Error(e)};
 currentUser={id:1,role:'admin'};currentParams={};
 const fixture=[79.9,80,89.5,90,99.9,100].map((percentage,i)=>({id:i+1,employee_id:i+1,evaluator_id:1,percentage,grade:'ناجح',status:'ناجح',evaluation_date:'2026-10-22',section_scores:{},items:{}}));
