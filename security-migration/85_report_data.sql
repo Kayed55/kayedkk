@@ -39,9 +39,9 @@ BEGIN
     'months',coalesce((SELECT jsonb_agg(m ORDER BY m DESC) FROM (SELECT DISTINCT to_char(report_day,'YYYY-MM') m FROM dated WHERE report_day IS NOT NULL) x),'[]'),
     'groups',coalesce((SELECT jsonb_agg(to_jsonb(g)) FROM groups g),'[]'),
     'objections',coalesce((SELECT jsonb_agg(jsonb_build_object('id',o.id,'evaluation_id',o.evaluation_id,'employee_id',o.employee_id,'status',o.status) ORDER BY o.id)
-      FROM public.creative_gene_objections o JOIN filtered e ON e.id=o.evaluation_id WHERE p_kind='cg'),'[]'),
+      FROM public.creative_gene_objections o JOIN filtered e ON e.id=o.evaluation_id AND e.employee_id=o.employee_id WHERE p_kind='cg'),'[]'),
     'actions',coalesce((SELECT jsonb_agg(jsonb_build_object('id',a.id,'evaluation_id',a.evaluation_id,'employee_id',a.employee_id,'supervisor_id',a.supervisor_id,'superseded_at',a.superseded_at,'action_type',a.action_type) ORDER BY a.id)
-      FROM public.creative_gene_actions a JOIN filtered e ON e.id=a.evaluation_id WHERE p_kind='cg'),'[]'),
+      FROM public.creative_gene_actions a JOIN filtered e ON e.id=a.evaluation_id AND e.employee_id=a.employee_id WHERE p_kind='cg'),'[]'),
     'uploads',coalesce((SELECT jsonb_agg(jsonb_build_object('id',w.id,'employee_id',w.employee_id,'week_start',w.week_start,'has_file',w.pdf_file_path IS NOT NULL AND w.pdf_file_path<>'') ORDER BY w.id)
       FROM public.creative_gene_weekly_status w JOIN employees u ON u.id=w.employee_id WHERE p_kind='cg'
       AND (p_from IS NULL OR w.week_start>=p_from) AND (p_to IS NULL OR w.week_start<=p_to)),'[]')

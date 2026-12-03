@@ -10,9 +10,9 @@ CREATE FUNCTION verify_session(token text) RETURNS TABLE(user_id bigint,role tex
 CREATE TABLE evaluations(id bigint,employee_id bigint,percentage numeric,evaluation_date date,week_start date,week_end date,template_type text,template_snapshot jsonb,items jsonb,section_scores jsonb,evaluation_notes text);
 INSERT INTO evaluations VALUES(1,4,100,'2026-11-01',null,null,'section_based','{"secret":"large rubric"}','{}','{}',null),(2,4,80,'2026-11-30',null,null,'section_based','{}','{}','{}',null),(3,5,60,'2026-12-01',null,null,'section_based','{}','{}','{}',null),(4,7,70,'2026-12-01','2026-11-28','2026-12-03','pdf_based_weekly','{"criteria":[{"id":"a","weight":100}]}','{"a":70}','{}','fixture');
 CREATE TABLE creative_gene_objections(id bigint,evaluation_id bigint,employee_id bigint,status text);
-INSERT INTO creative_gene_objections VALUES(1,4,7,'pending');
+INSERT INTO creative_gene_objections VALUES(1,4,7,'pending'),(2,4,4,'pending');
 CREATE TABLE creative_gene_actions(id bigint,evaluation_id bigint,employee_id bigint,supervisor_id bigint,superseded_at timestamptz,action_type text);
-INSERT INTO creative_gene_actions VALUES(1,4,7,6,null,'training'),(2,4,7,null,null,'recommendation');
+INSERT INTO creative_gene_actions VALUES(1,4,7,6,null,'training'),(2,4,7,null,null,'recommendation'),(3,4,4,3,null,'foreign');
 CREATE TABLE creative_gene_weekly_status(id bigint,employee_id bigint,week_start date,pdf_file_path text);
 INSERT INTO creative_gene_weekly_status VALUES(1,7,'2026-11-28','a'),(2,7,'2026-12-05','b');
 `);
