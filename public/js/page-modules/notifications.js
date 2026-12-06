@@ -14,7 +14,7 @@ return `
 ${notifs.length ? notifs.map(n => `
 <div style="padding:14px 18px;border-bottom:1px solid var(--border);${n.is_read?'':'background:#fefce8'}">
 <div style="display:flex;justify-content:space-between;align-items:start;gap:14px">
-<div style="flex:1"><div style="font-weight:700;margin-bottom:4px">${Utils.escape(n.title)}</div><div style="color:var(--muted);font-size:14px">${Utils.escape(n.message)}</div></div>
+<div style="flex:1"><div style="font-weight:700;margin-bottom:4px">${Utils.escape(Utils.withoutEmoji(n.title))}</div><div style="color:var(--muted);font-size:14px">${Utils.escape(Utils.withoutEmoji(n.message))}</div></div>
 <div style="font-size:12px;color:var(--muted);white-space:nowrap">${Utils.timeAgo(n.created_at)}</div>
 </div>
 </div>`).join('') : '<div style="padding:30px;text-align:center;color:var(--muted)">لا توجد إشعارات</div>'}

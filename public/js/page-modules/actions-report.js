@@ -50,33 +50,33 @@ const overallImpRate = data.improvements.length ? Math.round((improved/data.impr
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚖️ تقرير الإجراءات المتخذة</div><div class="page-subtitle">تحليل الملاحظات المرصودة والإجراءات ونسبة التحسن</div></div>
+<div><div class="page-title"> تقرير الإجراءات المتخذة</div><div class="page-subtitle">تحليل الملاحظات المرصودة والإجراءات ونسبة التحسن</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="ar-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="ar-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="ar-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="ar-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🔍</div><div class="stat-value" style="color:white">${totalObs}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملاحظات مرصودة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚖️</div><div class="stat-value" style="color:white">${totalWithAction}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📈</div><div class="stat-value" style="color:white">${overallImpRate}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">نسبة التحسن العامة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${totalObs}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملاحظات مرصودة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${totalWithAction}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${overallImpRate}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">نسبة التحسن العامة</div></div>
 </div>
 
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">📊 أنواع الملاحظات الأكثر تكراراً</div></div>
+<div class="card-header"><div class="card-title"> أنواع الملاحظات الأكثر تكراراً</div></div>
 <div class="card-body"><div class="chart-container" style="height:340px"><canvas id="ar-obs-chart"></canvas></div></div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">⚖️ توزيع الإجراءات المتخذة</div></div>
+<div class="card-header"><div class="card-title"> توزيع الإجراءات المتخذة</div></div>
 <div class="card-body"><div class="chart-container" style="height:340px"><canvas id="ar-act-chart"></canvas></div></div>
 </div>
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">🔝 الملاحظات الأكثر تكراراً والإجراءات المرتبطة بها</div></div>
+<div class="card-header"><div class="card-title"> الملاحظات الأكثر تكراراً والإجراءات المرتبطة بها</div></div>
 <div style="overflow-x:auto">
 <table class="table">
 <thead><tr><th>الترتيب</th><th>الملاحظة المرصودة</th><th style="text-align:center">عدد التكرار</th><th>الإجراءات المتخذة</th></tr></thead>
@@ -86,7 +86,7 @@ return `
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">📈 نسبة التحسن بعد الإجراءات</div></div>
+<div class="card-header"><div class="card-title"> نسبة التحسن بعد الإجراءات</div></div>
 <div style="padding:14px;background:#f8fafc;font-size:13px;color:var(--muted)">
 يقارن هذا الجدول النتيجة قبل اتخاذ الإجراء بالنتيجة في التقييم التالي للموظف نفسه.
 </div>
@@ -99,9 +99,9 @@ return `
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">👥 الملاحظات والإجراءات حسب الموظف</div></div>
+<div class="card-header"><div class="card-title"> الملاحظات والإجراءات حسب الموظف</div></div>
 <div style="padding:14px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<input type="text" class="form-control" id="ar-search" placeholder="🔍 ابحث عن موظف...">
+<input type="text" class="form-control" id="ar-search" placeholder=" ابحث عن موظف...">
 </div>
 <div style="overflow-x:auto">
 <table class="table" id="ar-table">

@@ -162,7 +162,7 @@ if (document.readyState === 'loading') {
       var deployed = parseV(await res.text());
       if (deployed && deployed > loaded) {
         triggered = true;
-        try { if (window.Toast && Toast.info) Toast.info('🔄 تتوفّر نسخة محدّثة — يُعاد التحميل…'); } catch (_) {}
+        try { if (window.Toast && Toast.info) Toast.info(' تتوفّر نسخة محدّثة — يُعاد التحميل…'); } catch (_) {}
         setTimeout(function () { if (typeof hasUnsavedWork === 'function' && hasUnsavedWork()) { triggered=false; return; } location.reload(); }, 1500);
       }
     } catch (_) {} finally { busy = false; }

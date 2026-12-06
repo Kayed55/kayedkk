@@ -80,14 +80,14 @@ return `
 <button class="btn btn-secondary" data-nav="employees">← رجوع</button>
 </div>
 <div class="stats-grid">
-<div class="stat-card"><div class="stat-icon" style="background:var(--primary)">📋</div><div class="stat-value">${evals.length}</div><div class="stat-label">إجمالي التقييمات</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--success)">⭐</div><div class="stat-value">${avg}%</div><div class="stat-label">متوسط الأداء العام</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--info)">📅</div><div class="stat-value">${thisAvg}%</div><div class="stat-label">متوسط الشهر الحالي</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,${change>=0?'#10b981':'#ef4444'},${change>=0?'#059669':'#dc2626'});color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">${change>=0?'📈':'📉'}</div><div class="stat-value" style="color:white">${change>=0?'+':''}${change.toFixed(1)}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مقارنة بالشهر السابق</div></div>
+<div class="stat-card"><div class="stat-value">${evals.length}</div><div class="stat-label">إجمالي التقييمات</div></div>
+<div class="stat-card"><div class="stat-value">${avg}%</div><div class="stat-label">متوسط الأداء العام</div></div>
+<div class="stat-card"><div class="stat-value">${thisAvg}%</div><div class="stat-label">متوسط الشهر الحالي</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,${change>=0?'#10b981':'#ef4444'},${change>=0?'#059669':'#dc2626'});color:white"><div class="stat-value" style="color:white">${change>=0?'+':''}${change.toFixed(1)}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مقارنة بالشهر السابق</div></div>
 </div>
 
 <div class="card" style="margin-bottom:20px;border-right:4px solid #ef4444">
-<div class="card-header" style="background:linear-gradient(to left,#fee2e2,transparent)"><div class="card-title">❌ أكثر الأخطاء تكراراً هذا الشهر</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#fee2e2,transparent)"><div class="card-title"> أكثر الأخطاء تكراراً هذا الشهر</div></div>
 <div style="padding:14px;background:#fff7ed;font-size:13px;color:var(--muted)">
 الشهر الحالي: <strong>${thisTotal}</strong> خطأ في <strong>${thisMonthEvals.length}</strong> تقييم | الشهر السابق: <strong>${prevTotal}</strong> خطأ في <strong>${prevMonthEvals.length}</strong> تقييم
 </div>
@@ -98,7 +98,7 @@ return `
 </div>
 
 <div class="card" style="margin-bottom:20px;border-right:4px solid #1D5BD8">
-<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title">👨‍💼 إجراءات المشرف لمعالجة الأخطاء (${supActions.length})</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title"> إجراءات المشرف لمعالجة الأخطاء (${supActions.length})</div></div>
 <table class="table">
 <thead><tr><th>التقييم</th><th>الإجراء</th><th>المشرف</th><th>التاريخ</th><th>الملاحظات</th></tr></thead>
 <tbody>${supActionsHTML}</tbody>
@@ -106,7 +106,7 @@ return `
 </div>
 
 <div class="card">
-<div class="card-header"><div class="card-title">📋 سجل التقييمات (${evals.length})</div></div>
+<div class="card-header"><div class="card-title"> سجل التقييمات (${evals.length})</div></div>
 <table class="table">
 <thead><tr><th>#</th><th>التاريخ</th><th>المقيِّم</th><th>الدرجة</th><th>التقدير</th></tr></thead>
 <tbody>${rows || '<tr><td colspan="5" style="text-align:center;padding:20px">لا توجد تقييمات</td></tr>'}</tbody>

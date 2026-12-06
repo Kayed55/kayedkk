@@ -218,7 +218,7 @@ const newUser = { id, ...user, is_active:true, created_at:new Date().toISOString
 this.data.users.push(newUser);
 this.save();
 this.addAudit({ action:'create_user', entity_type:'user', entity_id:id, details:`إنشاء مستخدم: ${newUser.full_name} (${Utils.roleLabel(newUser.role)})` });
-// 📧 Email notification (fire-and-forget, لا يعطل الحفظ)
+//  Email notification (fire-and-forget, لا يعطل الحفظ)
 try { if (window.EmailService) window.EmailService.sendNewUserEmail(newUser, user.password || null).catch(function(e){ console.warn('Email (newUser) failed:', e && e.message); }); } catch(_){}
 return newUser;
 },
@@ -256,7 +256,7 @@ JSON.stringify(e.items || {}) === itemsKey &&
 (now - new Date(e.created_at).getTime()) < 5000
 );
 if (dup) {
-console.warn('⚠️ Duplicate evaluation prevented (id=' + dup.id + ')');
+console.warn(' Duplicate evaluation prevented (id=' + dup.id + ')');
 return Object.assign({}, dup, { _duplicate: true });
 }
 const id = this.data.nextEvalId++;
@@ -302,7 +302,7 @@ type: Number(data.percentage)>=90 ? 'success' : 'warning'
 this.save();
 const emp = this.getUser(data.employee_id);
 this.addAudit({ action:'create_evaluation', entity_type:'evaluation', entity_id:id, details:`إنشاء تقييم #${id} للموظف ${emp?emp.full_name:''} - ${data.percentage}%` });
-// 📧 Email notification (fire-and-forget، يحدث بعد الحفظ ولا يعطّله)
+//  Email notification (fire-and-forget، يحدث بعد الحفظ ولا يعطّله)
 try { if (window.EmailService) window.EmailService.sendEvaluationEmail(newEval).catch(function(e){ console.warn('Email (evaluation) failed:', e && e.message); }); } catch(_){}
 return newEval;
 },
@@ -337,7 +337,7 @@ user_id: ev.employee_id,
 title: 'تم تسجيل إجراء على تقييمك',
 message: `قام المشرف باتخاذ إجراء: ${data.action || ''}`
 });
-// 📧 Email notification (fire-and-forget)
+//  Email notification (fire-and-forget)
 try { if (window.EmailService) window.EmailService.sendActionEmail(ev, data).catch(function(e){ console.warn('Email (action) failed:', e && e.message); }); } catch(_){}
 return ev;
 },
@@ -351,7 +351,7 @@ ev.approved_at = new Date().toISOString();
 ev.approved_by = currentUser ? currentUser.id : null;
 this.save();
 this.addAudit({ action:'approve_evaluation', entity_type:'evaluation', entity_id:id, details:`اعتماد تقييم #${id}` });
-// 📧 Email notification (fire-and-forget)
+//  Email notification (fire-and-forget)
 try { if (window.EmailService) window.EmailService.sendApprovalEmail(ev).catch(function(e){ console.warn('Email (approval) failed:', e && e.message); }); } catch(_){}
 return ev;
 },
@@ -410,7 +410,7 @@ x.message === n.message &&
 (now - new Date(x.created_at).getTime()) < 5000
 );
 if (dup) {
-console.warn('⚠️ Duplicate notification prevented');
+console.warn(' Duplicate notification prevented');
 return Object.assign({}, dup, { _duplicate: true });
 }
 const id = this.data.nextNotifId++;
@@ -541,7 +541,7 @@ o.evaluation_id === data.evaluation_id &&
 (now - new Date(o.created_at).getTime()) < 30000
 );
 if (dup) {
-console.warn('⚠️ Duplicate objection prevented (ref=' + dup.ref_number + ')');
+console.warn(' Duplicate objection prevented (ref=' + dup.ref_number + ')');
 return Object.assign({}, dup, { _duplicate: true });
 }
 const id = this.data.nextObjectionId++;
@@ -570,7 +570,7 @@ if (!this.data.objections) this.data.objections = [];
 this.data.objections.push(obj);
 this.save();
 this.addAudit({ action:'submit_objection', entity_type:'objection', entity_id:id, details:`تم تقديم اعتراض ${ref}` });
-// 📧 Email notification (fire-and-forget) — يُرسَل إلى مسؤول الجودة
+//  Email notification (fire-and-forget) — يُرسَل إلى مسؤول الجودة
 try { if (window.EmailService) window.EmailService.sendObjectionEmail(obj).catch(function(e){ console.warn('Email (objection) failed:', e && e.message); }); } catch(_){}
 return obj;
 },

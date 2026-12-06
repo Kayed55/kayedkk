@@ -22,19 +22,19 @@ const rows = _evalFiltered.slice(0, EVAL_PAGE_SIZE).map(evalRowHTML).join('');
 
 const _deptObj = deptF ? (window._departments||[]).find(d => d.id === deptF) : null;
 const _title = _deptObj ? `تقييمات ${Utils.escape(_deptObj.name)} (${evals.length})` : `التقييمات (${evals.length})`;
-const _newEvalBtn = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? `<button class="btn btn-primary" data-nav="new-evaluation" ${deptF?`data-navparams='{"dept":${deptF}}'`:''}>➕ تقييم جديد</button>` : '';
+const _newEvalBtn = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? `<button class="btn btn-primary" data-nav="new-evaluation" ${deptF?`data-navparams='{"dept":${deptF}}'`:''}> تقييم جديد</button>` : '';
 return `
 <div class="page-header">
 <div><div class="page-title">${_title}</div><div class="page-subtitle">${_deptObj?'قسم '+Utils.escape(_deptObj.name):'سجل كامل لجميع التقييمات'}</div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn btn-success" id="exp-xlsx">📊 Excel</button>
-<button class="btn btn-danger" id="exp-pdf">📄 PDF</button>
+<button class="btn btn-success" id="exp-xlsx"> Excel</button>
+<button class="btn btn-danger" id="exp-pdf"> PDF</button>
 ${_newEvalBtn}
 </div>
 </div>
 <div class="card">
 <div style="padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-<input type="text" class="form-control" id="eval-search" placeholder="🔍 ابحث في التقييمات..." style="flex:1;min-width:200px">
+<input type="text" class="form-control" id="eval-search" placeholder=" ابحث في التقييمات..." style="flex:1;min-width:200px">
 ${deptF ? '' : deptFilterHTML}
 </div>
 <div style="overflow-x:auto">

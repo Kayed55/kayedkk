@@ -270,13 +270,13 @@ const detail = err
 const detailHtml = err
   ? `<div style="color:var(--muted);font-size:12px;margin-top:6px">الجدول المتعذّر: <b>${err.table}</b> · الرمز: <b>${err.status||'—'}</b></div>`
   : '';
-c.innerHTML = `<div class="section-error"><div style="font-size:44px">⚠️</div>
+c.innerHTML = `<div class="section-error">
 <div style="font-weight:800;font-size:16px">تعذّر تحميل البيانات</div>
 <div style="color:var(--muted);font-size:13px">تحقّق من اتصال الإنترنت ثم أعد المحاولة.</div>
 ${detailHtml}
 <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
-<button class="btn btn-primary" id="sec-retry">🔄 إعادة المحاولة</button>
-<button class="btn btn-secondary" id="sec-copy">📋 نسخ تفاصيل الخطأ</button></div></div>`;
+<button class="btn btn-primary" id="sec-retry"> إعادة المحاولة</button>
+<button class="btn btn-secondary" id="sec-copy"> نسخ تفاصيل الخطأ</button></div></div>`;
 const r = document.getElementById('sec-retry');
 if (r) r.addEventListener('click', () => navigateToSection(page, params));
 const cp = document.getElementById('sec-copy');
@@ -291,8 +291,8 @@ if (cp) cp.addEventListener('click', () => {
 function confirmDanger(message, confirmLabel) {
 return new Promise(resolve => {
 const body = `<div style="font-size:15px;line-height:1.9;color:var(--text)">${message}</div>`;
-const footer = `<button class="btn btn-secondary" id="cd-cancel">إلغاء</button><button class="btn btn-danger" id="cd-ok">${confirmLabel||'🗑️ حذف نهائي'}</button>`;
-Modal.show('⚠️ تأكيد الحذف', body, footer);
+const footer = `<button class="btn btn-secondary" id="cd-cancel">إلغاء</button><button class="btn btn-danger" id="cd-ok">${confirmLabel||' حذف نهائي'}</button>`;
+Modal.show(' تأكيد الحذف', body, footer);
 let done = false;
 const finish = v => { if (done) return; done = true; Modal.close(); resolve(v); };
 const ok = document.getElementById('cd-ok');
@@ -381,7 +381,7 @@ return true;
 }
 
 async function handleDeleteEval(btn, navTarget, navParams) {
-if (!Perms.can('delete_evaluation')) { Toast.error('🚫 ليس لديك صلاحية لحذف التقييمات'); return; }
+if (!Perms.can('delete_evaluation')) { Toast.error(' ليس لديك صلاحية لحذف التقييمات'); return; }
 const id = parseInt(btn.dataset.delEval);
 const ok = await confirmDanger('هل أنت متأكد من حذف هذا التقييم؟<br>سيُحذف <b>نهائياً</b> من جميع التقارير والإحصائيات ولوحة التحكم وملف الموظف والاعتراضات المرتبطة، <b>ولا يمكن التراجع</b>.');
 if (!ok) return;
@@ -410,8 +410,8 @@ restore();
 // ============================================
 // Presentation icons shared by the navigation and dashboard.
 function uiIcon(icon) {
-const names = {'🏠':'space_dashboard','📊':'insights','📋':'fact_check','⚖️':'gavel','⚠️':'report','📝':'task_alt','📈':'bar_chart','📅':'calendar_month','📥':'inbox','👥':'groups','⚙️':'account_tree','🛡️':'manage_accounts','🗑':'person_off','📜':'history','👤':'person','🚪':'logout','✅':'check_circle','❌':'cancel','⭐':'star','🔔':'notifications','🎨':'palette','📤':'upload_file','🏆':'emoji_events'};
-return `<span class="ui-icon" aria-hidden="true">${names[icon] || 'description'}</span>`;
+const names = new Set(["space_dashboard","insights","fact_check","gavel","report","task_alt","bar_chart","trending_down","calendar_month","inbox","groups","account_tree","manage_accounts","person_off","delete","history","person","logout","check_circle","cancel","star","notifications","palette","upload_file","workspace_premium","target","edit","key","lightbulb","front_hand"]);
+return `<span class="ui-icon" aria-hidden="true">${names.has(icon) ? icon : 'description'}</span>`;
 }
 
 function renderLogin() {
@@ -520,18 +520,18 @@ if (sendRes && sendRes.ok) {
 Toast.success('تم إرسال كود الدخول إلى بريدك');
 } else {
 const errMsg = (sendRes && sendRes.error) || 'تعذّر إرسال الكود';
-Toast.error('⚠️ ' + errMsg + ' - تواصل مع الإدارة');
+Toast.error(' ' + errMsg + ' - تواصل مع الإدارة');
 if (btn) { btn.dataset.busy='0'; btn.disabled = false; btn.textContent = 'دخول'; }
 return;
 }
 } catch(em) {
 console.error('Email send failed:', em);
-Toast.error('⚠️ تعذّر إرسال الكود - تواصل مع الإدارة');
+Toast.error(' تعذّر إرسال الكود - تواصل مع الإدارة');
 if (btn) { btn.dataset.busy='0'; btn.disabled = false; btn.textContent = 'دخول'; }
 return;
 }
 } else {
-Toast.error('⚠️ نظام البريد غير مهيّأ - راجع الإدارة');
+Toast.error(' نظام البريد غير مهيّأ - راجع الإدارة');
 if (btn) { btn.dataset.busy='0'; btn.disabled = false; btn.textContent = 'دخول'; }
 return;
 }
@@ -634,7 +634,7 @@ const secs = remain % 60;
 if (countdownEl) countdownEl.textContent = mins + ':' + String(secs).padStart(2,'0');
 if (remain === 0) {
 clearInterval(_otpTimer); _otpTimer = null;
-if (statusEl) statusEl.innerHTML = '<span style="color:var(--danger);font-weight:700">⏰ انتهت صلاحية الكود</span>';
+if (statusEl) statusEl.innerHTML = '<span style="color:var(--danger);font-weight:700"> انتهت صلاحية الكود</span>';
 }
 // تفعيل زر إعادة الإرسال بعد 60ث
 if (resendSec > 0) {
@@ -762,7 +762,7 @@ navigate('login');
 function showForgotPasswordModal() {
 const body = `<div id="forgot-step1">
 <div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
-📧 أدخل البريد الإلكتروني المسجل، وسيتم إنشاء كلمة مرور مؤقتة وعرضها لك (محاكاة لإرسال البريد).
+ أدخل البريد الإلكتروني المسجل، وسيتم إنشاء كلمة مرور مؤقتة وعرضها لك (محاكاة لإرسال البريد).
 <br><small style="color:var(--muted)">في الأنظمة الحقيقية، يتم إرسال الرمز عبر البريد الإلكتروني.</small>
 </div>
 <div class="form-group">
@@ -772,16 +772,16 @@ const body = `<div id="forgot-step1">
 </div>
 <div id="forgot-step2" style="display:none">
 <div class="alert alert-success" style="margin-bottom:14px">
-✅ تم إنشاء كلمة مرور مؤقتة بنجاح. الرجاء استخدامها لتسجيل الدخول وتغييرها مباشرة.
+ تم إنشاء كلمة مرور مؤقتة بنجاح. الرجاء استخدامها لتسجيل الدخول وتغييرها مباشرة.
 </div>
 <div class="form-group">
 <label class="form-label">كلمة المرور المؤقتة</label>
-<input class="form-control" id="fp-temp" readonly style="font-family:monospace;font-size:16px;font-weight:700;color:var(--primary);text-align:center;background:#f1f5f9">
+<input class="form-control" id="fp-temp" readonly style="font-family:inherit;font-size:16px;font-weight:700;color:var(--primary);text-align:center;background:#f1f5f9">
 </div>
 <div style="text-align:center;font-size:13px;color:var(--muted)">انسخ كلمة المرور وسجّل الدخول بها، ثم قم بتغييرها من صفحة "الملف الشخصي"</div>
 </div>`;
 const footer = `<button class="btn btn-secondary" onclick="Modal.close()">إغلاق</button><button class="btn btn-primary" id="fp-send">إرسال</button>`;
-Modal.show('🔑 استعادة كلمة المرور', body, footer);
+Modal.show(' استعادة كلمة المرور', body, footer);
 
 document.getElementById('fp-send').addEventListener('click', async (e) => {
 const btn = e.currentTarget;
@@ -868,42 +868,42 @@ if (role === 'employee') {
 const it = (page,icon,label) => `<div class="menu-item ${currentPage===page?'active':''}" data-nav="${page}">${uiIcon(icon)}<span>${label}</span></div>`;
 // "رفع التقييم" لموظفي Creative Gene فقط (على أساس department_id لا الاسم)
 const isCgEmp = (myDeptId != null) && (myDeptId === cId || isCreativeGeneDept(myDeptId));
-const cgUp = isCgEmp ? it('cg-upload','📤','رفع تقييم') : '';
-return it('dashboard','🏠','الرئيسية') + cgUp + it('evaluations','📋','تقييماتي') + it('objections','⚖️','اعتراضاتي') + it('notifications','🔔','الإشعارات') + it('profile','👤','حسابي');
+const cgUp = isCgEmp ? it('cg-upload',"upload_file",'رفع تقييم') : '';
+return it('dashboard',"space_dashboard",'الرئيسية') + cgUp + it('evaluations',"fact_check",'تقييماتي') + it('objections',"gavel",'اعتراضاتي') + it('notifications',"notifications",'الإشعارات') + it('profile',"person",'حسابي');
 }
 const aId = azwaDeptId();
 // ★ Bug#114: مشرف CG = supervisor لديه موظف واحد على الأقل في قسم CG (dept=cId) — يطابق فلتر loadCgMyTeam بالضبط
 //   (supervisor_id فقط، لا الاسم) ليظهر «موظفوني — Creative Gene» فقط حين تكون للصفحة محتوى. لا يظهر لـadmin/QO/غير-CG.
 const _isCgSup = (role === 'supervisor') && DB.getUsers({role:'employee'}).some(e => e.supervisor_id === currentUser.id && e.department_id === cId);
 const sections = [
-{ key:'mahzam', label:'محزم', icon:'📊', color:'#1976d2', dept:mId, items:[
-{icon:'📋', label:'التقييمات', nav:'evaluations', params:{dept:mId}},
-{icon:'⚖️', label:'الاعتراضات', nav:'objections', params:{dept:mId}},
+{ key:'mahzam', label:'محزم', icon:"insights", color:'#1976d2', dept:mId, items:[
+{icon:"fact_check", label:'التقييمات', nav:'evaluations', params:{dept:mId}},
+{icon:"gavel", label:'الاعتراضات', nav:'objections', params:{dept:mId}},
 // ★ PR#73: dept=mId صريح (لا params:{} الغامض) — يضمن عزل القسم عبر _reportDeptId + إبراز صحيح ومطابقة عزوة
-{icon:'⚠️', label:'الأخطاء المتكررة', nav:'errors-report', params:{dept:mId}},
-{icon:'📝', label:'تقرير الإجراءات', nav:'actions-report', params:{dept:mId}},
-{icon:'📈', label:'التقارير', nav:'reports', params:{reportTab:'mahzam'}},
-{icon:'📅', label:'التقرير الشهري', nav:'monthly-report', params:{dept:mId}} ]},
-{ key:'cg', label:'Creative Gene', icon:'🎨', color:'#1D5BD8', dept:cId, items:[
+{icon:"report", label:'الأخطاء المتكررة', nav:'errors-report', params:{dept:mId}},
+{icon:"task_alt", label:'تقرير الإجراءات', nav:'actions-report', params:{dept:mId}},
+{icon:"bar_chart", label:'التقارير', nav:'reports', params:{reportTab:'mahzam'}},
+{icon:"calendar_month", label:'التقرير الشهري', nav:'monthly-report', params:{dept:mId}} ]},
+{ key:'cg', label:'Creative Gene', icon:"palette", color:'#1D5BD8', dept:cId, items:[
 // ★ PR #72: أُعيدت «طلبات التقييم» (cg-requests) — queue الجودة لاستقبال رفعات الموظفين (pending_quality → «فتح للتقييم»). cg-pending-approval تبقى مخفية (بوّابة المشرف أُلغيت في #71).
-{icon:'📥', label:'طلبات التقييم', nav:'cg-requests', params:{}, roles:['admin','quality_officer']},
-{icon:'📋', label:'التقييمات', nav:'evaluations', params:{dept:cId}},
+{icon:"inbox", label:'طلبات التقييم', nav:'cg-requests', params:{}, roles:['admin','quality_officer']},
+{icon:"fact_check", label:'التقييمات', nav:'evaluations', params:{dept:cId}},
 // ★ Bug#114: استعادة رابط «موظفوني — Creative Gene» اليتيم — لمشرف CG فقط (roles + show)؛ شاشة اتخاذ الإجراء (take_action)
-{icon:'👥', label:'موظفوني — Creative Gene', nav:'cg-my-team', params:{}, roles:['supervisor'], show:()=>_isCgSup},
-{icon:'⚖️', label:'الاعتراضات', nav:'cg-objections', params:{}, roles:['admin','quality_officer']},
-{icon:'⚠️', label:'المعايير الأدنى أداءً', nav:'cg-frequent-errors', params:{}},
-{icon:'📝', label:'تقرير الإجراءات', nav:'cg-actions-report', params:{}},
-{icon:'📈', label:'التقارير', nav:'reports', params:{reportTab:'cg'}},
-{icon:'📅', label:'التقرير الشهري', nav:'monthly-report', params:{dept:cId}} ]}
+{icon:"groups", label:'موظفوني — Creative Gene', nav:'cg-my-team', params:{}, roles:['supervisor'], show:()=>_isCgSup},
+{icon:"gavel", label:'الاعتراضات', nav:'cg-objections', params:{}, roles:['admin','quality_officer']},
+{icon:"report", label:'المعايير الأدنى أداءً', nav:'cg-frequent-errors', params:{}},
+{icon:"task_alt", label:'تقرير الإجراءات', nav:'cg-actions-report', params:{}},
+{icon:"bar_chart", label:'التقارير', nav:'reports', params:{reportTab:'cg'}},
+{icon:"calendar_month", label:'التقرير الشهري', nav:'monthly-report', params:{dept:cId}} ]}
 ];
 // ★ PR#73: قسم عزوة (section_based، مطابق لمحزم) — يعيد استخدام نفس الصفحات المشتركة عبر params.dept؛ يظهر فقط بعد إنشاء القسم (aId != null)
-if (aId != null) sections.push({ key:'azwa', label:'عزوة', icon:'📋', color:'#0f766e', dept:aId, items:[
-{icon:'📋', label:'التقييمات', nav:'evaluations', params:{dept:aId}},
-{icon:'⚖️', label:'الاعتراضات', nav:'objections', params:{dept:aId}},
-{icon:'⚠️', label:'الأخطاء المتكررة', nav:'errors-report', params:{dept:aId}},
-{icon:'📝', label:'تقرير الإجراءات', nav:'actions-report', params:{dept:aId}},
-{icon:'📈', label:'التقارير', nav:'reports', params:{reportTab:'azwa'}},
-{icon:'📅', label:'التقرير الشهري', nav:'monthly-report', params:{dept:aId}} ]});
+if (aId != null) sections.push({ key:'azwa', label:'عزوة', icon:"fact_check", color:'#0f766e', dept:aId, items:[
+{icon:"fact_check", label:'التقييمات', nav:'evaluations', params:{dept:aId}},
+{icon:"gavel", label:'الاعتراضات', nav:'objections', params:{dept:aId}},
+{icon:"report", label:'الأخطاء المتكررة', nav:'errors-report', params:{dept:aId}},
+{icon:"task_alt", label:'تقرير الإجراءات', nav:'actions-report', params:{dept:aId}},
+{icon:"bar_chart", label:'التقارير', nav:'reports', params:{reportTab:'azwa'}},
+{icon:"calendar_month", label:'التقرير الشهري', nav:'monthly-report', params:{dept:aId}} ]});
 const itemActive = (it) => {
 if (currentPage !== it.nav) return false;
 if (it.params.dept != null) return String(currentParams.dept) === String(it.params.dept);
@@ -912,12 +912,12 @@ return true;
 };
 let supDepts = null;
 if (role === 'supervisor') supDepts = new Set(DB.getUsers({role:'employee'}).filter(e => e.supervisor_id===currentUser.id || e.supervisor_name===currentUser.full_name).map(e => e.department_id));
-let html = `<div class="menu-item ${currentPage==='dashboard'?'active':''}" data-nav="dashboard">${uiIcon('🏠')}<span>الرئيسية</span></div>`;
+let html = `<div class="menu-item ${currentPage==='dashboard'?'active':''}" data-nav="dashboard">${uiIcon("space_dashboard")}<span>الرئيسية</span></div>`;
 html += `<div class="nav-label">الأقسام</div>`;
 sections.forEach(sec => {
 if (role === 'supervisor' && supDepts && !supDepts.has(sec.dept)) return;
-if(Perms.can('create_evaluation'))sec.items.splice(1,0,{icon:'📝',label:'تقييم جديد',nav:'new-evaluation',params:{dept:sec.dept}});
-if(sec.key==='cg')sec.items.push({icon:'📅',label:'متابعة الأسابيع',nav:'cg-week',params:{}});
+if(Perms.can('create_evaluation'))sec.items.splice(1,0,{icon:"task_alt",label:'تقييم جديد',nav:'new-evaluation',params:{dept:sec.dept}});
+if(sec.key==='cg')sec.items.push({icon:"calendar_month",label:'متابعة الأسابيع',nav:'cg-week',params:{}});
 const isOpen = currentParams.section===sec.key || sec.items.some(itemActive) || window._openSections[sec.key];
 const itemsHTML = sec.items.filter(it => (!it.roles || it.roles.indexOf(role) !== -1) && (!it.show || it.show())).map(it => `<div class="menu-item ${itemActive(it)?'active':''}" data-nav="${it.nav}" data-navparams='${JSON.stringify(it.params)}' style="padding-right:38px;font-size:13px;${itemActive(it)?'background:'+sec.color+'22;border-right:3px solid '+sec.color:''}">${uiIcon(it.icon)}<span>${it.label}</span></div>`).join('');
 html += `<div class="menu-section" data-section="${sec.key}">
@@ -926,19 +926,19 @@ html += `<div class="menu-section" data-section="${sec.key}">
 </div>`;
 });
 const bottom = [];
-if (role==='admin' || role==='quality_officer') bottom.push(['quality-report','📊','تقرير الجودة']);
-if (role==='admin' || role==='quality_officer') bottom.push(['departments','⚙️','الأقسام والنماذج']);
-bottom.push(['employees','👥','إدارة الموظفين']);
-if (role==='admin' || role==='quality_officer') bottom.push(['users','🛡️','إدارة المستخدمين']);
-if (role==='admin') bottom.push(['deleted-users','🗑','المستخدمون المحذوفون']);
-if (Perms.can('view_audit_log')) bottom.push(['audit-log','📜','سجل العمليات']);
+if (role==='admin' || role==='quality_officer') bottom.push(['quality-report',"insights",'تقرير الجودة']);
+if (role==='admin' || role==='quality_officer') bottom.push(['departments',"account_tree",'الأقسام والنماذج']);
+bottom.push(['employees',"groups",'إدارة الموظفين']);
+if (role==='admin' || role==='quality_officer') bottom.push(['users',"manage_accounts",'إدارة المستخدمين']);
+if (role==='admin') bottom.push(['deleted-users',"person_off",'المستخدمون المحذوفون']);
+if (Perms.can('view_audit_log')) bottom.push(['audit-log',"history",'سجل العمليات']);
 if(role==='admin' || role==='quality_officer') {
- bottom.push(['departments','📋','نماذج التقييم',{tab:'templates'}]);
- bottom.push(['settings','⚙️','الإعدادات']);
+ bottom.push(['departments',"fact_check",'نماذج التقييم',{tab:'templates'}]);
+ bottom.push(['settings',"account_tree",'الإعدادات']);
 }
-if(role==='admin')bottom.push(['evaluations','✏️','إدارة جميع التقييمات']);
-bottom.push(['notifications','🔔','الإشعارات']);
-bottom.push(['profile','👤','حسابي']);
+if(role==='admin')bottom.push(['evaluations',"edit",'إدارة جميع التقييمات']);
+bottom.push(['notifications',"notifications",'الإشعارات']);
+bottom.push(['profile',"person",'حسابي']);
 html += `<div class="nav-label">الإدارة</div>`;
 html += bottom.map(([k,ic,lb,p]) => `<div class="menu-item ${currentPage===k&&(k!=='evaluations'||!currentParams.dept)&&(p?currentParams.tab===p.tab:k!=='departments'||currentParams.tab!=='templates')?'active':''}" data-nav="${k}" data-navparams='${JSON.stringify(p||{})}'>${uiIcon(ic)}<span>${lb}</span></div>`).join('');
 return html;
@@ -980,7 +980,7 @@ return `
 </div>
 <nav class="sidebar-menu">${menuHTML}</nav>
 <div style="padding:16px 12px;border-top:1px solid rgba(255,255,255,0.1)">
-<div class="menu-item" id="logout-btn">${uiIcon('🚪')}<span>تسجيل الخروج</span></div>
+<div class="menu-item" id="logout-btn">${uiIcon("logout")}<span>تسجيل الخروج</span></div>
 </div>
 </aside>
 <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -996,7 +996,7 @@ return `
 </div>
 <div class="topbar-actions">
 <div aria-label="الإشعارات" style="position:relative;cursor:pointer;font-size:22px" data-nav="notifications">
-${uiIcon('🔔')}${unread > 0 ? `<span style="position:absolute;top:-4px;left:-4px;background:var(--danger);color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700">${unread}</span>` : ''}
+${uiIcon("notifications")}${unread > 0 ? `<span style="position:absolute;top:-4px;left:-4px;background:var(--danger);color:#fff;border-radius:50%;min-width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700">${unread}</span>` : ''}
 </div>
 <div class="user-info">
 <div class="user-avatar">${Utils.getInitials(currentUser.full_name)}</div>
@@ -1128,11 +1128,11 @@ function dashQuickAction() {
 const role = currentUser.role;
 if (role !== 'quality_officer' && role !== 'admin') return '';
 const label = role === 'quality_officer' ? 'الطلبات المفتوحة' : 'طلبات التقييم';
-return `<div class="dashboard-actions"><button class="btn btn-secondary" data-nav="cg-requests">${uiIcon("📥")} ${label}</button><button class="btn btn-primary" data-nav="new-evaluation"><span class="ui-icon" aria-hidden="true">add</span>تقييم جديد</button></div>`;
+return `<div class="dashboard-actions"><button class="btn btn-secondary" data-nav="cg-requests">${uiIcon("inbox")} ${label}</button><button class="btn btn-primary" data-nav="new-evaluation"><span class="ui-icon" aria-hidden="true">add</span>تقييم جديد</button></div>`;
 }
 
 // ألوان القسمين
-const DASH_SECTIONS = { mahzam: { name:'محزم', icon:'📊', color:'#1976d2', soft:'#e3f2fd' }, cg: { name:'Creative Gene', icon:'🎨', color:'#1D5BD8', soft:'#f3e5f5' }, azwa: { name:'عزوة', icon:'📋', color:'#0f766e', soft:'#ccfbf1' } };
+const DASH_SECTIONS = { mahzam: { name:'محزم', icon:"insights", color:'#1976d2', soft:'#e3f2fd' }, cg: { name:'Creative Gene', icon:"palette", color:'#1D5BD8', soft:'#f3e5f5' }, azwa: { name:'عزوة', icon:"fact_check", color:'#0f766e', soft:'#ccfbf1' } };
 function timeAgo(iso) {
 try { const d = new Date(iso), now = new Date(), sec = Math.floor((now - d)/1000);
 if (sec < 60) return 'الآن'; const min = Math.floor(sec/60); if (min < 60) return `قبل ${min} دقيقة`;
@@ -1141,13 +1141,13 @@ if (day === 1) return 'أمس'; if (day < 7) return `قبل ${day} أيام`; re
 }
 function activityIcon(action) {
 const a = action || '';
-if (a.indexOf('create_eval') !== -1 || a === 'create_evaluation') return ['📝','#3b82f6'];
-if (a.indexOf('objection') !== -1) return ['⚖️','#f59e0b'];
-if (a.indexOf('take_action') !== -1 || a.indexOf('approve') !== -1) return ['✅','#22c55e'];
-if (a.indexOf('delete') !== -1) return ['🗑️','#ef4444'];
-if (a.indexOf('template') !== -1) return ['📋','#3D86F0'];
-if (a.indexOf('upload') !== -1) return ['📤','#0ea5e9'];
-if (a.indexOf('login') !== -1) return ['🔑','#64748b'];
+if (a.indexOf('create_eval') !== -1 || a === 'create_evaluation') return ["task_alt",'#3b82f6'];
+if (a.indexOf('objection') !== -1) return ["gavel",'#f59e0b'];
+if (a.indexOf('take_action') !== -1 || a.indexOf('approve') !== -1) return ["check_circle",'#22c55e'];
+if (a.indexOf('delete') !== -1) return ["delete",'#ef4444'];
+if (a.indexOf('template') !== -1) return ["fact_check",'#3D86F0'];
+if (a.indexOf('upload') !== -1) return ["upload_file",'#0ea5e9'];
+if (a.indexOf('login') !== -1) return ["key",'#64748b'];
 return ['•','#94a3b8'];
 }
 function statCard(icon, value, label, color, sub, navTo) {
@@ -1158,22 +1158,22 @@ const cfg = DASH_SECTIONS[key];
 const passPct = s.total ? Math.round(s.pass/s.total*100) : 0;
 const failPct = s.total ? Math.round(s.fail/s.total*100) : 0;
 const cards = `<div class="dashboard-metrics">
-${statCard('📋', s.total, 'إجمالي التقييمات', cfg.color, `هذا الشهر: ${s.month}`)}
-${MIYAR_GRADES.map(g=>statCard('🎯', s.miyar_counts ? (s.miyar_counts[g.key]||0) : '—', g.label, g.color, g.range)).join('')}
-${statCard('⭐', s.avg + '%', 'متوسط الدرجات', '#0ea5e9', '')}
-${statCard('⚖️', s.objections_open + ' / ' + s.objections_closed, 'اعتراضات (مفتوح/مغلق)', '#f59e0b', '')}
-${statCard('👥', s.active_employees, 'الموظفون النشطون', '#3D86F0', '')}
+${statCard("fact_check", s.total, 'إجمالي التقييمات', cfg.color, `هذا الشهر: ${s.month}`)}
+${MIYAR_GRADES.map(g=>statCard("target", s.miyar_counts ? (s.miyar_counts[g.key]||0) : '—', g.label, g.color, g.range)).join('')}
+${statCard("star", s.avg + '%', 'متوسط الدرجات', '#0ea5e9', '')}
+${statCard("gavel", s.objections_open + ' / ' + s.objections_closed, 'اعتراضات (مفتوح/مغلق)', '#f59e0b', '')}
+${statCard("groups", s.active_employees, 'الموظفون النشطون', '#3D86F0', '')}
 </div>`;
 const notes = (s.notes && s.notes.length) ? s.notes.map((n,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;${i<s.notes.length-1?'border-bottom:1px dashed var(--border)':''}"><span style="font-size:13px">${i+1}. ${Utils.escape(n.note||'—')}</span><span class="badge" style="background:${cfg.soft};color:${cfg.color}">${n.count}×</span></div>`).join('') : '<div style="color:var(--muted);font-size:13px;padding:10px 0">لا توجد ملاحظات كافية حالياً.</div>';
 return `<section class="dashboard-section"><div class="dashboard-section-heading"><span class="section-dot" style="background:${cfg.color}"></span><h2>إحصائيات ${cfg.name}</h2></div>
 <div class="dashboard-section-body">
 ${cards}
 <div class="dashboard-charts">
-<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)">📈 متوسط الدرجات (آخر 6 أسابيع)</div><div style="height:200px"><canvas id="chart-trend-${key}"></canvas></div></div>
-<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)">🎯 توزيع النتائج على مقياس مِعيار</div><div style="height:200px"><canvas id="chart-donut-${key}"></canvas></div></div>
-<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)">🏆 أعلى 5 موظفين (عدد التقييمات)</div><div style="height:200px"><canvas id="chart-bar-${key}"></canvas></div></div>
+<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)"> متوسط الدرجات (آخر 6 أسابيع)</div><div style="height:200px"><canvas id="chart-trend-${key}"></canvas></div></div>
+<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)"> توزيع النتائج على مقياس مِعيار</div><div style="height:200px"><canvas id="chart-donut-${key}"></canvas></div></div>
+<div><div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)"> أعلى 5 موظفين (عدد التقييمات)</div><div style="height:200px"><canvas id="chart-bar-${key}"></canvas></div></div>
 </div>
-<div class="dashboard-notes"><div style="font-weight:700;font-size:14px;margin-bottom:8px">⚠️ أبرز الملاحظات المتكررة</div>${notes}</div>
+<div class="dashboard-notes"><div style="font-weight:700;font-size:14px;margin-bottom:8px"> أبرز الملاحظات المتكررة</div>${notes}</div>
 </div></section>`;
 }
 function buildSectionCharts(key, s) {
@@ -1188,7 +1188,7 @@ if (bc) charts.push(new Chart(bc, { type:'bar', data:{ labels:(s.top||[]).map(t=
 let _dashCache = null, _dashCacheAt = 0;
 const _DASH_KEY = 'qe_dash_cache_miyar_v1', _DASH_TTL = 60000;   // ★ #67-B: كاش لوحة التحكم — TTL 60s (ينجو من Hard Refresh)
 // إبطال كاش لوحة التحكم (ذاكرة + localStorage) — يُستدعى عبر DB.save + pullAll(force) + كتابة الاعتراض
-function invalidateDashCache() { _dashCache = null; _dashCacheAt = 0; try { localStorage.removeItem(_DASH_KEY); } catch (_) {} if (window.__CACHE_DEBUG__) console.log('🗑️ [dash-cache] أُبطل'); }
+function invalidateDashCache() { _dashCache = null; _dashCacheAt = 0; try { localStorage.removeItem(_DASH_KEY); } catch (_) {} if (window.__CACHE_DEBUG__) console.log(' [dash-cache] أُبطل'); }
 window.invalidateDashCache = invalidateDashCache;
 window.__CLEAR_DASH_CACHE__ = invalidateDashCache;
 async function loadDashboard(force) {
@@ -1215,10 +1215,10 @@ if (!order.length) html += '<div class="alert alert-info">لا توجد إحصا
 // آخر النشاطات
 const rec = currentPage==='section-home'?[]:(j.recent || []);
 const recHtml = rec.length ? rec.map(a => { const [ic,col] = activityIcon(a.action); return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)">
-<div style="width:34px;height:34px;border-radius:50%;background:${col}22;color:${col};display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic}</div>
+<div style="width:34px;height:34px;border-radius:50%;background:${col}22;color:${col};display:flex;align-items:center;justify-content:center;flex-shrink:0">${uiIcon(ic)}</div>
 <div style="flex:1;min-width:0"><div style="font-size:13px">${Utils.escape((a.details||a.action||'').slice(0,90))}</div><div style="font-size:11px;color:var(--muted)">${Utils.escape(a.user_name||'')} · ${timeAgo(a.at)}</div></div>
 </div>`; }).join('') : '<div style="color:var(--muted);padding:12px">لا نشاطات بعد.</div>';
-if(currentPage!=='section-home')html += `<div class="card"><div class="card-header"><div class="card-title">🕒 آخر النشاطات</div></div><div class="card-body">${recHtml}</div></div>`;
+if(currentPage!=='section-home')html += `<div class="card"><div class="card-header"><div class="card-title"> آخر النشاطات</div></div><div class="card-body">${recHtml}</div></div>`;
 host.innerHTML = html;
 order.forEach(k => buildSectionCharts(k, sections[k]));
 }
@@ -1232,8 +1232,8 @@ if (!(currentUser.role==='admin'||currentUser.role==='quality_officer')) return 
 if (!window._departments) loadDepartments(true).then(() => { if (currentPage === 'quality-report') navigate('quality-report', currentParams); });
 const qos = (DB.getUsers({role:'quality_officer'})||[]);
 const qoOpts = qos.map(q=>`<option value="${q.id}">${Utils.escape(q.full_name)}</option>`).join('');
-return `<div class="page-header"><div><div class="page-title">📊 تقرير الجودة</div><div class="page-subtitle">الأداء العام لموظفي الجودة ونتائج التقييمات حسب القسم</div></div>
-<div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm" id="qr-pdf">📄 PDF</button><button class="btn btn-success btn-sm" id="qr-xlsx">📊 Excel</button></div></div>
+return `<div class="page-header"><div><div class="page-title"> تقرير الجودة</div><div class="page-subtitle">الأداء العام لموظفي الجودة ونتائج التقييمات حسب القسم</div></div>
+<div style="display:flex;gap:8px"><button class="btn btn-danger btn-sm" id="qr-pdf"> PDF</button><button class="btn btn-success btn-sm" id="qr-xlsx"> Excel</button></div></div>
 <div class="card"><div class="card-body"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
 <div class="form-group" style="margin:0;min-width:160px"><label class="form-label">الفترة</label><select class="form-control" id="qr-period"><option value="month">هذا الشهر</option><option value="last">الشهر الماضي</option><option value="3m" selected>آخر 3 أشهر</option><option value="custom">مخصّص</option></select></div>
 <div class="form-group qr-custom" style="margin:0;display:none"><label class="form-label">من</label><input type="date" class="form-control" id="qr-from"></div>
@@ -1264,7 +1264,7 @@ window._qrData = j;
 const ov = j.conformance_rate, ovColor = '#1D5BD8';
 const secCards = (j.sections||[]).map(s=>{ const cfg=DASH_SECTIONS[s.key]||{color:'#475569',soft:'#eee',icon:''};
 return `<div class="card" style="border-top:4px solid ${cfg.color}"><div class="card-body">
-<div style="font-weight:800;font-size:16px;color:${cfg.color};margin-bottom:10px">${cfg.icon} ${Utils.escape(s.name)}</div>
+<div style="font-weight:800;font-size:16px;color:${cfg.color};margin-bottom:10px">${uiIcon(cfg.icon)} ${Utils.escape(s.name)}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px">
 <div>نسبة المطابقة: <b style="color:${cfg.color}">${s.total ? s.conformance_rate + '%' : 'لم يقيّم'}</b></div><div>الإجمالي: <b>${s.total}</b></div>
 <div class="miyar-distribution" style="grid-column:1/-1">${miyarDistributionHTML(s.miyar_counts)}</div>
@@ -1279,9 +1279,9 @@ host.innerHTML = `
 <div style="font-size:12px;color:var(--muted)">متوسط نسب مطابقة الأقسام التي لديها تقييمات · ${j.from} ← ${j.to}</div></div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:18px">${secCards||'<div class="alert alert-info">لا أقسام</div>'}</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px">
-<div class="card"><div class="card-header"><div class="card-title">📊 مقارنة نسب المطابقة</div></div><div class="card-body"><div style="height:220px"><canvas id="qr-bar"></canvas></div></div></div>
-<div class="card"><div class="card-header"><div class="card-title">📈 تطور النسبة العامة (6 أسابيع)</div></div><div class="card-body"><div style="height:220px"><canvas id="qr-line"></canvas></div></div></div></div>
-<div class="card"><div class="card-header"><div class="card-title">👤 أداء موظفي الجودة</div></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>موظف الجودة</th><th style="text-align:center">التقييمات</th><th style="text-align:center">محزم</th><th style="text-align:center">CG</th><th style="text-align:center">اعتراضات</th><th style="text-align:center">% مقبولة</th><th style="text-align:center">متوسط الدرجات</th></tr></thead><tbody>${offRows}</tbody></table></div></div>`;
+<div class="card"><div class="card-header"><div class="card-title"> مقارنة نسب المطابقة</div></div><div class="card-body"><div style="height:220px"><canvas id="qr-bar"></canvas></div></div></div>
+<div class="card"><div class="card-header"><div class="card-title"> تطور النسبة العامة (6 أسابيع)</div></div><div class="card-body"><div style="height:220px"><canvas id="qr-line"></canvas></div></div></div></div>
+<div class="card"><div class="card-header"><div class="card-title"> أداء موظفي الجودة</div></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>موظف الجودة</th><th style="text-align:center">التقييمات</th><th style="text-align:center">محزم</th><th style="text-align:center">CG</th><th style="text-align:center">اعتراضات</th><th style="text-align:center">% مقبولة</th><th style="text-align:center">متوسط الدرجات</th></tr></thead><tbody>${offRows}</tbody></table></div></div>`;
 const bar = document.getElementById('qr-bar');
 if (bar) charts.push(new Chart(bar, { type:'bar', data:{ labels:(j.sections||[]).map(s=>s.name), datasets:[{ label:'نسبة المطابقة %', data:(j.sections||[]).map(s=>s.conformance_rate), backgroundColor:(j.sections||[]).map(s=>(DASH_SECTIONS[s.key]||{}).color||'#475569') }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, max:100 } } } }));
 const line = document.getElementById('qr-line');
@@ -1291,7 +1291,7 @@ async function qrExportPDF() {
 const j = window._qrData; if (!j) { Toast.error('طبّق التقرير أولاً'); return; }
 const sec = (j.sections||[]).map(s=>`<tr><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(s.name)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${s.conformance_rate}%</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${s.total}</td>${MIYAR_GRADES.map(g=>`<td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${s.miyar_counts?.[g.key]??"—"}</td>`).join('')}<td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${s.avg}%</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${s.objections}</td></tr>`).join('');
 const offs = (j.officers||[]).map(o=>`<tr><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(o.name)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.total}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.mahzam}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.cg}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.objections}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.accepted_rate}%</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${o.avg_score}%</td></tr>`).join('');
-const html = `<div style="padding:24px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('📊 تقرير الجودة',`الفترة: ${j.from} ← ${j.to}`,'#1D5BD8')}
+const html = `<div style="padding:24px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader(' تقرير الجودة',`الفترة: ${j.from} ← ${j.to}`,'#1D5BD8')}
 <div style="text-align:center;margin:12px 0 18px"><div style="font-size:13px;color:#64748b">النسبة العامة للجودة</div><div style="font-size:40px;font-weight:800;color:#1D5BD8">${j.conformance_rate}%</div></div>
 <h3 style="color:#1D5BD8">الأقسام</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">القسم</th><th style="padding:8px;border:1px solid #0E1A33">نسبة المطابقة</th><th style="padding:8px;border:1px solid #0E1A33">الإجمالي</th>${MIYAR_GRADES.map(g=>`<th style="padding:8px">${g.label}</th>`).join('')}<th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">اعتراضات</th></tr></thead><tbody>${sec}</tbody></table>
 <h3 style="color:#1D5BD8">أداء موظفي الجودة</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">محزم</th><th style="padding:8px;border:1px solid #0E1A33">CG</th><th style="padding:8px;border:1px solid #0E1A33">اعتراضات</th><th style="padding:8px;border:1px solid #0E1A33">% مقبولة</th><th style="padding:8px;border:1px solid #0E1A33">متوسط الدرجات</th></tr></thead><tbody>${offs}</tbody></table></div>`;
@@ -1391,13 +1391,13 @@ const currentImpRate = monthlyImprovement[monthlyImprovement.length-1].rate;
 const html = `
 <div style="background:linear-gradient(135deg,#fef3c7,#fef9c3);border-radius:14px;padding:18px;margin:24px 0 16px;border:2px solid #fde68a">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-<div style="font-size:18px;font-weight:800;color:#92400e">📊 مؤشرات الجودة</div>
+<div style="font-size:18px;font-weight:800;color:#92400e"> مؤشرات الجودة</div>
 <div style="display:flex;gap:6px"><span class="badge badge-warning">${evals.length} تقييم</span> <span class="badge badge-danger">${Object.values(companyErrors).reduce((a,b)=>a+b,0)} خطأ</span></div>
 </div>
 
 <div class="grid grid-2" style="gap:14px">
 <div class="card" style="border-top:3px solid #ef4444;margin:0">
-<div class="card-header" style="background:#fef2f2"><div class="card-title">❌ أكثر الأخطاء على مستوى الشركة</div></div>
+<div class="card-header" style="background:#fef2f2"><div class="card-title"> أكثر الأخطاء على مستوى الشركة</div></div>
 <div class="card-body" style="padding:0">
 ${topCompany.length ? topCompany.map(([k,n], i) => `
 <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;${i<topCompany.length-1?'border-bottom:1px solid #fee2e2':''}">
@@ -1408,12 +1408,12 @@ ${topCompany.length ? topCompany.map(([k,n], i) => `
 </div>
 
 <div class="card" style="border-top:3px solid #1D5BD8;margin:0">
-<div class="card-header" style="background:#faf5ff"><div class="card-title">👥 أكثر الأخطاء لكل فريق</div></div>
+<div class="card-header" style="background:#faf5ff"><div class="card-title"> أكثر الأخطاء لكل فريق</div></div>
 <div class="card-body" style="padding:0">
 ${teamRows.length ? teamRows.map((t, i) => `
 <div style="padding:10px 14px;${i<teamRows.length-1?'border-bottom:1px solid #ede9fe':''}">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-<div style="font-weight:700">👨‍💼 ${Utils.escape(t.team)}</div>
+<div style="font-weight:700"> ${Utils.escape(t.team)}</div>
 <span class="badge" style="background:#ede9fe;color:#0E1A33">${t.total} خطأ</span>
 </div>
 <div style="font-size:12px;color:var(--muted)">أكثر خطأ: <strong>${t.top ? Utils.escape(t.top[0]) + ' (' + t.top[1] + ')' : '-'}</strong></div>
@@ -1422,7 +1422,7 @@ ${teamRows.length ? teamRows.map((t, i) => `
 </div>
 
 <div class="card" style="border-top:3px solid #f59e0b;margin:0">
-<div class="card-header" style="background:#fffbeb"><div class="card-title">⚠️ الموظفون الأعلى تكراراً للأخطاء</div></div>
+<div class="card-header" style="background:#fffbeb"><div class="card-title"> الموظفون الأعلى تكراراً للأخطاء</div></div>
 <div class="card-body" style="padding:0">
 ${topErrorEmps.length ? topErrorEmps.map((e, i) => `
 <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;${i<topErrorEmps.length-1?'border-bottom:1px solid #fef3c7':''};cursor:pointer" data-view-emp="${e.id}">
@@ -1436,7 +1436,7 @@ ${topErrorEmps.length ? topErrorEmps.map((e, i) => `
 </div>
 
 <div class="card" style="border-top:3px solid #10b981;margin:0">
-<div class="card-header" style="background:#f0fdf4"><div class="card-title">🌟 المشرفون الأكثر متابعة</div></div>
+<div class="card-header" style="background:#f0fdf4"><div class="card-title"> المشرفون الأكثر متابعة</div></div>
 <div class="card-body" style="padding:0">
 ${topSupervisors.length ? topSupervisors.map(([sup, n], i) => `
 <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;${i<topSupervisors.length-1?'border-bottom:1px solid #d1fae5':''}">
@@ -1448,7 +1448,7 @@ ${topSupervisors.length ? topSupervisors.map(([sup, n], i) => `
 </div>
 
 <div class="card" style="margin-top:14px;border:2px solid #10b981;background:#f0fdf4">
-<div class="card-header"><div class="card-title">📈 نسبة التحسن الشهرية بعد الإجراءات التصحيحية</div></div>
+<div class="card-header"><div class="card-title"> نسبة التحسن الشهرية بعد الإجراءات التصحيحية</div></div>
 <div class="card-body" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
 <div style="text-align:center;min-width:120px">
 <div style="font-size:42px;font-weight:800;color:${currentImpRate>=70?'#059669':currentImpRate>=40?'#d97706':'#dc2626'}">${currentImpRate}%</div>
@@ -1548,15 +1548,15 @@ function empRowHTML(u) {
 <td><div style="font-size:13px;direction:ltr;text-align:right">${Utils.escape(u.email||'-')}</div></td>
 <td>${empRoleDisplay(u)}</td>
 <td>${deptBadgeHTML(uDept)}</td>
-<td>👨‍💼 ${Utils.escape(u.supervisor_name||'-')}</td>
+<td> ${Utils.escape(u.supervisor_name||'-')}</td>
 <td>${u.is_active ? '<span class="badge badge-success">✓ نشط</span>' : '<span class="badge badge-danger">✗ غير نشط</span>'}</td>
 <td><div style="font-size:12px;color:var(--muted)">${Utils.formatDate(u.created_at)}</div></td>
 <td>${count > 0 ? Utils.gradeBadge(avg) : '<span class="badge badge-info">لا يوجد</span>'}</td>
 <td>
 <button class="btn btn-sm btn-primary" data-view-emp="${u.id}">عرض</button>
 ${(currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? `<button class="btn btn-sm btn-warning" data-edit-emp="${u.id}">تعديل</button>` : ''}
-${currentUser.role === 'admin' ? `<button class="btn btn-sm btn-info" data-reset-pw="${u.id}" title="إعادة تعيين كلمة المرور">🔑</button>` : ''}
-${currentUser.role === 'admin' ? `<button class="btn btn-sm" data-delete-user="${u.id}" title="حذف نهائي — لا يمكن التراجع" style="background:#b91c1c;color:#fff">🗑</button>` : ''}
+${currentUser.role === 'admin' ? `<button class="btn btn-sm btn-info" data-reset-pw="${u.id}" title="إعادة تعيين كلمة المرور">تعيين كلمة المرور</button>` : ''}
+${currentUser.role === 'admin' ? `<button class="btn btn-sm" data-delete-user="${u.id}" title="حذف نهائي — لا يمكن التراجع" style="background:#b91c1c;color:#fff">حذف</button>` : ''}
 </td>
 </tr>`;
 }
@@ -1616,35 +1616,35 @@ const rows = paginate(_empFiltered, 1, EMP_PAGE_SIZE).items.map(empRowHTML).join
 
 const subtitle = currentUser.role === 'supervisor' ? 'موظفو فريقك التابعون لإشرافك' : 'إدارة بيانات الموظفين لمتابعة تقييماتهم';
 const noteIfNoSup = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') && supervisors.length === 0
-? `<div class="alert alert-warning" style="margin-bottom:14px">⚠️ لا يوجد حسابات مشرفين. أضف مشرفاً من <strong>صفحة إدارة المستخدمين</strong> قبل إضافة الموظفين.</div>`
+? `<div class="alert alert-warning" style="margin-bottom:14px"> لا يوجد حسابات مشرفين. أضف مشرفاً من <strong>صفحة إدارة المستخدمين</strong> قبل إضافة الموظفين.</div>`
 : '';
 
 return `
 <div class="page-header">
 <div><div class="page-title">الموظفون (${users.length})</div><div class="page-subtitle">${subtitle}</div></div>
-${(currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? '<button class="btn btn-primary" id="add-emp-btn">➕ إضافة موظف</button>' : ''}
+${(currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? '<button class="btn btn-primary" id="add-emp-btn"> إضافة موظف</button>' : ''}
 </div>
 ${noteIfNoSup}
 <div class="card">
 <div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-<input type="text" class="form-control emp-filter" id="emp-search-name" placeholder="🔍 ابحث بالاسم...">
-<input type="text" class="form-control emp-filter" id="emp-search-num" placeholder="🔢 ابحث بالرقم الوظيفي...">
+<input type="text" class="form-control emp-filter" id="emp-search-name" placeholder=" ابحث بالاسم...">
+<input type="text" class="form-control emp-filter" id="emp-search-num" placeholder=" ابحث بالرقم الوظيفي...">
 <select class="form-control emp-filter" id="emp-search-sup">
-<option value="">👨‍💼 جميع المشرفين</option>${supOpts}
+<option value=""> جميع المشرفين</option>${supOpts}
 </select>
 <select class="form-control emp-filter" id="emp-search-dept">
-<option value="">🏢 جميع الأقسام</option>${deptOpts}
+<option value=""> جميع الأقسام</option>${deptOpts}
 </select>
 <select class="form-control emp-filter" id="emp-search-template">
-<option value="">📄 جميع النماذج</option>${tplFilterOpts}${_hasNullTpl ? '<option value="none">— بدون نموذج —</option>' : ''}
+<option value=""> جميع النماذج</option>${tplFilterOpts}${_hasNullTpl ? '<option value="none">— بدون نموذج —</option>' : ''}
 </select>
 <select class="form-control emp-filter" id="emp-search-status">
-<option value="">📋 الحالة (الكل)</option>
+<option value=""> الحالة (الكل)</option>
 <option value="active">✓ نشط</option>
 <option value="inactive">✗ غير نشط</option>
 </select>
-<button class="btn btn-secondary" id="emp-clear">🔄 إعادة تعيين</button>
+<button class="btn btn-secondary" id="emp-clear"> إعادة تعيين</button>
 </div>
 </div>
 <div style="overflow-x:auto">
@@ -1710,12 +1710,12 @@ async function populateEfTemplate(deptId, currentTemplateId) {
   const tpls = await loadTemplatesForSelect(deptId, true);
   if (tpls === null) {   // خطأ شبكة → زر إعادة + block save
     sel.innerHTML = '<option value="">تعذّر التحميل</option>'; sel.dataset.state = 'error';
-    if (hint) hint.innerHTML = `<span style="color:var(--danger)">⚠️ تعذّر تحميل النماذج — <a href="#" onclick="populateEfTemplate('${Utils.escape(String(deptId))}', ${currentTemplateId!=null?currentTemplateId:'null'});return false;">إعادة المحاولة</a></span>`;
+    if (hint) hint.innerHTML = `<span style="color:var(--danger)"> تعذّر تحميل النماذج — <a href="#" onclick="populateEfTemplate('${Utils.escape(String(deptId))}', ${currentTemplateId!=null?currentTemplateId:'null'});return false;">إعادة المحاولة</a></span>`;
     return;
   }
   if (!tpls.length) {   // لا نماذج → رسالة + block save
     sel.innerHTML = '<option value="">— لا نماذج —</option>'; sel.dataset.state = 'empty';
-    if (hint) hint.innerHTML = '<span style="color:var(--danger)">⚠️ لا نماذج لهذا القسم — أنشئ نموذجاً من «إدارة النماذج» قبل ربط الموظف.</span>';
+    if (hint) hint.innerHTML = '<span style="color:var(--danger)"> لا نماذج لهذا القسم — أنشئ نموذجاً من «إدارة النماذج» قبل ربط الموظف.</span>';
     return;
   }
   sel.dataset.state = 'ok';
@@ -1730,8 +1730,8 @@ function updateEfTemplateHint() {
   const sel = document.getElementById('ef-template'), hint = document.getElementById('ef-template-hint');
   if (!sel || !hint || sel.dataset.state === 'empty' || sel.dataset.state === 'error') return;
   const opt = sel.options[sel.selectedIndex];
-  if (sel.value && opt && opt.text.indexOf('(مؤرشف)') >= 0) hint.innerHTML = '<span style="color:#b45309">⚠️ النموذج المرتبط مؤرشف — يُنصح باختيار نموذج نشط بديل من القائمة (سيُبقى الرابط الحالي إن لم تُغيّره).</span>';
-  else if (sel.value) hint.innerHTML = '<span style="color:var(--success)">✅ سيُربط الموظف بهذا النموذج (يُشتقّ المسمّى التقني منه تلقائياً).</span>';
+  if (sel.value && opt && opt.text.indexOf('(مؤرشف)') >= 0) hint.innerHTML = '<span style="color:#b45309"> النموذج المرتبط مؤرشف — يُنصح باختيار نموذج نشط بديل من القائمة (سيُبقى الرابط الحالي إن لم تُغيّره).</span>';
+  else if (sel.value) hint.innerHTML = '<span style="color:var(--success)"> سيُربط الموظف بهذا النموذج (يُشتقّ المسمّى التقني منه تلقائياً).</span>';
   else hint.innerHTML = '<span style="color:var(--muted)">اختر النموذج الذي يُقيَّم الموظف وفقه.</span>';
 }
 async function onEmpDeptChange() {
@@ -1750,12 +1750,12 @@ async function populateUsrTemplate(deptId, currentTemplateId) {
   const tpls = await loadTemplatesForSelect(deptId, true);
   if (tpls === null) {
     sel.innerHTML = '<option value="">تعذّر التحميل</option>'; sel.dataset.state = 'error';
-    if (hint) hint.innerHTML = `<span style="color:var(--danger)">⚠️ تعذّر تحميل النماذج — <a href="#" onclick="populateUsrTemplate('${Utils.escape(String(deptId))}', ${currentTemplateId!=null?currentTemplateId:'null'});return false;">إعادة المحاولة</a></span>`;
+    if (hint) hint.innerHTML = `<span style="color:var(--danger)"> تعذّر تحميل النماذج — <a href="#" onclick="populateUsrTemplate('${Utils.escape(String(deptId))}', ${currentTemplateId!=null?currentTemplateId:'null'});return false;">إعادة المحاولة</a></span>`;
     return;
   }
   if (!tpls.length) {
     sel.innerHTML = '<option value="">— لا نماذج —</option>'; sel.dataset.state = 'empty';
-    if (hint) hint.innerHTML = '<span style="color:var(--danger)">⚠️ لا نماذج لهذا القسم — أنشئ نموذجاً من «إدارة النماذج» قبل ربط الموظف.</span>';
+    if (hint) hint.innerHTML = '<span style="color:var(--danger)"> لا نماذج لهذا القسم — أنشئ نموذجاً من «إدارة النماذج» قبل ربط الموظف.</span>';
     return;
   }
   sel.dataset.state = 'ok';
@@ -1770,8 +1770,8 @@ function updateUsrTemplateHint() {
   const sel = document.getElementById('usr-template'), hint = document.getElementById('usr-template-hint');
   if (!sel || !hint || sel.dataset.state === 'empty' || sel.dataset.state === 'error') return;
   const opt = sel.options[sel.selectedIndex];
-  if (sel.value && opt && opt.text.indexOf('(مؤرشف)') >= 0) hint.innerHTML = '<span style="color:#b45309">⚠️ النموذج المرتبط مؤرشف — يُنصح باختيار نموذج نشط بديل (سيُبقى الحالي إن لم تُغيّره).</span>';
-  else if (sel.value) hint.innerHTML = '<span style="color:var(--success)">✅ سيُربط الموظف بهذا النموذج (يُشتقّ المسمّى التقني منه).</span>';
+  if (sel.value && opt && opt.text.indexOf('(مؤرشف)') >= 0) hint.innerHTML = '<span style="color:#b45309"> النموذج المرتبط مؤرشف — يُنصح باختيار نموذج نشط بديل (سيُبقى الحالي إن لم تُغيّره).</span>';
+  else if (sel.value) hint.innerHTML = '<span style="color:var(--success)"> سيُربط الموظف بهذا النموذج (يُشتقّ المسمّى التقني منه).</span>';
   else hint.innerHTML = '<span style="color:var(--muted)">اختر النموذج الذي يُقيَّم الموظف وفقه.</span>';
 }
 async function onUserDeptChange() {
@@ -1795,19 +1795,19 @@ ${supOpts}
 
 const body = `<form id="emp-form">
 <div class="alert alert-info" style="margin-bottom:16px;font-size:13px">
-ℹ️ سيتم إنشاء حساب دخول للموظف بالبريد الإلكتروني وكلمة المرور أدناه.
+ سيتم إنشاء حساب دخول للموظف بالبريد الإلكتروني وكلمة المرور أدناه.
 </div>
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">اسم الموظف بالكامل *</label><input class="form-control" id="ef-name" required value="${ed?Utils.escape(ed.full_name):''}" placeholder="مثال: أحمد علي محمد"></div>
 <div class="form-group"><label class="form-label">الرقم الوظيفي *</label><input class="form-control" id="ef-num" required value="${ed?Utils.escape(ed.employee_number||''):''}" placeholder="مثال: EMP001" ${ed?'readonly':''}></div>
-<div class="form-group"><label class="form-label">📧 البريد الإلكتروني *</label><input type="email" class="form-control" id="ef-email" required value="${ed?Utils.escape(ed.email||''):''}" placeholder="employee@example.com"></div>
-<div class="form-group"><label class="form-label">📱 رقم الجوال</label><input class="form-control" id="ef-phone" value="${ed?Utils.escape(ed.phone||''):''}" placeholder="05xxxxxxxx"></div>
+<div class="form-group"><label class="form-label"> البريد الإلكتروني *</label><input type="email" class="form-control" id="ef-email" required value="${ed?Utils.escape(ed.email||''):''}" placeholder="employee@example.com"></div>
+<div class="form-group"><label class="form-label"> رقم الجوال</label><input class="form-control" id="ef-phone" value="${ed?Utils.escape(ed.phone||''):''}" placeholder="05xxxxxxxx"></div>
 <div class="form-group"><label class="form-label">الوصف الوظيفي *</label><input class="form-control" id="ef-pos" required value="${ed?Utils.escape(ed.position||''):'موظف خدمة'}"></div>
-<div class="form-group"><label class="form-label">👨‍💼 المشرف</label>${supDropdown}</div>
+<div class="form-group"><label class="form-label"> المشرف</label>${supDropdown}</div>
 <div class="form-group"><label class="form-label">القسم * <span style="font-size:11px;color:var(--muted)">(يحدّد نموذج التقييم)</span></label><select class="form-control" id="ef-deptid" required onchange="onEmpDeptChange()"><option value="">-- اختر القسم --</option>${deptOpts}</select></div>
 <div class="form-group" id="ef-template-wrap" style="${ed && ed.department_id ? '' : 'display:none'}"><label class="form-label">نموذج التقييم * <span style="font-size:11px;color:var(--muted)">(يُقيَّم الموظف وفقه — يُشتقّ منه المسمّى التقني)</span></label><select class="form-control" id="ef-template" onchange="updateEfTemplateHint()"><option value="">— اختر النموذج —</option></select><div id="ef-template-hint" style="font-size:12px;margin-top:5px"></div></div>
 <div class="form-group"><label class="form-label">المسمى الوظيفي المرئي <span style="font-size:11px;color:var(--muted)">(يظهر في القوائم والتقارير)</span></label><input class="form-control" id="ef-jobtitle" value="${ed?Utils.escape(ed.job_title||''):''}" placeholder="مثال: مصمم جرافيك"></div>
-${!ed ? `<div style="background:#eff6ff;padding:10px;border-radius:8px;font-size:12px;color:var(--primary-dark)">🔐 ستُولَّد كلمة مرور مؤقتة تلقائياً وتُرسَل لبريد الموظف وتُعرَض لك بعد الإضافة.</div>` : ''}
+${!ed ? `<div style="background:#eff6ff;padding:10px;border-radius:8px;font-size:12px;color:var(--primary-dark)"> ستُولَّد كلمة مرور مؤقتة تلقائياً وتُرسَل لبريد الموظف وتُعرَض لك بعد الإضافة.</div>` : ''}
 </div>
 ${!ed ? `<div style="background:#f1f5f9;padding:10px;border-radius:8px;font-size:12px;color:var(--muted);margin-top:8px">
 <strong>متطلبات كلمة المرور:</strong> 8 أحرف على الأقل، حرف واحد، رقم واحد، رمز خاص (@!#$%)
@@ -1854,11 +1854,11 @@ if (_tplState === 'error') { Toast.error('تعذّر تحميل نماذج ال�
 if (_tplState === 'empty') { Toast.error('لا نماذج لهذا القسم — أنشئ نموذجاً من «إدارة النماذج» أولاً'); return false; }
 if (_tplState === 'ok' && !_tplSelVal) { Toast.error('الرجاء اختيار نموذج التقييم للموظف'); return false; }
 if (!supervisor_name && _isCg) {
-if (!confirm('⚠️ لم يتم تعيين مشرف. الإجراءات على هذا الموظف ستكون من admin فقط.\n\nهل تريد المتابعة؟')) return false;
+if (!confirm(' لم يتم تعيين مشرف. الإجراءات على هذا الموظف ستكون من admin فقط.\n\nهل تريد المتابعة؟')) return false;
 }
 // تحذير عند نقل الموظف بين الأقسام
 if (ed && ed.department_id && ed.department_id !== department_id) {
-if (!confirm('⚠️ تغيير قسم الموظف قد يؤثّر على النموذج المُستخدم في تقييماته الجديدة.\nالتقييمات السابقة محفوظة بـ snapshot ولن تتأثّر.\n\nهل تريد المتابعة؟')) return false;
+if (!confirm(' تغيير قسم الموظف قد يؤثّر على النموذج المُستخدم في تقييماته الجديدة.\nالتقييمات السابقة محفوظة بـ snapshot ولن تتأثّر.\n\nهل تريد المتابعة؟')) return false;
 }
 if (!Utils.validateEmail(email)) { Toast.error('بريد إلكتروني غير صالح'); return false; }
 
@@ -1896,7 +1896,7 @@ if (window.SupabaseSync && SupabaseSync.pullAll) { try{ await SupabaseSync.refre
 if (['admin','quality_officer'].includes(currentUser.role) && job_title) { try { const nu = DB.data.users.find(u => u.employee_number === employee_number); if (nu) { await window.sb.rpc('admin_set_job_title', { p_session_token: _tok, p_user_id: nu.id, p_job_title: job_title }); if (window.SupabaseSync && SupabaseSync.pullAll) await SupabaseSync.refreshAfterWrite({tables:['users']}); } } catch(_){} }
 try { if (window.EmailService) window.EmailService.sendNewUserEmail({ email, full_name, username: employee_number, role:'employee' }, row.temp_password).catch(()=>{}); } catch(_){}
 Modal.close();
-Modal.show('✅ تم إضافة الموظف', `<div style="font-size:14px;line-height:1.9"><div class="alert alert-success">أُرسلت كلمة المرور المؤقتة لبريد الموظف. يمكنك نسخها:</div><div class="form-group"><input class="form-control" readonly value="${row.temp_password||''}" style="font-family:monospace;font-weight:700;text-align:center;color:var(--primary)"></div></div>`, `<button class="btn btn-primary" onclick="Modal.close(); navigate('employees')">تم</button>`);
+Modal.show(' تم إضافة الموظف', `<div style="font-size:14px;line-height:1.9"><div class="alert alert-success">أُرسلت كلمة المرور المؤقتة لبريد الموظف. يمكنك نسخها:</div><div class="form-group"><input class="form-control" readonly value="${row.temp_password||''}" style="font-family:inherit;font-weight:700;text-align:center;color:var(--primary)"></div></div>`, `<button class="btn btn-primary" onclick="Modal.close(); navigate('employees')">تم</button>`);
 return false;
 } else {
 const exists = DB.data.users.find(u => u.employee_number === employee_number);
@@ -1934,11 +1934,11 @@ return `<tr>
 <td>${Utils.formatDate(u.created_at)}</td>
 <td>
 <button class="btn btn-sm btn-warning" ${lock?dis:`data-edit-user="${u.id}"`}>تعديل</button>
-${currentUser.role === 'admin' ? `<button class="btn btn-sm btn-info" ${lock?dis:`data-reset-pw="${u.id}" title="إعادة تعيين كلمة المرور"`}>🔑</button>` : ''}
+${currentUser.role === 'admin' ? `<button class="btn btn-sm btn-info" ${lock?dis:`data-reset-pw="${u.id}" title="إعادة تعيين كلمة المرور"`}>تعيين كلمة المرور</button>` : ''}
 ${u.is_active
   ? `<button class="btn btn-sm btn-danger" ${lock?dis:`data-deact-user="${u.id}"`}>تعطيل</button>`
   : `<button class="btn btn-sm btn-success" ${lock?dis:`data-act-user="${u.id}"`}>تفعيل</button>`}
-${canDel ? `<button class="btn btn-sm" data-delete-user="${u.id}" title="حذف نهائي — لا يمكن التراجع" style="background:#b91c1c;color:#fff">🗑 حذف</button>` : ''}
+${canDel ? `<button class="btn btn-sm" data-delete-user="${u.id}" title="حذف نهائي — لا يمكن التراجع" style="background:#b91c1c;color:#fff"> حذف</button>` : ''}
 </td>
 </tr>`; }).join('');
 
@@ -1950,19 +1950,19 @@ sup: users.filter(u => u.role === 'supervisor').length
 
 return `
 <div class="page-header">
-<div><div class="page-title">🛡️ إدارة المستخدمين</div><div class="page-subtitle">إدارة حسابات المديرين، موظفي الجودة، والمشرفين</div></div>
-<button class="btn btn-primary" id="add-user-btn">➕ إضافة مستخدم</button>
+<div><div class="page-title"> إدارة المستخدمين</div><div class="page-subtitle">إدارة حسابات المديرين، موظفي الجودة، والمشرفين</div></div>
+<button class="btn btn-primary" id="add-user-btn"> إضافة مستخدم</button>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👑</div><div class="stat-value" style="color:white">${counts.admin}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مدير النظام</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚖️</div><div class="stat-value" style="color:white">${counts.qo}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">موظف الجودة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#0E1A33);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👨‍💼</div><div class="stat-value" style="color:white">${counts.sup}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مشرف</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${counts.admin}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مدير النظام</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${counts.qo}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">موظف الجودة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#0E1A33);color:white"><div class="stat-value" style="color:white">${counts.sup}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مشرف</div></div>
 </div>
 
 <div class="card">
 <div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<input type="text" class="form-control" id="user-search" placeholder="🔍 ابحث بالاسم، البريد، أو الدور...">
+<input type="text" class="form-control" id="user-search" placeholder=" ابحث بالاسم، البريد، أو الدور...">
 </div>
 <div style="overflow-x:auto">
 <table class="table" id="users-table">
@@ -1984,7 +1984,7 @@ async function deleteUserFlow(id) {
   try { const { data } = await window.sb.rpc('get_user_deletion_preview', { p_session_token: tok, p_user_id: id }); if (Array.isArray(data) && data[0]) pv = data[0]; } catch(_){}
   const roleLabel = (Utils.roleName ? Utils.roleName(u.role) : u.role);
   const body = `<div style="font-size:14px;line-height:1.9">
-    <div class="alert alert-danger" style="margin-bottom:12px">⚠️ هذا الإجراء <b>لا يمكن التراجع عنه</b> — البيانات ستُحذف نهائياً من قاعدة البيانات ومن التخزين.</div>
+    <div class="alert alert-danger" style="margin-bottom:12px"> هذا الإجراء <b>لا يمكن التراجع عنه</b> — البيانات ستُحذف نهائياً من قاعدة البيانات ومن التخزين.</div>
     <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px">
       <b>${Utils.escape(u.full_name)}</b> — ${Utils.escape(u.email||'-')} · ${Utils.escape(roleLabel)} · ${Utils.escape(u.department||'-')}</div>
     <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:12px;color:#991b1b">
@@ -1993,8 +1993,8 @@ async function deleteUserFlow(id) {
       <input class="form-control" id="del-name-input" autocomplete="off"></div>
     <div class="form-group"><label class="form-label">واكتب <b style="color:#b91c1c">حذف نهائي</b> للتأكيد:</label>
       <input class="form-control" id="del-confirm-input" placeholder="حذف نهائي" autocomplete="off"></div></div>`;
-  const footer = `<button class="btn btn-secondary" id="del-cancel">إلغاء</button><button class="btn" id="del-ok" disabled style="background:#b91c1c;color:#fff;opacity:.5">🗑 حذف نهائي</button>`;
-  Modal.show('🗑 حذف نهائي للمستخدم', body, footer);
+  const footer = `<button class="btn btn-secondary" id="del-cancel">إلغاء</button><button class="btn" id="del-ok" disabled style="background:#b91c1c;color:#fff;opacity:.5"> حذف نهائي</button>`;
+  Modal.show(' حذف نهائي للمستخدم', body, footer);
   const nameI = document.getElementById('del-name-input'), confI = document.getElementById('del-confirm-input'), okBtn = document.getElementById('del-ok');
   const check = () => { const ok = nameI.value.trim() === (u.full_name||'').trim() && confI.value.trim() === 'حذف نهائي'; okBtn.disabled = !ok; okBtn.style.opacity = ok ? '1' : '.5'; };
   if (nameI) nameI.addEventListener('input', check);
@@ -2024,13 +2024,13 @@ function _showTransferModal(id, msg) {
   const sups = DB.data.users.filter(x => ['supervisor','admin'].includes(x.role) && x.is_active !== false && x.id !== id && !x.deleted_at);
   const opts = sups.map(s => `<option value="${s.id}">${Utils.escape(s.full_name)} (${s.role==='admin'?'مدير':'مشرف'})</option>`).join('');
   const body = `<div style="font-size:14px;line-height:1.9">
-    <div class="alert alert-warning" style="margin-bottom:12px">👥 ${Utils.escape(msg||'لدى هذا المشرف موظفون تابعون')}. اختر إجراءً قبل الحذف:</div>
+    <div class="alert alert-warning" style="margin-bottom:12px"> ${Utils.escape(msg||'لدى هذا المشرف موظفون تابعون')}. اختر إجراءً قبل الحذف:</div>
     <div class="form-group"><label class="form-label">نقل الموظفين إلى مشرف بديل:</label>
       <select class="form-control" id="transfer-sup"><option value="">-- اختر مشرفاً --</option>${opts}</select></div>
     <div style="text-align:center;color:var(--muted);margin:8px 0">أو</div>
     <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="unlink-sup"> إزالة الربط (ترك الموظفين بلا مشرف)</label></div>`;
   const footer = `<button class="btn btn-secondary" id="tr-cancel">إلغاء</button><button class="btn" id="tr-ok" style="background:#b91c1c;color:#fff">تأكيد الحذف</button>`;
-  Modal.show('👥 نقل الموظفين قبل الحذف', body, footer);
+  Modal.show(' نقل الموظفين قبل الحذف', body, footer);
   document.getElementById('tr-cancel').addEventListener('click', () => Modal.close());
   document.getElementById('tr-ok').addEventListener('click', () => {
     const to = document.getElementById('transfer-sup').value, unlink = document.getElementById('unlink-sup').checked;
@@ -2040,7 +2040,7 @@ function _showTransferModal(id, msg) {
 }
 function renderDeletedUsers() {
   if (currentUser.role !== 'admin') return '<div class="alert alert-danger">هذه الشاشة للمدير فقط</div>';
-  return `<div class="page-header"><div><div class="page-title">🗑 سجل المحذوفين نهائياً</div><div class="page-subtitle">أرشيف للسجل فقط — البيانات حُذفت نهائياً ولا يمكن استعادتها</div></div>
+  return `<div class="page-header"><div><div class="page-title"> سجل المحذوفين نهائياً</div><div class="page-subtitle">أرشيف للسجل فقط — البيانات حُذفت نهائياً ولا يمكن استعادتها</div></div>
   <button class="btn btn-secondary" onclick="navigate('users')">← رجوع للمستخدمين</button></div>
   <div class="card"><div style="overflow-x:auto"><table class="table" id="deleted-users-table">
   <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>القسم</th><th>تقييمات</th><th>ملفات</th><th>تاريخ الحذف</th><th>حذفه</th><th>السبب</th></tr></thead>
@@ -2073,28 +2073,28 @@ const supOpts = supervisors.map(s => `<option value="${Utils.escape(s.full_name)
 
 const body = `<form id="usr-form">
 <div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
-ℹ️ اختر نوع الحساب من القائمة. الحسابات المصنّفة كمشرف ستظهر تلقائياً في قائمة المشرفين عند إضافة الموظفين.
+ اختر نوع الحساب من القائمة. الحسابات المصنّفة كمشرف ستظهر تلقائياً في قائمة المشرفين عند إضافة الموظفين.
 </div>
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">الاسم الكامل *</label><input class="form-control" id="usr-name" required value="${ed?Utils.escape(ed.full_name):''}"></div>
-<div class="form-group"><label class="form-label">📧 البريد الإلكتروني *</label><input type="email" class="form-control" id="usr-email" required value="${ed?Utils.escape(ed.email||''):''}"></div>
-<div class="form-group"><label class="form-label">📱 رقم الجوال</label><input class="form-control" id="usr-phone" value="${ed?Utils.escape(ed.phone||''):''}"></div>
+<div class="form-group"><label class="form-label"> البريد الإلكتروني *</label><input type="email" class="form-control" id="usr-email" required value="${ed?Utils.escape(ed.email||''):''}"></div>
+<div class="form-group"><label class="form-label"> رقم الجوال</label><input class="form-control" id="usr-phone" value="${ed?Utils.escape(ed.phone||''):''}"></div>
 <div class="form-group"><label class="form-label">القسم <span style="font-size:11px;color:var(--muted)">(إلزامي لغير المدير/الجودة)</span></label><select class="form-control" id="usr-deptid" onchange="onUserDeptChange()"><option value="">-- بلا قسم --</option>${deptOptsU}</select></div>
 <div class="form-group" id="usr-template-wrap" style="${ed && ed.role==='employee' && ed.department_id ? '' : 'display:none'}"><label class="form-label">نموذج التقييم * <span style="font-size:11px;color:var(--muted)">(للموظف — يُشتقّ منه المسمّى التقني)</span></label><select class="form-control" id="usr-template" onchange="updateUsrTemplateHint()"><option value="">— اختر النموذج —</option></select><div id="usr-template-hint" style="font-size:12px;margin-top:5px"></div></div>
 <div class="form-group"><label class="form-label">الوصف الوظيفي</label><input class="form-control" id="usr-pos" value="${ed?Utils.escape(ed.position||''):''}"></div>
 <div class="form-group"><label class="form-label">نوع الحساب *</label>
 <select class="form-control" id="usr-role" ${ed?'disabled':''} onchange="onUserDeptChange(); document.getElementById('usr-sup-wrap').style.display = this.value==='employee'?'block':'none'; document.getElementById('usr-num-wrap').style.display = this.value==='employee'?'block':'none'">
-<option value="employee" ${ed&&ed.role==='employee'?'selected':''}>👤 موظف</option>
-<option value="supervisor" ${ed&&ed.role==='supervisor'?'selected':''}>👨‍💼 مشرف</option>
-<option value="quality_officer" ${ed&&ed.role==='quality_officer'?'selected':''}>⚖️ موظف الجودة</option>
-${currentUser.role==='admin' ? `<option value="admin" ${ed&&ed.role==='admin'?'selected':''}>👑 مدير النظام</option>` : ''}
+<option value="employee" ${ed&&ed.role==='employee'?'selected':''}> موظف</option>
+<option value="supervisor" ${ed&&ed.role==='supervisor'?'selected':''}> مشرف</option>
+<option value="quality_officer" ${ed&&ed.role==='quality_officer'?'selected':''}> موظف الجودة</option>
+${currentUser.role==='admin' ? `<option value="admin" ${ed&&ed.role==='admin'?'selected':''}> مدير النظام</option>` : ''}
 </select>${currentUser.role==='quality_officer'?'<div style="font-size:11px;color:var(--muted);margin-top:4px">موظف الجودة لا يمكنه إنشاء حساب مدير</div>':''}</div>
 <div class="form-group" id="usr-num-wrap" style="${(ed && ed.role==='employee') || !ed ? '' : 'display:none'}">
 <label class="form-label">الرقم الوظيفي ${(!ed)?'(للموظف)':''}</label>
 <input class="form-control" id="usr-num" value="${ed?Utils.escape(ed.employee_number||''):''}" placeholder="EMP001">
 </div>
 <div class="form-group" id="usr-sup-wrap" style="${(ed && ed.role==='employee') || !ed ? '' : 'display:none'}">
-<label class="form-label">👨‍💼 المشرف ${(!ed)?'(للموظف فقط)':''}</label>
+<label class="form-label"> المشرف ${(!ed)?'(للموظف فقط)':''}</label>
 <select class="form-control" id="usr-sup">
 <option value="">-- اختر المشرف --</option>
 ${supOpts}
@@ -2102,7 +2102,7 @@ ${supOpts}
 </div>
 </div>
 ${!ed ? `<div style="background:#eff6ff;padding:10px;border-radius:8px;font-size:12px;color:var(--primary-dark);margin-top:6px">
-🔐 ستُولَّد كلمة مرور مؤقتة تلقائياً على الخادم، تُرسَل لبريد المستخدم وتُعرَض لك بعد الإنشاء.
+ ستُولَّد كلمة مرور مؤقتة تلقائياً على الخادم، تُرسَل لبريد المستخدم وتُعرَض لك بعد الإنشاء.
 </div>` : ''}
 </form>`;
 const footer = `<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-primary" id="usr-save">${ed?'حفظ':'إضافة'}</button>`;
@@ -2194,7 +2194,7 @@ supervisor_id: role==='employee'?supervisor_id:null, must_change_password: true 
 try { if (window.EmailService) window.EmailService.sendNewUserEmail({ email, full_name, username, role }, tempPw).catch(()=>{}); } catch(_){}
 // عرض الكلمة المؤقتة للمدير ليشاركها (تُغلق بزر تم ثم تحديث القائمة)
 Toast.success('تم إنشاء المستخدم');
-Modal.show('✅ تم إنشاء المستخدم', `<div style="font-size:14px;line-height:1.9"><div class="alert alert-success">أُرسلت كلمة المرور المؤقتة إلى بريد المستخدم. يمكنك أيضاً نسخها من هنا:</div><div class="form-group"><label class="form-label">كلمة المرور المؤقتة</label><input class="form-control" readonly value="${tempPw||''}" style="font-family:monospace;font-weight:700;text-align:center;color:var(--primary)"></div><div style="color:var(--muted);font-size:12px">سيُطلب منه تغييرها فور أول دخول.</div></div>`, `<button class="btn btn-primary" onclick="Modal.close(); navigate('users')">تم</button>`);
+Modal.show(' تم إنشاء المستخدم', `<div style="font-size:14px;line-height:1.9"><div class="alert alert-success">أُرسلت كلمة المرور المؤقتة إلى بريد المستخدم. يمكنك أيضاً نسخها من هنا:</div><div class="form-group"><label class="form-label">كلمة المرور المؤقتة</label><input class="form-control" readonly value="${tempPw||''}" style="font-family:inherit;font-weight:700;text-align:center;color:var(--primary)"></div><div style="color:var(--muted);font-size:12px">سيُطلب منه تغييرها فور أول دخول.</div></div>`, `<button class="btn btn-primary" onclick="Modal.close(); navigate('users')">تم</button>`);
 return false; // ندير المودال يدوياً
 }
 });
@@ -2207,14 +2207,14 @@ const u = DB.getUser(userId);
 if (!u) return;
 const body = `<div id="rp-step1">
 <div class="alert alert-warning" style="margin-bottom:14px">
-⚠️ سيتم إنشاء كلمة مرور مؤقتة جديدة للمستخدم: <strong>${Utils.escape(u.full_name)}</strong> (${Utils.escape(u.email||'-')})
+ سيتم إنشاء كلمة مرور مؤقتة جديدة للمستخدم: <strong>${Utils.escape(u.full_name)}</strong> (${Utils.escape(u.email||'-')})
 <br><small>سيُطلب من المستخدم تغيير كلمة المرور عند الدخول التالي.</small>
 </div>
 <div style="text-align:center">هل تريد المتابعة؟</div>
 </div>
 <div id="rp-step2" style="display:none">
 <div class="alert alert-success" style="margin-bottom:14px">
-✅ تم إنشاء كلمة المرور المؤقتة الجديدة
+ تم إنشاء كلمة المرور المؤقتة الجديدة
 </div>
 <div class="form-group">
 <label class="form-label">المستخدم</label>
@@ -2222,12 +2222,12 @@ const body = `<div id="rp-step1">
 </div>
 <div class="form-group">
 <label class="form-label">كلمة المرور المؤقتة</label>
-<input class="form-control" id="rp-temp" readonly style="font-family:monospace;font-size:16px;font-weight:700;color:var(--primary);text-align:center;background:#f1f5f9">
+<input class="form-control" id="rp-temp" readonly style="font-family:inherit;font-size:16px;font-weight:700;color:var(--primary);text-align:center;background:#f1f5f9">
 </div>
 <div style="text-align:center;font-size:13px;color:var(--muted)">انسخ كلمة المرور وأرسلها للمستخدم بطريقة آمنة</div>
 </div>`;
 const footer = `<button class="btn btn-secondary" onclick="Modal.close()">إغلاق</button><button class="btn btn-warning" id="rp-confirm">إعادة التعيين</button>`;
-Modal.show('🔑 إعادة تعيين كلمة المرور', body, footer);
+Modal.show(' إعادة تعيين كلمة المرور', body, footer);
 
 document.getElementById('rp-confirm').addEventListener('click', async (e) => {
 const btn = e.currentTarget;
@@ -2368,14 +2368,14 @@ return `
 <button class="btn btn-secondary" data-nav="employees">← رجوع</button>
 </div>
 <div class="stats-grid">
-<div class="stat-card"><div class="stat-icon" style="background:var(--primary)">📋</div><div class="stat-value">${evals.length}</div><div class="stat-label">إجمالي التقييمات</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--success)">⭐</div><div class="stat-value">${avg}%</div><div class="stat-label">متوسط الأداء العام</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--info)">📅</div><div class="stat-value">${thisAvg}%</div><div class="stat-label">متوسط الشهر الحالي</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,${change>=0?'#10b981':'#ef4444'},${change>=0?'#059669':'#dc2626'});color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">${change>=0?'📈':'📉'}</div><div class="stat-value" style="color:white">${change>=0?'+':''}${change.toFixed(1)}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مقارنة بالشهر السابق</div></div>
+<div class="stat-card"><div class="stat-value">${evals.length}</div><div class="stat-label">إجمالي التقييمات</div></div>
+<div class="stat-card"><div class="stat-value">${avg}%</div><div class="stat-label">متوسط الأداء العام</div></div>
+<div class="stat-card"><div class="stat-value">${thisAvg}%</div><div class="stat-label">متوسط الشهر الحالي</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,${change>=0?'#10b981':'#ef4444'},${change>=0?'#059669':'#dc2626'});color:white"><div class="stat-value" style="color:white">${change>=0?'+':''}${change.toFixed(1)}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مقارنة بالشهر السابق</div></div>
 </div>
 
 <div class="card" style="margin-bottom:20px;border-right:4px solid #ef4444">
-<div class="card-header" style="background:linear-gradient(to left,#fee2e2,transparent)"><div class="card-title">❌ أكثر الأخطاء تكراراً هذا الشهر</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#fee2e2,transparent)"><div class="card-title"> أكثر الأخطاء تكراراً هذا الشهر</div></div>
 <div style="padding:14px;background:#fff7ed;font-size:13px;color:var(--muted)">
 الشهر الحالي: <strong>${thisTotal}</strong> خطأ في <strong>${thisMonthEvals.length}</strong> تقييم | الشهر السابق: <strong>${prevTotal}</strong> خطأ في <strong>${prevMonthEvals.length}</strong> تقييم
 </div>
@@ -2386,7 +2386,7 @@ return `
 </div>
 
 <div class="card" style="margin-bottom:20px;border-right:4px solid #1D5BD8">
-<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title">👨‍💼 إجراءات المشرف لمعالجة الأخطاء (${supActions.length})</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title"> إجراءات المشرف لمعالجة الأخطاء (${supActions.length})</div></div>
 <table class="table">
 <thead><tr><th>التقييم</th><th>الإجراء</th><th>المشرف</th><th>التاريخ</th><th>الملاحظات</th></tr></thead>
 <tbody>${supActionsHTML}</tbody>
@@ -2394,7 +2394,7 @@ return `
 </div>
 
 <div class="card">
-<div class="card-header"><div class="card-title">📋 سجل التقييمات (${evals.length})</div></div>
+<div class="card-header"><div class="card-title"> سجل التقييمات (${evals.length})</div></div>
 <table class="table">
 <thead><tr><th>#</th><th>التاريخ</th><th>المقيِّم</th><th>الدرجة</th><th>التقدير</th></tr></thead>
 <tbody>${rows || '<tr><td colspan="5" style="text-align:center;padding:20px">لا توجد تقييمات</td></tr>'}</tbody>
@@ -2463,7 +2463,7 @@ function evalRowHTML(e) {
   const canDelete = Perms.can('delete_evaluation');
   return `<tr>
 <td>#${e.id}</td>
-<td>${e.communication_type==='chat'?'<span title="محادثة">💬</span> ':e.communication_type==='call'?'<span title="اتصال">📞</span> ':''}${Utils.escape(emp?emp.full_name:'-')}</td>
+<td>${e.communication_type==='chat'?'<span title="محادثة">محادثة</span> ':e.communication_type==='call'?'<span title="اتصال">اتصال</span> ':''}${Utils.escape(emp?emp.full_name:'-')}</td>
 <td>${emp&&emp.job_title?Utils.escape(emp.job_title):'<span style="color:var(--muted)">—</span>'}</td>
 <td>${deptBadgeHTML(dept)}</td>
 <td>${Utils.formatDate(e.evaluation_date)}</td>
@@ -2539,19 +2539,19 @@ const rows = _evalFiltered.slice(0, EVAL_PAGE_SIZE).map(evalRowHTML).join('');
 
 const _deptObj = deptF ? (window._departments||[]).find(d => d.id === deptF) : null;
 const _title = _deptObj ? `تقييمات ${Utils.escape(_deptObj.name)} (${evals.length})` : `التقييمات (${evals.length})`;
-const _newEvalBtn = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? `<button class="btn btn-primary" data-nav="new-evaluation" ${deptF?`data-navparams='{"dept":${deptF}}'`:''}>➕ تقييم جديد</button>` : '';
+const _newEvalBtn = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? `<button class="btn btn-primary" data-nav="new-evaluation" ${deptF?`data-navparams='{"dept":${deptF}}'`:''}> تقييم جديد</button>` : '';
 return `
 <div class="page-header">
 <div><div class="page-title">${_title}</div><div class="page-subtitle">${_deptObj?'قسم '+Utils.escape(_deptObj.name):'سجل كامل لجميع التقييمات'}</div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn btn-success" id="exp-xlsx">📊 Excel</button>
-<button class="btn btn-danger" id="exp-pdf">📄 PDF</button>
+<button class="btn btn-success" id="exp-xlsx"> Excel</button>
+<button class="btn btn-danger" id="exp-pdf"> PDF</button>
 ${_newEvalBtn}
 </div>
 </div>
 <div class="card">
 <div style="padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-<input type="text" class="form-control" id="eval-search" placeholder="🔍 ابحث في التقييمات..." style="flex:1;min-width:200px">
+<input type="text" class="form-control" id="eval-search" placeholder=" ابحث في التقييمات..." style="flex:1;min-width:200px">
 ${deptF ? '' : deptFilterHTML}
 </div>
 <div style="overflow-x:auto">
@@ -2603,7 +2603,7 @@ const SUPERVISOR_ACTIONS = [
 function buildObservedIssueSelect(selected='', other='') {
 const opts = OBSERVED_ISSUES.map(o => {
 const isPositive = o === NO_ISSUE_LABEL;
-const label = isPositive ? '✅ ' + o + ' (تقييم إيجابي)' : o;
+const label = isPositive ? ' ' + o + ' (تقييم إيجابي)' : o;
 return `<option value="${o}" ${o===selected?'selected':''}>${label}</option>`;
 }).join('');
 return `<select class="form-control" id="ef-observed" required onchange="(function(s){document.getElementById('ef-observed-other-wrap').style.display = s.value==='أخرى'?'block':'none'; document.getElementById('ef-positive-hint').style.display = s.value==='${NO_ISSUE_LABEL}'?'block':'none';})(this)">
@@ -2611,7 +2611,7 @@ return `<select class="form-control" id="ef-observed" required onchange="(functi
 ${opts}
 </select>
 <div id="ef-positive-hint" style="margin-top:8px;padding:10px 14px;background:linear-gradient(to left,#d1fae5,#ecfdf5);border:1px solid #6ee7b7;border-radius:8px;color:#065f46;font-size:13px;font-weight:600;${selected===NO_ISSUE_LABEL?'':'display:none'}">
-✅ تقييم إيجابي - لم يتم رصد أي ملاحظات أو أخطاء، الموظف أدى مهامه بشكل صحيح.
+ تقييم إيجابي - لم يتم رصد أي ملاحظات أو أخطاء، الموظف أدى مهامه بشكل صحيح.
 </div>
 <div id="ef-observed-other-wrap" style="margin-top:8px;${selected==='أخرى'?'':'display:none'}">
 <input class="form-control" id="ef-observed-other" placeholder="اكتب وصف الملاحظة..." value="${Utils.escape(other||'')}">
@@ -2638,7 +2638,7 @@ const isEdit = !!ev.supervisor_action;
 const actOpts = SUPERVISOR_ACTIONS.map(o => `<option value="${o}" ${o===ev.supervisor_action?'selected':''}>${o}</option>`).join('');
 
 const body = `<div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
-👨‍💼 إجراء المشرف على تقييم <strong>#${ev.id}</strong> للموظف <strong>${Utils.escape(emp?emp.full_name:'-')}</strong> (${ev.percentage}% - ${Utils.gradeLabel(ev.percentage)})
+ إجراء المشرف على تقييم <strong>#${ev.id}</strong> للموظف <strong>${Utils.escape(emp?emp.full_name:'-')}</strong> (${ev.percentage}% - ${Utils.gradeLabel(ev.percentage)})
 </div>
 <div class="form-group">
 <label class="form-label">الإجراء المتخذ من قِبَل المشرف *</label>
@@ -2657,7 +2657,7 @@ ${ev.supervisor_action_at ? `<div style="background:#f1f5f9;padding:10px;border-
 آخر تسجيل: ${Utils.escape(ev.supervisor_action_by_name||'-')} - ${Utils.formatDateTime(ev.supervisor_action_at)}
 </div>` : ''}`;
 const footer = `<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-primary" id="sa-save">${isEdit?'تحديث':'حفظ الإجراء'}</button>`;
-Modal.show('⚖️ تسجيل إجراء المشرف', body, footer);
+Modal.show(' تسجيل إجراء المشرف', body, footer);
 
 document.getElementById('sa-save').addEventListener('click', async (e) => {
 const btn = e.currentTarget;
@@ -2695,14 +2695,14 @@ function renderCommDisplay(ev) {
 const t = ev && ev.communication_type;
 const ref = (ev && ev.communication_reference) || '';
 if (!t && !ref) return '';
-const typeLabel = t === 'chat' ? '💬 محادثة' : (t === 'call' ? '📞 اتصال' : 'غير محدّد');
+const typeLabel = t === 'chat' ? ' محادثة' : (t === 'call' ? ' اتصال' : 'غير محدّد');
 const refLabel = t === 'chat' ? 'رابط المحادثة' : (t === 'call' ? 'رقم/كود المكالمة' : 'المرجع');
 let refHtml;
 if (!ref) refHtml = '<span style="color:var(--muted)">غير محدّد</span>';
 else if (t === 'chat' && /^https?:\/\//i.test(ref)) refHtml = `<a href="${Utils.escape(ref)}" target="_blank" rel="noopener">${Utils.escape(ref)}</a>`;
 else if (t === 'call' && /^[+\d][\d\s\-]{5,}$/.test(ref)) refHtml = `<a href="tel:${Utils.escape(ref.replace(/\s/g,''))}">${Utils.escape(ref)}</a>`;
 else refHtml = Utils.escape(ref);
-return `<div class="alert alert-info"><strong>📡 نوع التواصل:</strong> ${typeLabel} &nbsp;|&nbsp; <strong>${refLabel}:</strong> ${refHtml}</div>`;
+return `<div class="alert alert-info"><strong> نوع التواصل:</strong> ${typeLabel} &nbsp;|&nbsp; <strong>${refLabel}:</strong> ${refHtml}</div>`;
 }
 
 // حقل "نوع التواصل" + الحقل المشروط (المرجع) — يُستخدم في نموذجي الإنشاء والتعديل
@@ -2713,11 +2713,11 @@ const isChat = t === 'chat';
 const lbl = isChat ? 'رابط المحادثة' : 'رقم/كود المكالمة';
 const ph = isChat ? 'ألصق رابط المحادثة هنا' : 'أدخل رقم أو كود المكالمة';
 return `
-<div class="form-group"><label class="form-label">📡 نوع التواصل *</label>
+<div class="form-group"><label class="form-label"> نوع التواصل *</label>
 <select class="form-control" id="ef-commtype" required data-prev="${t}" onchange="(function(s){var w=document.getElementById('ef-commref-wrap'),i=document.getElementById('ef-commref'),l=document.getElementById('ef-commref-label');if(!s.value){w.style.display='none';i.value='';s.dataset.prev='';return;}w.style.display='block';if(s.value==='chat'){l.textContent='رابط المحادثة *';i.placeholder='ألصق رابط المحادثة هنا';}else{l.textContent='رقم/كود المكالمة *';i.placeholder='أدخل رقم أو كود المكالمة';}if(s.dataset.prev&&s.dataset.prev!==s.value){i.value='';}s.dataset.prev=s.value;})(this)">
 <option value="">-- اختر --</option>
-<option value="chat" ${isChat?'selected':''}>💬 محادثة</option>
-<option value="call" ${t==='call'?'selected':''}>📞 اتصال</option>
+<option value="chat" ${isChat?'selected':''}> محادثة</option>
+<option value="call" ${t==='call'?'selected':''}> اتصال</option>
 </select></div>
 <div class="form-group" id="ef-commref-wrap" style="${t?'':'display:none'}">
 <label class="form-label" id="ef-commref-label">${lbl} *</label>
@@ -2741,19 +2741,19 @@ const mId = mahzamDeptId(), cId = cgDeptId();
 return `
 <div class="page-header"><div><div class="page-title">التقييم</div><div class="page-subtitle">اختر القسم لبدء التقييم أو إدارته</div></div></div>
 <div class="card" style="border-top:4px solid var(--primary);margin-bottom:20px">
-<div class="card-header" style="background:linear-gradient(to left,#e0edff,transparent)"><div class="card-title">📊 قسم محزم</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#e0edff,transparent)"><div class="card-title"> قسم محزم</div></div>
 <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn btn-primary" onclick="navigate('new-evaluation',{dept:${mId}})">➕ تقييم جديد — محزم</button>
-<button class="btn btn-secondary" onclick="navigate('evaluations',{dept:${mId}})">📋 تقييمات محزم</button>
-<button class="btn btn-secondary" onclick="navigate('settings',{tab:'form'})">⚙️ تخصيص نموذج محزم</button>
+<button class="btn btn-primary" onclick="navigate('new-evaluation',{dept:${mId}})"> تقييم جديد — محزم</button>
+<button class="btn btn-secondary" onclick="navigate('evaluations',{dept:${mId}})"> تقييمات محزم</button>
+<button class="btn btn-secondary" onclick="navigate('settings',{tab:'form'})"> تخصيص نموذج محزم</button>
 </div></div>
 <div class="card" style="border-top:4px solid #a855f7">
-<div class="card-header" style="background:linear-gradient(to left,#f3e8ff,transparent)"><div class="card-title">🎨 قسم Creative Gene</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#f3e8ff,transparent)"><div class="card-title"> قسم Creative Gene</div></div>
 <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn btn-primary" onclick="navigate('new-evaluation',{dept:${cId}})">➕ تقييم جديد — Creative Gene</button>
-<button class="btn btn-secondary" onclick="navigate('cg-week')">📄 أسبوع Creative Gene</button>
-<button class="btn btn-secondary" onclick="navigate('cg-objections')">⚖️ اعتراضات Creative Gene</button>
-<button class="btn btn-secondary" onclick="navigate('settings',{tab:'cg'})">⚙️ تخصيص نموذج Creative Gene</button>
+<button class="btn btn-primary" onclick="navigate('new-evaluation',{dept:${cId}})"> تقييم جديد — Creative Gene</button>
+<button class="btn btn-secondary" onclick="navigate('cg-week')"> أسبوع Creative Gene</button>
+<button class="btn btn-secondary" onclick="navigate('cg-objections')"> اعتراضات Creative Gene</button>
+<button class="btn btn-secondary" onclick="navigate('settings',{tab:'cg'})"> تخصيص نموذج Creative Gene</button>
 </div></div>`;
 }
 
@@ -2771,7 +2771,7 @@ return `
 <button class="btn btn-secondary" onclick="navigate('new-evaluation',{})">← رجوع</button>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">📋 بيانات التقييم</div></div>
+<div class="card-header"><div class="card-title"> بيانات التقييم</div></div>
 <div class="card-body">
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">الموظف *</label><select class="form-control" id="ef-employee" required><option value="">-- اختر --</option>${empOpts}</select></div>
@@ -2800,9 +2800,9 @@ ${sub.items.map(it => `
 <div class="eval-item">
 <div class="eval-item-label">${Utils.escape(it.label)}</div>
 <div class="eval-item-options">
-<label><input type="radio" name="item-${it.key}" value="${A.OK}" checked> ✅ لا يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.ERR}"> ❌ يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.NA}"> ⚪ لا ينطبق</label>
+<label><input type="radio" name="item-${it.key}" value="${A.OK}" checked>  لا يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.ERR}">  يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.NA}">  لا ينطبق</label>
 </div>
 </div>`).join('')}
 `).join('')}
@@ -2810,18 +2810,18 @@ ${sub.items.map(it => `
 </div>`).join('');
 return `<form id="new-eval-form">
 <div class="card">
-<div class="card-header"><div class="card-title">📋 تفاصيل الملاحظة</div></div>
+<div class="card-header"><div class="card-title"> تفاصيل الملاحظة</div></div>
 <div class="card-body">
-<div class="form-group"><label class="form-label">🔍 الملاحظة المرصودة *</label>${buildObservedIssueSelect()}</div>
+<div class="form-group"><label class="form-label"> الملاحظة المرصودة *</label>${buildObservedIssueSelect()}</div>
 ${buildCommTypeField(null)}
 <div class="form-group"><label class="form-label">ملاحظات إضافية</label><textarea class="form-control" id="ef-notes" rows="2"></textarea></div>
 </div>
 </div>
 ${sectionsHTML}
 <div class="card" style="border:2px solid var(--warning);background:#fffbeb">
-<div class="card-header" style="background:#fef3c7"><div class="card-title">⚖️ الإجراء المتخذ</div></div>
+<div class="card-header" style="background:#fef3c7"><div class="card-title"> الإجراء المتخذ</div></div>
 <div class="card-body">
-<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px">⚠️ تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
+<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px"> تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
 <div class="form-group"><label class="form-label">الإجراء المتخذ *</label>${buildActionTakenSelect()}</div>
 </div>
 </div>
@@ -2835,7 +2835,7 @@ ${sectionsHTML}
 </div>
 <div style="display:flex;gap:10px">
 <button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button>
-<button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التقييم</button>
+<button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px"> حفظ التقييم</button>
 </div>
 </div>
 </div>
@@ -2869,7 +2869,7 @@ const depType = dept ? dept.template_type : 'section_based';
 // ★ #63: task_based_weekly = 0 قوالب في DB (مسار قديم/ميت عملياً) — حماية دفاعية: تحذير + fallback صلب
 if (depType === 'task_based_weekly') {
 console.warn('[renderEvalBodyForEmployee] task_based_weekly path (legacy — 0 templates in DB) dept:', dept.id, 'emp:', empId);
-body.innerHTML = '<div class="card"><div class="card-body">⏳ جارٍ تحميل النموذج…</div></div>';
+body.innerHTML = '<div class="card"><div class="card-body"> جارٍ تحميل النموذج…</div></div>';
 const dtpl = await loadTemplateFor(dept.id);
 if (!dtpl || !dtpl.ok || !dtpl.exists || !dtpl.template || !dtpl.template.task_scoring) {
 console.warn('[renderEvalBodyForEmployee] لا يوجد نموذج أسبوعي صالح للقسم', dept.id, '— عرض fallback');
@@ -2885,7 +2885,7 @@ if (!emp || emp.template_id == null) {
 body.innerHTML = `<div class="card"><div class="card-body"><div class="alert alert-danger">لم يتم تعيين نموذج للموظف — عيّنه من إدارة الموظفين.</div><button class="btn btn-primary" onclick="navigate('employees')">الذهاب لإدارة الموظفين</button></div></div>`;
 return;
 }
-body.innerHTML = '<div class="card"><div class="card-body">⏳ جارٍ تحميل النموذج…</div></div>';
+body.innerHTML = '<div class="card"><div class="card-body"> جارٍ تحميل النموذج…</div></div>';
 const tpl = await fetchTemplateById(emp.template_id);
 if (!tpl) { body.innerHTML = '<div class="alert alert-danger">النموذج المربوط غير موجود أو غير نشط. راجع الربط من إدارة الموظفين.</div>'; return; }
 console.info('[renderEvalBodyForEmployee] routed by:', tpl.template_type, 'template_id:', emp.template_id);   // ★ #59 tracing
@@ -2924,21 +2924,21 @@ const hint = k.type === 'count' ? `الهدف: ${k.target!=null?k.target:'غير
 return `<div class="form-group"><label class="form-label">${Utils.escape(k.name)} <span style="color:var(--muted);font-size:12px">(${hint})</span></label><input type="number" min="0" class="form-control" data-kpi="${k.id}" placeholder="0"></div>`;
 }).join('');
 return `<form id="weekly-eval-form">
-<div class="card"><div class="card-header"><div class="card-title">📅 التقييم الأسبوعي — ${jobLabel}</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> التقييم الأسبوعي — ${jobLabel}</div></div>
 <div class="card-body"><div class="grid grid-2">
 <div class="form-group"><label class="form-label">بداية الأسبوع (السبت) *</label><input type="date" class="form-control" id="wk-start" value="${ws}"></div>
 <div class="form-group"><label class="form-label">نهاية الأسبوع *</label><input type="date" class="form-control" id="wk-end" value="${weStr}"></div>
 </div></div></div>
-<div class="card"><div class="card-header"><div class="card-title">✅ المهام</div><button type="button" class="btn btn-sm btn-secondary" id="wk-add-task">➕ إضافة مهمة</button></div>
+<div class="card"><div class="card-header"><div class="card-title"> المهام</div><button type="button" class="btn btn-sm btn-secondary" id="wk-add-task"> إضافة مهمة</button></div>
 <div class="card-body" style="padding:0;overflow-x:auto">
 <table class="table" id="wk-tasks"><thead><tr><th>المهمة</th>${dimHead}<th></th></tr></thead><tbody></tbody></table>
 </div></div>
-<div class="card"><div class="card-header"><div class="card-title">📊 مؤشرات الأداء (${jobLabel})</div></div><div class="card-body">${kpiHTML}</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> مؤشرات الأداء (${jobLabel})</div></div><div class="card-body">${kpiHTML}</div></div>
 <div class="card"><div class="card-body"><div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-control" id="wk-notes" rows="2"></textarea></div></div></div>
 <div class="card" style="position:sticky;bottom:0;z-index:10;border:2px solid var(--primary)"><div class="card-body">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
 <div><div style="font-size:13px;color:var(--muted)">النتيجة التقديرية</div><div id="wk-score" style="font-size:32px;font-weight:800;color:var(--primary)">—</div><div id="wk-grade"></div></div>
-<div style="display:flex;gap:10px"><button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button><button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التقييم الأسبوعي</button></div>
+<div style="display:flex;gap:10px"><button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button><button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px"> حفظ التقييم الأسبوعي</button></div>
 </div></div></div>
 </form>`;
 }
@@ -3188,13 +3188,13 @@ window.open(row.url, '_blank');
 }
 
 // ---- شاشة "تقييم جديد" لموظف Creative Gene ----
-function actionTypeLabel(t) { return ({warning:'⚠️ تنبيه', training:'📚 تدريب', praise:'👏 إشادة', other:'📌 أخرى'})[t] || t; }
+function actionTypeLabel(t) { return ({warning:' تنبيه', training:' تدريب', praise:' إشادة', other:' أخرى'})[t] || t; }
 function cgNoSupervisorList() { return DB.getUsers({ role:'employee' }).filter(e => isCreativeGeneDept(e.department_id) && !e.supervisor_id); }
 function cgNoSupervisorCardHTML() {
 const list = cgNoSupervisorList();
 if (!list.length) return '';
 return `<div class="card" style="border:2px solid var(--warning);background:#fffbeb;margin-bottom:20px"><div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-<div><strong>⚠️ ${list.length} موظف Creative Gene بلا مشرف</strong><div style="font-size:13px;color:var(--muted)">الإجراءات عليهم من admin فقط — يُنصح بتعيين مشرف.</div></div>
+<div><strong> ${list.length} موظف Creative Gene بلا مشرف</strong><div style="font-size:13px;color:var(--muted)">الإجراءات عليهم من admin فقط — يُنصح بتعيين مشرف.</div></div>
 <button class="btn btn-warning btn-sm" onclick="showCgNoSupervisorList()">عرض القائمة</button>
 </div></div>`;
 }
@@ -3222,9 +3222,9 @@ const dl = objectionDeadline(ev);
 const remMs = dl - new Date();
 const remH = Math.max(0, Math.floor(remMs/3600000)), remM = Math.max(0, Math.floor((remMs%3600000)/60000));
 Modal.show('تقديم اعتراض', `
-<div class="alert alert-info">⏳ الوقت المتبقّي لتقديم الاعتراض: <strong>${remH} ساعة و${remM} دقيقة</strong></div>
+<div class="alert alert-info"> الوقت المتبقّي لتقديم الاعتراض: <strong>${remH} ساعة و${remM} دقيقة</strong></div>
 <div class="form-group"><label class="form-label">نص الاعتراض *</label><textarea class="form-control" id="obj-text" rows="4" placeholder="اشرح سبب اعتراضك على التقييم..."></textarea></div>`,
-`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-warning" id="obj-submit">⚖️ إرسال الاعتراض</button>`);
+`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-warning" id="obj-submit"> إرسال الاعتراض</button>`);
 document.getElementById('obj-submit').addEventListener('click', async () => {
 const text = ((document.getElementById('obj-text')||{}).value || '').trim();
 if (!text) { Toast.error('نص الاعتراض مطلوب'); return; }
@@ -3278,17 +3278,17 @@ const _acts = (Array.isArray(actionTypes) && actionTypes.length) ? actionTypes :
 const st = row ? row.status : 'not_uploaded';
 let fileBlock;
 if (!row || st === 'not_uploaded') {
-fileBlock = `<div class="alert alert-warning">🔴 لم يرفع الموظف ملف PDF لهذا الأسبوع.</div>
-<button type="button" class="btn btn-secondary" id="pdf-upload-behalf">📎 رفع ملف نيابةً عن الموظف</button>`;
+fileBlock = `<div class="alert alert-warning"> لم يرفع الموظف ملف PDF لهذا الأسبوع.</div>
+<button type="button" class="btn btn-secondary" id="pdf-upload-behalf"> رفع ملف نيابةً عن الموظف</button>`;
 } else {
-fileBlock = `<div class="alert ${st==='uploaded_pending'?'alert-info':'alert-success'}">${st==='uploaded_pending'?'🟡 تم رفع الملف — بانتظار التقييم':'🟢 تم تقييم هذا الأسبوع'}</div>
-<button type="button" class="btn btn-primary" id="pdf-open">📄 فتح ملف PDF</button>`;
+fileBlock = `<div class="alert ${st==='uploaded_pending'?'alert-info':'alert-success'}">${st==='uploaded_pending'?' تم رفع الملف — بانتظار التقييم':' تم تقييم هذا الأسبوع'}</div>
+<button type="button" class="btn btn-primary" id="pdf-open"> فتح ملف PDF</button>`;
 }
 const canEval = row && st === 'uploaded_pending';
 const evaluatedNote = st !== 'not_uploaded' && st !== 'uploaded_pending' ? `<div class="alert alert-info" style="margin-top:12px">تم تقييم هذا الأسبوع. لإعادة التقييم افتح البوابة أو احذف التقييم.</div>` : '';
 const critHTML = (criteria||[]).map(c => `<div class="form-group"><label class="form-label">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:12px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.5" class="form-control pdf-crit" data-cid="${c.id}" data-weight="${c.weight}" placeholder="0 - ${c.weight}"></div>`).join('');
 return `<form id="pdf-eval-form">
-<div class="card"><div class="card-header"><div class="card-title">📄 التقييم الأسبوعي (PDF) — ${Utils.escape(emp.full_name)}</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> التقييم الأسبوعي (PDF) — ${Utils.escape(emp.full_name)}</div></div>
 <div class="card-body">
 <div style="padding:10px 12px;background:#f3e8ff;border-radius:8px;margin-bottom:12px;font-size:13px">المسمى: <strong>${Utils.escape(roleLabel||'—')}</strong> &nbsp;|&nbsp; النموذج المُستخدم: <strong>${Utils.escape(tplLabel||'—')}</strong></div>
 <div class="grid grid-2">
@@ -3297,11 +3297,11 @@ return `<form id="pdf-eval-form">
 </div>
 ${fileBlock}${evaluatedNote}
 </div></div>
-${canEval ? `<div class="card"><div class="card-header"><div class="card-title">📝 التقييم — درجة كل معيار محدودة بوزنه</div></div><div class="card-body">
+${canEval ? `<div class="card"><div class="card-header"><div class="card-title"> التقييم — درجة كل معيار محدودة بوزنه</div></div><div class="card-body">
 ${critHTML}
 <div class="form-group"><label class="form-label">الملاحظات (اختياري)</label><textarea class="form-control" id="pdf-notes" rows="3"></textarea></div>
 <div style="border:2px solid var(--warning);background:#fffbeb;border-radius:10px;padding:14px;margin-top:8px">
-<div style="font-weight:800;margin-bottom:4px">🎯 اتخاذ إجراء <span style="color:var(--danger)">*</span></div>
+<div style="font-weight:800;margin-bottom:4px"> اتخاذ إجراء <span style="color:var(--danger)">*</span></div>
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px">حدّد الإجراء المطلوب — سيراجعه المشرف ويعتمده (أو يعدّله).</div>
 <div class="grid grid-2">
 <div class="form-group" style="margin:0"><label class="form-label">نوع الإجراء</label><select class="form-control" id="pdf-action-type">${_acts.map(t=>`<option value="${t}">${actionTypeLabel(t)}</option>`).join('')}</select></div>
@@ -3315,7 +3315,7 @@ ${critHTML}
 </div></div>
 <div class="card" style="position:sticky;bottom:0;z-index:10;border:2px solid var(--primary)"><div class="card-body" style="display:flex;justify-content:flex-end;gap:10px">
 <button type="button" class="btn btn-secondary" data-nav="evaluations" data-navparams='${JSON.stringify(currentParams.section?{section:currentParams.section}:{})}'>إلغاء</button>
-<button type="submit" class="btn btn-success" id="pdf-save" disabled style="padding:12px 26px;font-size:15px">💾 حفظ التقييم</button>
+<button type="submit" class="btn btn-success" id="pdf-save" disabled style="padding:12px 26px;font-size:15px"> حفظ التقييم</button>
 </div></div>` : ''}
 </form>`;
 }
@@ -3326,7 +3326,7 @@ const wsInp = document.getElementById('pdf-ws');
 if (wsInp) wsInp.addEventListener('change', async () => {
 const body = document.getElementById('neval-body');
 if (!body) return;
-body.innerHTML = '<div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div>';
+body.innerHTML = '<div class="card"><div class="card-body"> جارٍ التحميل…</div></div>';
 const newWs = wsInp.value;
 const r = await fetchCgStatusRow(emp.id, newWs);
 body.innerHTML = pdfEvalFormHTML(emp, newWs, r, criteria, roleLabel, tplLabel, actionTypes);
@@ -3387,17 +3387,17 @@ const dept = emp ? (window._departments||[]).find(d => d.id === emp.department_i
 const crit = (ev.template_snapshot && ev.template_snapshot.criteria) || [];
 const scores = ev.section_scores || ev.items || {};
 const critRows = crit.filter(c => scores[c.id] != null).map(c => `<tr><td>${Utils.escape(c.name)}</td><td><strong>${scores[c.id]} / ${c.weight}</strong></td></tr>`).join('');
-return `<div class="page-header"><div><div class="page-title">📄 تقييم أسبوعي (PDF)</div><div class="page-subtitle">${emp?Utils.escape(emp.full_name):''} — ${ev.week_start||''} ← ${ev.week_end||''}</div></div>${_evalBackBtn(ev)}</div>
+return `<div class="page-header"><div><div class="page-title"> تقييم أسبوعي (PDF)</div><div class="page-subtitle">${emp?Utils.escape(emp.full_name):''} — ${ev.week_start||''} ← ${ev.week_end||''}</div></div>${_evalBackBtn(ev)}</div>
 <div class="card"><div class="card-body">
 <div style="padding:10px 12px;background:#f3e8ff;border-radius:8px;margin-bottom:14px;font-size:13px">المسمى: <strong>${jobTitleCell(emp)}</strong> &nbsp;|&nbsp; القسم: ${deptBadgeHTML(dept)} &nbsp;|&nbsp; النموذج المُستخدم: <strong>${usedTemplateLabel(ev)}</strong></div>
 <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:center">
 <div><div style="font-size:13px;color:var(--muted)">الدرجة الكلية</div><div style="font-size:34px;font-weight:800;color:var(--primary)">${pct} / 100</div>${passFailBadge(pct, emp?emp.department_id:cgDeptId())}</div>
 <div><div style="font-size:13px;color:var(--muted)">المُقيِّم</div><div style="font-size:16px;font-weight:600">${evr?Utils.escape(evr.full_name):'—'}</div></div>
 <div><div style="font-size:13px;color:var(--muted)">تاريخ التقييم</div><div style="font-size:16px;font-weight:600">${Utils.formatDate(ev.evaluation_date)}</div></div>
-<div><button class="btn btn-primary" onclick="openCgPdfByEval(${ev.id})">📄 فتح ملف PDF</button></div>
+<div><button class="btn btn-primary" onclick="openCgPdfByEval(${ev.id})"> فتح ملف PDF</button></div>
 </div></div></div>
-${critRows ? `<div class="card"><div class="card-header"><div class="card-title">📊 المعايير التفصيلية</div></div><div class="card-body" style="padding:0"><table class="table"><thead><tr><th>المعيار</th><th>الدرجة / الحد الأقصى</th></tr></thead><tbody>${critRows}</tbody></table></div></div>` : ''}
-<div class="card"><div class="card-header"><div class="card-title">📝 ملاحظة الجودة</div></div><div class="card-body">${ev.evaluation_notes?Utils.escape(ev.evaluation_notes):'<span style="color:var(--muted)">لا توجد ملاحظة.</span>'}</div></div>
+${critRows ? `<div class="card"><div class="card-header"><div class="card-title"> المعايير التفصيلية</div></div><div class="card-body" style="padding:0"><table class="table"><thead><tr><th>المعيار</th><th>الدرجة / الحد الأقصى</th></tr></thead><tbody>${critRows}</tbody></table></div></div>` : ''}
+<div class="card"><div class="card-header"><div class="card-title"> ملاحظة الجودة</div></div><div class="card-body">${ev.evaluation_notes?Utils.escape(ev.evaluation_notes):'<span style="color:var(--muted)">لا توجد ملاحظة.</span>'}</div></div>
 <div id="pdf-view-extra"></div>`;
 }
 async function loadPdfViewExtra(id) {
@@ -3418,13 +3418,13 @@ try {
 let html = '';
 if (obj) {
 const stB = objBadge(obj.status);
-html += `<div class="card" style="border-right:4px solid var(--warning)"><div class="card-header"><div class="card-title">⚖️ الاعتراض</div>${stB}</div><div class="card-body"><div>${Utils.escape(obj.objection_text)}</div>${obj.reviewer_response?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><strong>رد الجودة:</strong> ${Utils.escape(obj.reviewer_response)}</div>`:''}</div></div>`;
+html += `<div class="card" style="border-right:4px solid var(--warning)"><div class="card-header"><div class="card-title"> الاعتراض</div>${stB}</div><div class="card-body"><div>${Utils.escape(obj.objection_text)}</div>${obj.reviewer_response?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><strong>رد الجودة:</strong> ${Utils.escape(obj.reviewer_response)}</div>`:''}</div></div>`;
 }
-// 💡 الإجراء المرصود من الجودة (توصية غير مُلزمة) — يُعرض دائماً
-html += `<div class="card" style="border-right:4px solid var(--primary)"><div class="card-header"><div class="card-title">💡 الإجراء المرصود من الجودة</div></div><div class="card-body">${qoAct ? `<div style="display:flex;gap:20px;flex-wrap:wrap"><div><div style="font-size:12px;color:var(--muted)">النوع</div>${actionTypeLabel(qoAct.action_type)}</div><div><div style="font-size:12px;color:var(--muted)">التاريخ</div>${Utils.formatDate(qoAct.taken_at)}</div></div>${qoAct.action_details?`<div style="margin-top:8px">${Utils.escape(qoAct.action_details)}</div>`:''}` : '<span style="color:var(--muted)">لم تُسجّل الجودة إجراءً مقترحاً.</span>'}</div></div>`;
-// ⚖️ الإجراء المتخذ من المشرف — يُعرض دائماً (قد لا يكون اتُّخذ بعد)
+//  الإجراء المرصود من الجودة (توصية غير مُلزمة) — يُعرض دائماً
+html += `<div class="card" style="border-right:4px solid var(--primary)"><div class="card-header"><div class="card-title"> الإجراء المرصود من الجودة</div></div><div class="card-body">${qoAct ? `<div style="display:flex;gap:20px;flex-wrap:wrap"><div><div style="font-size:12px;color:var(--muted)">النوع</div>${actionTypeLabel(qoAct.action_type)}</div><div><div style="font-size:12px;color:var(--muted)">التاريخ</div>${Utils.formatDate(qoAct.taken_at)}</div></div>${qoAct.action_details?`<div style="margin-top:8px">${Utils.escape(qoAct.action_details)}</div>`:''}` : '<span style="color:var(--muted)">لم تُسجّل الجودة إجراءً مقترحاً.</span>'}</div></div>`;
+//  الإجراء المتخذ من المشرف — يُعرض دائماً (قد لا يكون اتُّخذ بعد)
 const sup = supAct ? DB.getUser(supAct.supervisor_id) : null;
-html += `<div class="card" style="border-right:4px solid var(--danger)"><div class="card-header"><div class="card-title">⚖️ الإجراء المتخذ من المشرف</div></div><div class="card-body">${supAct ? `<div style="display:flex;gap:20px;flex-wrap:wrap"><div><div style="font-size:12px;color:var(--muted)">النوع</div>${actionTypeLabel(supAct.action_type)}</div><div><div style="font-size:12px;color:var(--muted)">المشرف</div>${sup?Utils.escape(sup.full_name):'—'}</div><div><div style="font-size:12px;color:var(--muted)">التاريخ</div>${Utils.formatDate(supAct.taken_at)}</div></div>${supAct.action_details?`<div style="margin-top:8px">${Utils.escape(supAct.action_details)}</div>`:''}` : '<span style="color:var(--muted)">لم يتّخذ المشرف إجراءً بعد.</span>'}</div></div>`;
+html += `<div class="card" style="border-right:4px solid var(--danger)"><div class="card-header"><div class="card-title"> الإجراء المتخذ من المشرف</div></div><div class="card-body">${supAct ? `<div style="display:flex;gap:20px;flex-wrap:wrap"><div><div style="font-size:12px;color:var(--muted)">النوع</div>${actionTypeLabel(supAct.action_type)}</div><div><div style="font-size:12px;color:var(--muted)">المشرف</div>${sup?Utils.escape(sup.full_name):'—'}</div><div><div style="font-size:12px;color:var(--muted)">التاريخ</div>${Utils.formatDate(supAct.taken_at)}</div></div>${supAct.action_details?`<div style="margin-top:8px">${Utils.escape(supAct.action_details)}</div>`:''}` : '<span style="color:var(--muted)">لم يتّخذ المشرف إجراءً بعد.</span>'}</div></div>`;
 host.innerHTML = html;
 }
 
@@ -3434,8 +3434,8 @@ host.innerHTML = html;
 // ---- شاشة "اعتراضات Creative Gene" (admin/quality) ----
 function renderCgObjections() {
 if (!(currentUser.role === 'admin' || currentUser.role === 'quality_officer')) return '<div class="alert alert-danger">غير مصرح</div>';
-return `<div class="page-header"><div><div class="page-title">⚖️ اعتراضات Creative Gene</div><div class="page-subtitle">مراجعة اعتراضات الموظفين على تقييماتهم</div></div></div>
-<div id="cgobj-list"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+return `<div class="page-header"><div><div class="page-title"> اعتراضات Creative Gene</div><div class="page-subtitle">مراجعة اعتراضات الموظفين على تقييماتهم</div></div></div>
+<div id="cgobj-list"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 function critBreakdownHTML(ev) {
 const crit = (ev.template_snapshot && ev.template_snapshot.criteria) || [];
@@ -3459,15 +3459,15 @@ const canReview = (currentUser.role==='quality_officer' || currentUser.role==='a
 const rowHtml = (o) => { const emp = DB.getUser(o.employee_id), ev = referenced.find(e => e.id === o.evaluation_id);
 const stB = objBadge(o.status);
 const act = (o.status==='pending' && canReview)
-? `<button class="btn btn-sm btn-primary" onclick="reviewObjectionModal(${o.id})">⚖️ الرد على الاعتراض</button> <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${o.evaluation_id})">📄</button>`
-: `<button class="btn btn-sm btn-secondary" onclick="navigate('view-evaluation',{id:${o.evaluation_id}})">عرض التقييم</button> <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${o.evaluation_id})">📄</button>`;
+? `<button class="btn btn-sm btn-primary" onclick="reviewObjectionModal(${o.id})"> الرد على الاعتراض</button> <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${o.evaluation_id})">عرض الملف</button>`
+: `<button class="btn btn-sm btn-secondary" onclick="navigate('view-evaluation',{id:${o.evaluation_id}})">عرض التقييم</button> <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${o.evaluation_id})">عرض الملف</button>`;
 return `<tr><td>${emp?Utils.escape(emp.full_name):'-'}</td><td>${ev?Utils.formatDate(ev.evaluation_date):Utils.formatDate(o.raised_at)}</td><td>${Utils.escape((o.objection_text||'').slice(0,70))}</td><td>${stB}</td><td style="white-space:nowrap">${act}</td></tr>`;
 };
 const table = (arr, empty) => arr.length ? `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>تاريخ التقييم</th><th>الاعتراض</th><th>الحالة</th><th></th></tr></thead><tbody>${arr.map(rowHtml).join('')}</tbody></table></div></div>` : `<div class="alert alert-info">${empty}</div>`;
 host.innerHTML = `
-<div class="page-header" style="margin-bottom:8px"><div class="page-title" style="font-size:16px">🟡 اعتراضات مفتوحة (${pending.length})</div></div>
+<div class="page-header" style="margin-bottom:8px"><div class="page-title" style="font-size:16px"> اعتراضات مفتوحة (${pending.length})</div></div>
 ${table(pending, 'لا توجد اعتراضات مفتوحة.')}
-<div class="page-header" style="margin:20px 0 8px"><div class="page-title" style="font-size:16px">📚 السجل التاريخي (${history.length})</div></div>
+<div class="page-header" style="margin:20px 0 8px"><div class="page-title" style="font-size:16px"> السجل التاريخي (${history.length})</div></div>
 ${table(history, 'لا يوجد سجل بعد.')}`;
 }
 function objBadge(s) {
@@ -3490,20 +3490,20 @@ if (!ev && window.sb) { try { const { data:e } = await window.secureRead('evalua
 const crit = (ev && ev.template_snapshot && ev.template_snapshot.criteria) || [];
 const scores = (ev && (ev.section_scores || ev.items)) || {};
 const scoreInputs = crit.map(c => `<div class="form-group" style="margin-bottom:8px"><label class="form-label" style="font-size:13px">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:11px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.5" class="form-control ro-score" data-cid="${c.id}" data-weight="${c.weight}" value="${scores[c.id]!=null?scores[c.id]:''}"></div>`).join('');
-Modal.show('⚖️ مراجعة اعتراض', `
+Modal.show(' مراجعة اعتراض', `
 <div style="margin-bottom:10px"><strong>الموظف:</strong> ${emp?Utils.escape(emp.full_name):'-'} — <strong>تاريخ التقييم:</strong> ${ev?Utils.formatDate(ev.evaluation_date):'-'} — <strong>الدرجة الحالية:</strong> ${ev?ev.percentage+'%':'-'}</div>
 ${ev?critBreakdownHTML(ev):''}
 ${ev&&ev.evaluation_notes?`<div style="margin-bottom:8px"><strong>ملاحظات المُقيّم:</strong> ${Utils.escape(ev.evaluation_notes)}</div>`:''}
 <div class="alert alert-warning"><strong>نص الاعتراض:</strong> ${Utils.escape(data.objection_text)}</div>
-<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${data.evaluation_id})" style="margin-bottom:10px">📄 فتح ملف التقييم</button>
-<div class="form-group"><label class="form-label">قرار الرد *</label><select class="form-control" id="ro-decision"><option value="accepted">✅ قبول الاعتراض</option><option value="partial">➗ قبول جزئي</option><option value="rejected">❌ رفض الاعتراض</option></select></div>
+<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${data.evaluation_id})" style="margin-bottom:10px"> فتح ملف التقييم</button>
+<div class="form-group"><label class="form-label">قرار الرد *</label><select class="form-control" id="ro-decision"><option value="accepted"> قبول الاعتراض</option><option value="partial"> قبول جزئي</option><option value="rejected"> رفض الاعتراض</option></select></div>
 <div class="form-group"><label class="form-label">نص رد الجودة *</label><textarea class="form-control" id="ro-resp" rows="3" placeholder="اكتب ردّك على الاعتراض..."></textarea></div>
 <div id="ro-scores-wrap" style="border:1px dashed var(--border);border-radius:8px;padding:12px;margin-top:6px">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="ro-edit-scores"> تعديل الدرجات <span style="font-weight:400;font-size:11px;color:var(--muted)">(يُحفظ التعديل مع بقاء النموذج الأصلي في السجل)</span></label>
 <div id="ro-scores" style="display:none">${scoreInputs || '<div style="color:var(--muted);font-size:13px">لا معايير متاحة للتعديل</div>'}
 <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border);margin-top:6px"><strong>المجموع الجديد</strong><strong id="ro-new-total" style="color:var(--primary)">—</strong></div>
 </div></div>`,
-`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-success" id="ro-submit">📨 إرسال الرد</button>`);
+`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-success" id="ro-submit"> إرسال الرد</button>`);
 const wrap = document.getElementById('ro-scores'), chk = document.getElementById('ro-edit-scores'), totalEl = document.getElementById('ro-new-total'), decSel = document.getElementById('ro-decision');
 const recompute = () => { let sum=0, ok=true; document.querySelectorAll('.ro-score').forEach(i=>{const v=parseFloat(i.value),w=parseFloat(i.dataset.weight)||0; if(!(v>=0&&v<=w)) ok=false; else sum+=v;}); if(totalEl) totalEl.textContent = ok?(Math.round(sum*100)/100)+' / 100':'—'; };
 if (chk) chk.addEventListener('change', () => { wrap.style.display = chk.checked ? '' : 'none'; recompute(); });
@@ -3551,14 +3551,14 @@ const body = rows.map((r,i) => `<tr>
 <td style="text-align:center">${Utils.gradeBadge(r.avgPct)}</td>
 <td style="text-align:center">${r.avgRaw} / ${r.weight}</td>
 </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">لا توجد تقييمات بعد</td></tr>';
-return `<div class="page-header"><div><div class="page-title">⚠️ المعايير الأدنى أداءً — Creative Gene</div><div class="page-subtitle">المعايير مرتّبة تصاعدياً حسب متوسط الأداء (الأضعف أولاً)</div></div></div>
+return `<div class="page-header"><div><div class="page-title"> المعايير الأدنى أداءً — Creative Gene</div><div class="page-subtitle">المعايير مرتّبة تصاعدياً حسب متوسط الأداء (الأضعف أولاً)</div></div></div>
 <div class="card"><div style="overflow-x:auto"><table class="table"><thead><tr><th>#</th><th>المعيار</th><th style="text-align:center">عدد التقييمات</th><th style="text-align:center">متوسط الأداء</th><th style="text-align:center">متوسط الدرجة</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 // ---- تقرير الإجراءات — Creative Gene ----
 function renderCgActionsReport() {
 if (!(currentUser.role === 'admin' || currentUser.role === 'quality_officer' || currentUser.role === 'supervisor')) return '<div class="alert alert-danger">غير مصرح</div>';
-return `<div class="page-header"><div><div class="page-title">📝 تقرير الإجراءات — Creative Gene</div><div class="page-subtitle">الإجراءات المتخذة على تقييمات Creative Gene</div></div></div>
-<div id="cg-actions-body"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+return `<div class="page-header"><div><div class="page-title"> تقرير الإجراءات — Creative Gene</div><div class="page-subtitle">الإجراءات المتخذة على تقييمات Creative Gene</div></div></div>
+<div id="cg-actions-body"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 async function loadCgActionsReport() {
 const host = document.getElementById('cg-actions-body'); if (!host) return;
@@ -3582,8 +3582,8 @@ host.innerHTML = `<div class="card"><div style="overflow-x:auto"><table class="t
 // ---- شاشة المشرف "موظفوني — Creative Gene" ----
 function renderCgMyTeam() {
 if (!(currentUser.role === 'supervisor' || currentUser.role === 'admin')) return '<div class="alert alert-danger">غير مصرح</div>';
-return `<div class="page-header"><div><div class="page-title">👥 موظفوني — Creative Gene</div><div class="page-subtitle">اتخاذ الإجراءات على تقييمات موظفيك</div></div></div>
-<div id="cgteam-list"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+return `<div class="page-header"><div><div class="page-title"> موظفوني — Creative Gene</div><div class="page-subtitle">اتخاذ الإجراءات على تقييمات موظفيك</div></div></div>
+<div id="cgteam-list"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 async function loadCgMyTeam() {
 const host = document.getElementById('cgteam-list');
@@ -3602,7 +3602,7 @@ if (!last) return `<tr><td>${Utils.escape(e.full_name)}</td><td>${jobTitleCell(e
 const o = objMap[last.id], a = actMap[last.id];
 const objCol = o ? (objBadge(o.status)) : '<span style="color:var(--muted)">—</span>';
 const actCol = a ? actionTypeLabel(a.action_type) : '<span style="color:var(--muted)">—</span>';
-return `<tr><td>${Utils.escape(e.full_name)}</td><td>${jobTitleCell(e)}</td><td>${last.week_start||''}</td><td><strong>${last.percentage}%</strong></td><td>${objCol}</td><td>${actCol}</td><td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${last.id})">📄</button> <button class="btn btn-sm btn-danger" onclick="takeActionModal(${last.id})">🎯 إجراء</button></td></tr>`;
+return `<tr><td>${Utils.escape(e.full_name)}</td><td>${jobTitleCell(e)}</td><td>${last.week_start||''}</td><td><strong>${last.percentage}%</strong></td><td>${objCol}</td><td>${actCol}</td><td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${last.id})">عرض الملف</button> <button class="btn btn-sm btn-danger" onclick="takeActionModal(${last.id})"> إجراء</button></td></tr>`;
 }).join('');
 host.innerHTML = `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>المسمى الوظيفي</th><th>آخر أسبوع</th><th>الدرجة</th><th>الاعتراض</th><th>الإجراء</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -3638,10 +3638,10 @@ Modal.show('مراجعة واعتماد التقييم', `
 <div style="margin-bottom:10px"><strong>الموظف:</strong> ${emp?Utils.escape(emp.full_name):'-'} — <strong>الأسبوع:</strong> ${ev.week_start||''} — <strong>الدرجة:</strong> ${ev.percentage}% ${passFailBadge(ev.percentage, emp?emp.department_id:cgDeptId())}</div>
 ${critBreakdownHTML(ev)}
 ${ev.evaluation_notes?`<div style="margin-bottom:8px"><strong>ملاحظات المُقيّم:</strong> ${Utils.escape(ev.evaluation_notes)}</div>`:''}
-<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${ev.id})" style="margin-bottom:10px">📄 فتح ملف التقييم</button>
+<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${ev.id})" style="margin-bottom:10px"> فتح ملف التقييم</button>
 ${obj?`<div class="alert alert-warning"><strong>اعتراض الموظف:</strong> ${Utils.escape(obj.objection_text)}${obj.reviewer_response?'<br><strong>رد الجودة:</strong> '+Utils.escape(obj.reviewer_response):''}</div>`:''}
 ${qoAct?`<div id="ta-qo-ref" style="border:1px solid var(--primary);background:#eff6ff;border-radius:10px;padding:12px;margin-bottom:10px">
-<div style="font-weight:800;margin-bottom:6px;color:var(--primary)">📋 اقتراح الجودة (للاطلاع)</div>
+<div style="font-weight:800;margin-bottom:6px;color:var(--primary)"> اقتراح الجودة (للاطلاع)</div>
 <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px">
 <div><div style="font-size:12px;color:var(--muted)">النوع</div>${actionTypeLabel(qoAct.action_type)}</div>
 <div><div style="font-size:12px;color:var(--muted)">مُقيّم الجودة</div>${qoBy?Utils.escape(qoBy.full_name):'موظف الجودة'}</div>
@@ -3650,11 +3650,11 @@ ${qoAct.action_details?`<div style="margin-top:8px"><div style="font-size:12px;c
 <div style="margin-top:8px;font-size:11px;color:var(--muted)">اقتراح غير مُلزم — سجّل إجراءك المستقل أدناه.</div>
 </div>`:''}
 <div style="border:2px solid var(--warning);background:#fffbeb;border-radius:10px;padding:12px">
-<div style="font-weight:800;margin-bottom:8px">🎯 إجراء المشرف</div>
+<div style="font-weight:800;margin-bottom:8px"> إجراء المشرف</div>
 <div class="form-group" style="margin-bottom:8px"><label class="form-label">نوع الإجراء *</label><select class="form-control" id="ta-type">${types.map((t,i)=>`<option value="${t}" ${i===0?'selected':''}>${actionTypeLabel(t)}</option>`).join('')}</select></div>
 <div class="form-group" style="margin:0"><label class="form-label">تفاصيل الإجراء *</label><textarea class="form-control" id="ta-details" rows="3" placeholder="اكتب تفاصيل إجراء المشرف..."></textarea></div>
 </div>`,
-`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-success" id="ta-save">✅ اعتماد</button>`);
+`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-success" id="ta-save"> اعتماد</button>`);
 document.getElementById('ta-save').addEventListener('click', async () => {
 const type = document.getElementById('ta-type').value, details = document.getElementById('ta-details').value.trim();
 if (!details) { Toast.error('تفاصيل الإجراء مطلوبة'); return; }
@@ -3671,13 +3671,13 @@ if (currentPage==='cg-pending-approval') loadCgPending(); else loadCgMyTeam();
 function renderCgWeek(weekParam) {
 if (!(currentUser.role === 'admin' || currentUser.role === 'quality_officer')) return '<div class="alert alert-danger">غير مصرح</div>';
 const ws = weekStartSaturdayJS(weekParam || null);  // #33: تطبيع إلى السبت
-return `<div class="page-header"><div><div class="page-title">📄 أسبوع Creative Gene</div><div class="page-subtitle">حالة رفع وتقييم الملفات الأسبوعية</div></div></div>
+return `<div class="page-header"><div><div class="page-title"> أسبوع Creative Gene</div><div class="page-subtitle">حالة رفع وتقييم الملفات الأسبوعية</div></div></div>
 <div class="card"><div class="card-body"><div class="grid grid-2">
 <div class="form-group"><label class="form-label">بداية الأسبوع (السبت)</label><input type="date" class="form-control" id="cgw-date" value="${ws}"></div>
 <div class="form-group"><label class="form-label">نهاية الأسبوع</label><input type="date" class="form-control" value="${weekEndStr(ws)}" disabled></div>
 </div></div></div>
-<div id="cgw-table"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>
-<div class="page-header" style="margin-top:24px"><div><div class="page-title" style="font-size:18px">📊 سجل تقييمات Creative Gene</div><div class="page-subtitle">جميع التقييمات الأسبوعية السابقة</div></div></div>
+<div id="cgw-table"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>
+<div class="page-header" style="margin-top:24px"><div><div class="page-title" style="font-size:18px"> سجل تقييمات Creative Gene</div><div class="page-subtitle">جميع التقييمات الأسبوعية السابقة</div></div></div>
 ${cgHistoryHTML()}`;
 }
 function cgHistoryHTML() {
@@ -3690,7 +3690,7 @@ const rows = evs.map(e => { const emp = DB.getUser(e.employee_id); return `<tr>
 <td>${e.week_start||''} ← ${e.week_end||''}</td>
 <td>${Utils.gradeBadge(e.percentage)} <span style="font-weight:700">${e.percentage}%</span></td>
 <td>${e.evaluation_notes?Utils.escape(e.evaluation_notes):'<span style="color:var(--muted)">—</span>'}</td>
-<td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${e.id})">📄 فتح PDF</button></td>
+<td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${e.id})"> فتح PDF</button></td>
 </tr>`; }).join('');
 return `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>الأسبوع</th><th>الدرجة</th><th>الملاحظات</th><th>ملف PDF</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -3728,11 +3728,11 @@ if (!rows.length) { host.innerHTML = '<div class="alert alert-info">لا يوج�
 const body = rows.map(r => {
 const st = r.status;
 const evaluated = (st !== 'not_uploaded' && st !== 'uploaded_pending');
-const badge = evaluated ? '<span class="badge badge-success">🟢 تم التقييم</span>' : (st==='uploaded_pending' ? '<span class="badge badge-warning">🟡 بانتظار التقييم</span>' : '<span class="badge badge-danger">🔴 لم يُرفع</span>');
+const badge = evaluated ? '<span class="badge badge-success"> تم التقييم</span>' : (st==='uploaded_pending' ? '<span class="badge badge-warning"> بانتظار التقييم</span>' : '<span class="badge badge-danger"> لم يُرفع</span>');
 let actions = '';
-if (st === 'uploaded_pending') actions = `<button class="btn btn-sm btn-secondary" onclick="openCgPdfByWeek(${r.employee_id},'${ws}')">📄 فتح</button> <button class="btn btn-sm btn-success" onclick="navigate('new-evaluation',{dept:${cgDeptId()},emp:${r.employee_id}})">📝 تقييم</button>`;
-else if (evaluated) actions = `<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})">📄 فتح</button> <button class="btn btn-sm btn-secondary" onclick="navigate('cg-eval',{id:${r.evaluation_id}})">🕒 التفاصيل</button> <span style="font-weight:700;color:var(--primary)">${r.percentage}%</span>`;
-else actions = `<button class="btn btn-sm btn-secondary" onclick="cgUploadBehalf(${r.employee_id},'${ws}')">📎 رفع نيابةً</button>`;
+if (st === 'uploaded_pending') actions = `<button class="btn btn-sm btn-secondary" onclick="openCgPdfByWeek(${r.employee_id},'${ws}')"> فتح</button> <button class="btn btn-sm btn-success" onclick="navigate('new-evaluation',{dept:${cgDeptId()},emp:${r.employee_id}})"> تقييم</button>`;
+else if (evaluated) actions = `<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})"> فتح</button> <button class="btn btn-sm btn-secondary" onclick="navigate('cg-eval',{id:${r.evaluation_id}})"> التفاصيل</button> <span style="font-weight:700;color:var(--primary)">${r.percentage}%</span>`;
+else actions = `<button class="btn btn-sm btn-secondary" onclick="cgUploadBehalf(${r.employee_id},'${ws}')"> رفع نيابةً</button>`;
 const o = objMap[r.evaluation_id], a = actMap[r.evaluation_id];
 const objCol = o ? (objBadge(o.status)) : '<span style="color:var(--muted)">—</span>';
 const actCol = a ? actionTypeLabel(a.action_type) : '<span style="color:var(--muted)">—</span>';
@@ -3747,8 +3747,8 @@ function cgUploadBehalf(empId, ws) { pickPdfAndUpload(empId, ws, () => loadCgWee
 // ============================================================================
 function _cgStateBadge(ws) {
   // ★ #71: workflow_state = approved (نافذة 24h) / objection_raised / objection_reviewed / closed — أُلغيت pending_supervisor
-  const m = { approved:['⏳ نافذة الاعتراض مفتوحة (24س)','badge-warning'],
-    objection_raised:['✋ اعتراض قائم','badge-danger'], objection_reviewed:['⚖️ روجِع الاعتراض','badge-info'], closed:['✅ مُغلق','badge-success'] };
+  const m = { approved:[' نافذة الاعتراض مفتوحة (24س)','badge-warning'],
+    objection_raised:[' اعتراض قائم','badge-danger'], objection_reviewed:[' روجِع الاعتراض','badge-info'], closed:[' مُغلق','badge-success'] };
   const x = m[ws] || [ws||'—','badge-info']; return `<span class="badge ${x[1]}">${x[0]}</span>`;
 }
 function _objDecisionLabel(s) { return { accepted:'قبول', partial:'قبول جزئي', rejected:'رفض', pending:'قيد المراجعة' }[s] || s || '-'; }
@@ -3771,28 +3771,28 @@ async function loadCgEvaluationTimeline(id) {
   const ev = j.evaluation || {}, st = j.status || {}, acts = j.actions || [], objs = j.objections || [], perms = j.permissions || {};
   const emp = DB.getUser(ev.employee_id);
   const qo = acts.find(a => a.supervisor_id == null);   // qo_suggestion (supervisor_id NULL)
-  const qoBanner = qo ? `<div class="alert alert-info">💡 <b>توصية الجودة (غير مُلزمة):</b> ${Utils.escape(actionTypeLabel(qo.action_type))}${qo.action_details ? ' — ' + Utils.escape(qo.action_details) : ''}</div>` : '';
+  const qoBanner = qo ? `<div class="alert alert-info"> <b>توصية الجودة (غير مُلزمة):</b> ${Utils.escape(actionTypeLabel(qo.action_type))}${qo.action_details ? ' — ' + Utils.escape(qo.action_details) : ''}</div>` : '';
   // أحداث زمنية موحّدة
   const events = [];
-  if (ev.created_at) events.push({ at: ev.created_at, icon: '📝', who: 'الجودة', text: `أنشأت التقييم${ev.percentage != null ? ' (' + ev.percentage + '% — ' + Utils.escape(Utils.gradeLabel(ev.percentage)) + ')' : ''}` });
+  if (ev.created_at) events.push({ at: ev.created_at, icon: "task_alt", who: 'الجودة', text: `أنشأت التقييم${ev.percentage != null ? ' (' + ev.percentage + '% — ' + Utils.escape(Utils.gradeLabel(ev.percentage)) + ')' : ''}` });
   acts.forEach(a => {
     const isQo = a.supervisor_id == null;
-    events.push({ at: a.taken_at, icon: isQo ? '💡' : '⚖️', who: isQo ? 'الجودة' : 'المشرف', style: a.superseded_at ? 'text-decoration:line-through;opacity:.55' : '',
+    events.push({ at: a.taken_at, icon: isQo ? '' : '', who: isQo ? 'الجودة' : 'المشرف', style: a.superseded_at ? 'text-decoration:line-through;opacity:.55' : '',
       text: `${isQo ? 'توصية الجودة' : 'إجراء المشرف'}: ${Utils.escape(actionTypeLabel(a.action_type))}${a.action_details ? ' — ' + Utils.escape(a.action_details) : ''}${a.superseded_at ? ' (أُلغي بعد قبول الاعتراض)' : ''}` });
   });
   objs.forEach(o => {
-    events.push({ at: o.raised_at, icon: '✋', who: 'الموظف', text: `اعتراض: ${Utils.escape(o.objection_text || '')}` });
-    if (o.reviewed_at) events.push({ at: o.reviewed_at, icon: '⚖️', who: 'الجودة', text: `قرار المراجعة: ${_objDecisionLabel(o.status)}${o.reviewer_response ? ' — ' + Utils.escape(o.reviewer_response) : ''}` });
+    events.push({ at: o.raised_at, icon: "front_hand", who: 'الموظف', text: `اعتراض: ${Utils.escape(o.objection_text || '')}` });
+    if (o.reviewed_at) events.push({ at: o.reviewed_at, icon: "gavel", who: 'الجودة', text: `قرار المراجعة: ${_objDecisionLabel(o.status)}${o.reviewer_response ? ' — ' + Utils.escape(o.reviewer_response) : ''}` });
   });
   events.sort((a, b) => new Date(a.at) - new Date(b.at));
   const timeline = events.map(e => `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border);${e.style || ''}">
-    <div style="font-size:20px;flex-shrink:0">${e.icon}</div>
+    <div style="font-size:20px;flex-shrink:0">${uiIcon(e.icon)}</div>
     <div style="flex:1;min-width:0"><div style="font-size:13px">${e.text}</div><div style="font-size:11px;color:var(--muted)">${Utils.escape(e.who)} · ${Utils.formatDate(e.at)}</div></div></div>`).join('');
   let btns = '';
-  if (perms.can_object) btns += `<button class="btn btn-warning" id="cge-object">✋ تقديم اعتراض</button>`;
+  if (perms.can_object) btns += `<button class="btn btn-warning" id="cge-object"> تقديم اعتراض</button>`;
   // ★ #71 (Q4): المشرف مستقل — الزر متاح للمشرف/الأدمن بلا قيد workflow_state (لا نعتمد perms.can_commit_action من الـRPC القديم)
-  if (currentUser.role === 'supervisor' || currentUser.role === 'admin') btns += `<button class="btn btn-primary" id="cge-action">⚖️ اتخاذ إجراء</button>`;
-  if (perms.can_review_objection) btns += `<button class="btn btn-info" id="cge-review">⚖️ الردّ على الاعتراض</button>`;
+  if (currentUser.role === 'supervisor' || currentUser.role === 'admin') btns += `<button class="btn btn-primary" id="cge-action"> اتخاذ إجراء</button>`;
+  if (perms.can_review_objection) btns += `<button class="btn btn-info" id="cge-review"> الردّ على الاعتراض</button>`;
   host.innerHTML = `${qoBanner}
     <div class="card"><div class="card-body">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px">
@@ -3800,7 +3800,7 @@ async function loadCgEvaluationTimeline(id) {
         <div>${_cgStateBadge(st.workflow_state)}</div></div>
       ${btns ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btns}</div>` : ''}
     </div></div>
-    <div class="card"><div class="card-header"><div class="card-title">🕒 المسار الزمني</div></div>
+    <div class="card"><div class="card-header"><div class="card-title"> المسار الزمني</div></div>
       <div class="card-body">${timeline || '<div style="color:var(--muted)">لا أحداث</div>'}</div></div>`;
   // إعادة استخدام modals الموجودة (كلها تستدعي pullAll + refresh داخلياً)
   const onDone = () => { invalidateDashCache(); try { SupabaseSync.refreshAfterWrite({tables:[], evaluationId:id}).finally(() => navigate('cg-eval', { id: id })); } catch (_) { navigate('cg-eval', { id: id }); } };
@@ -3814,22 +3814,22 @@ async function loadCgEvaluationTimeline(id) {
 // ============================================================
 // الحالات السبع: [key, label, color, emoji]
 const WF_STATES = [
-['pending_quality','بانتظار التقييم','#0ea5e9','🔵'],
-['pending_supervisor','بانتظار إجراء المشرف','#f59e0b','🟠'],
-['approved','تم الاعتماد','#22c55e','🟢'],
-['objection_raised','يوجد اعتراض','#ef4444','🔴'],
-['closed','مغلق','#64748b','⚫']
+['pending_quality','بانتظار التقييم','#0ea5e9',''],
+['pending_supervisor','بانتظار إجراء المشرف','#f59e0b',''],
+['approved','تم الاعتماد','#22c55e',''],
+['objection_raised','يوجد اعتراض','#ef4444',''],
+['closed','مغلق','#64748b','']
 ];
 function wfState(s) { return WF_STATES.find(x => x[0] === s); }
 function wfStateLabel(s) { const w = wfState(s); return w ? w[1] : (s || '—'); }
 function wfBadge(s) {
 const w = wfState(s);
 if (!w) return `<span class="badge badge-secondary">${Utils.escape(s || '—')}</span>`;
-return `<span class="badge" style="background:${w[2]}22;color:${w[2]};border:1px solid ${w[2]}66;font-weight:700;white-space:nowrap">${w[3]} ${w[1]}</span>`;
+return `<span class="badge" style="background:${w[2]}22;color:${w[2]};border:1px solid ${w[2]}66;font-weight:700;white-space:nowrap">${w[1]}</span>`;
 }
 function wfFilterOptions(sel) {
 return `<option value="all" ${!sel||sel==='all'?'selected':''}>كل الحالات</option>` +
-WF_STATES.filter(w => w[0] !== 'pending_supervisor').map(w => `<option value="${w[0]}" ${sel===w[0]?'selected':''}>${w[3]} ${w[1]}</option>`).join('');  // ★ PR #72: أُزيل pending_supervisor من الفلتر (حالة ميتة بعد #71)
+WF_STATES.filter(w => w[0] !== 'pending_supervisor').map(w => `<option value="${w[0]}" ${sel===w[0]?'selected':''}>${w[1]}</option>`).join('');  // ★ PR #72: أُزيل pending_supervisor من الفلتر (حالة ميتة بعد #71)
 }
 function periodRange(r) { return `${r.week_start||r.period_start||'—'} ← ${r.week_end||r.period_end||'—'}`; }
 
@@ -3854,7 +3854,7 @@ if (currentUser.role !== 'employee') return '<div class="alert alert-danger">غ�
 if (!(isCreativeGeneDept(currentUser.department_id) || currentUser.department_id === cgDeptId()))
 return '<div class="alert alert-danger">غير مصرح — صفحة رفع التقييم مخصّصة لموظفي Creative Gene فقط.</div>';
 const today = new Date().toISOString().substring(0, 10);
-return `<div class="page-header"><div><div class="page-title">📤 رفع تقييم جديد</div><div class="page-subtitle">ارفع ملف تقييمك الأسبوعي (PDF) لإرساله إلى موظفة الجودة</div></div><button class="btn btn-secondary" data-nav="dashboard">← رجوع</button></div>
+return `<div class="page-header"><div><div class="page-title"> رفع تقييم جديد</div><div class="page-subtitle">ارفع ملف تقييمك الأسبوعي (PDF) لإرساله إلى موظفة الجودة</div></div><button class="btn btn-secondary" data-nav="dashboard">← رجوع</button></div>
 <form id="cgup-form"><div class="card"><div class="card-body">
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">من تاريخ *</label><input type="date" class="form-control" id="cgup-start" max="${today}"></div>
@@ -3863,10 +3863,10 @@ return `<div class="page-header"><div><div class="page-title">📤 رفع تقي
 <div id="cgup-daysnote" style="font-size:13px;margin:-4px 0 10px;min-height:18px"></div>
 <div class="form-group"><label class="form-label">ملف PDF * <span style="color:var(--muted);font-size:12px">(الحد الأقصى 20 ميجابايت)</span></label><input type="file" class="form-control" id="cgup-file" accept="application/pdf"></div>
 <div class="form-group"><label class="form-label">ملاحظات (اختياري)</label><textarea class="form-control" id="cgup-notes" rows="3" placeholder="أي ملاحظات ترغب بإضافتها للجودة..."></textarea></div>
-<div style="display:flex;justify-content:flex-end;gap:10px"><button type="submit" class="btn btn-success" id="cgup-submit" style="padding:11px 24px">📤 إرسال الطلب</button></div>
+<div style="display:flex;justify-content:flex-end;gap:10px"><button type="submit" class="btn btn-success" id="cgup-submit" style="padding:11px 24px"> إرسال الطلب</button></div>
 </div></div></form>
-<div class="page-header" style="margin-top:22px"><div class="page-title" style="font-size:16px">📋 طلباتي</div></div>
-<div id="cgup-mylist"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+<div class="page-header" style="margin-top:22px"><div class="page-title" style="font-size:16px"> طلباتي</div></div>
+<div id="cgup-mylist"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
 function attachCgUpload() {
@@ -3874,8 +3874,8 @@ const s = document.getElementById('cgup-start'), e = document.getElementById('cg
 const recalc = () => {
 if (!s.value || !e.value) { note.innerHTML = ''; return; }
 const d = daysBetween(s.value, e.value);
-if (d < 0) note.innerHTML = '<span style="color:var(--danger)">⚠️ تاريخ النهاية قبل البداية</span>';
-else if (d > 6) note.innerHTML = `<span style="color:var(--danger)">⚠️ المدة ${d + 1} يوماً — يجب ألا تتجاوز 7 أيام</span>`;
+if (d < 0) note.innerHTML = '<span style="color:var(--danger)"> تاريخ النهاية قبل البداية</span>';
+else if (d > 6) note.innerHTML = `<span style="color:var(--danger)"> المدة ${d + 1} يوماً — يجب ألا تتجاوز 7 أيام</span>`;
 else note.innerHTML = `<span style="color:var(--success)">✓ المدة ${d + 1} يوماً</span>`;
 };
 if (s) s.addEventListener('change', recalc);
@@ -3923,9 +3923,9 @@ const rows = data || [];
 if (!rows.length) { host.innerHTML = '<div class="alert alert-info">لا توجد طلبات بعد. ارفع أول تقييم من الأعلى.</div>'; return; }
 const body = rows.map(r => {
 const canObject = r.workflow_state === 'approved' && r.objection_deadline && new Date() < new Date(r.objection_deadline) && !r.has_objection;
-const objBtn = canObject ? `<button class="btn btn-sm btn-warning" onclick="objectFromRequest(${r.evaluation_id},'${r.objection_deadline||''}')">⚖️ اعتراض</button>` : '';
+const objBtn = canObject ? `<button class="btn btn-sm btn-warning" onclick="objectFromRequest(${r.evaluation_id},'${r.objection_deadline||''}')"> اعتراض</button>` : '';
 const viewBtn = r.evaluation_id ? `<button class="btn btn-sm btn-secondary" onclick="navigate('view-evaluation',{id:${r.evaluation_id}})">التفاصيل</button>` : '';
-return `<tr><td>${periodRange(r)}</td><td>${wfBadge(r.workflow_state)}</td><td>${r.percentage != null ? '<strong>' + r.percentage + '%</strong>' : '<span style="color:var(--muted)">—</span>'}</td><td style="display:flex;gap:6px;flex-wrap:wrap">${viewBtn}${objBtn}<button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${r.workflow_state}')">🕓 السجل</button></td></tr>`;
+return `<tr><td>${periodRange(r)}</td><td>${wfBadge(r.workflow_state)}</td><td>${r.percentage != null ? '<strong>' + r.percentage + '%</strong>' : '<span style="color:var(--muted)">—</span>'}</td><td style="display:flex;gap:6px;flex-wrap:wrap">${viewBtn}${objBtn}<button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${r.workflow_state}')"> السجل</button></td></tr>`;
 }).join('');
 host.innerHTML = `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الفترة</th><th>الحالة</th><th>الدرجة</th><th></th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
@@ -3940,12 +3940,12 @@ raiseObjectionFlow(ev, () => loadMyRequests());
 function renderCgRequests() {
 if (!(currentUser.role === 'admin' || currentUser.role === 'quality_officer')) return '<div class="alert alert-danger">غير مصرح</div>';
 const sel = currentParams.state || 'pending_quality';
-return `<div class="page-header"><div><div class="page-title">📥 طلبات التقييم — Creative Gene</div><div class="page-subtitle">استقبال طلبات الموظفين ومتابعة دورة التقييم</div></div></div>
+return `<div class="page-header"><div><div class="page-title"> طلبات التقييم — Creative Gene</div><div class="page-subtitle">استقبال طلبات الموظفين ومتابعة دورة التقييم</div></div></div>
 <div class="card"><div class="card-body"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
 <div class="form-group" style="margin:0;min-width:220px"><label class="form-label">الحالة</label><select class="form-control" id="cgr-state">${wfFilterOptions(sel)}</select></div>
 <div class="form-group" style="margin:0;flex:1;min-width:200px"><label class="form-label">بحث باسم الموظف</label><input type="text" class="form-control" id="cgr-search" placeholder="اكتب اسم الموظف..."></div>
 </div></div></div>
-<div id="cgr-list"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+<div id="cgr-list"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 async function loadCgRequests() {
 const host = document.getElementById('cgr-list');
@@ -3960,14 +3960,14 @@ const isAdmin = currentUser.role === 'admin';
 const body = rows.map(r => {
 const st = r.workflow_state;
 let actions = '';
-if (st === 'pending_quality') actions += `<button class="btn btn-sm btn-success" onclick="openRequestForEval(${r.weekly_status_id},${r.employee_id},'${r.week_start}')">📝 فتح للتقييم</button>`;
+if (st === 'pending_quality') actions += `<button class="btn btn-sm btn-success" onclick="openRequestForEval(${r.weekly_status_id},${r.employee_id},'${r.week_start}')"> فتح للتقييم</button>`;
 // ★ Feature1/v=116: «تصحيح التاريخ» — QO/admin فقط، وفقط قبل إنشاء التقييم (pending_quality + evaluation_id NULL) — يطابق حارس Option A في qo_update_upload_date
-if (st === 'pending_quality' && r.evaluation_id == null && (currentUser.role === 'quality_officer' || currentUser.role === 'admin')) actions += ` <button class="btn btn-sm btn-secondary" onclick="editUploadDateModal(${r.weekly_status_id},'${r.week_start}','${Utils.escape((r.employee_name||'').replace(/'/g,''))}')">✏️ تعديل التاريخ</button>`;
-else if (st === 'objection_raised' && (currentUser.role === 'quality_officer' || currentUser.role === 'admin') && r.has_objection) actions += `<button class="btn btn-sm btn-warning" onclick="reviewObjectionByEval(${r.evaluation_id})">⚖️ الرد على الاعتراض</button>`;
-if (r.evaluation_id) actions += ` <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})">📄</button>`;
-else actions += ` <button class="btn btn-sm btn-secondary" onclick="openCgPdfByWeek(${r.employee_id},'${r.week_start}')">📄</button>`;
-actions += ` <button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${st}')">🕓</button>`;
-if (isAdmin) actions += ` <button class="btn btn-sm btn-danger" onclick="deleteRequestModal(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}')">🗑️</button>`;
+if (st === 'pending_quality' && r.evaluation_id == null && (currentUser.role === 'quality_officer' || currentUser.role === 'admin')) actions += ` <button class="btn btn-sm btn-secondary" onclick="editUploadDateModal(${r.weekly_status_id},'${r.week_start}','${Utils.escape((r.employee_name||'').replace(/'/g,''))}')"> تعديل التاريخ</button>`;
+else if (st === 'objection_raised' && (currentUser.role === 'quality_officer' || currentUser.role === 'admin') && r.has_objection) actions += `<button class="btn btn-sm btn-warning" onclick="reviewObjectionByEval(${r.evaluation_id})"> الرد على الاعتراض</button>`;
+if (r.evaluation_id) actions += ` <button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})">عرض الملف</button>`;
+else actions += ` <button class="btn btn-sm btn-secondary" onclick="openCgPdfByWeek(${r.employee_id},'${r.week_start}')">عرض الملف</button>`;
+actions += ` <button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${st}')">تفاصيل الطلب</button>`;
+if (isAdmin) actions += ` <button class="btn btn-sm btn-danger" onclick="deleteRequestModal(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}')">حذف</button>`;
 return `<tr><td>${Utils.escape(r.employee_name||'-')}</td><td>${periodRange(r)}</td><td>${wfBadge(st)}</td><td>${r.percentage != null ? '<strong>' + r.percentage + '%</strong>' : '<span style="color:var(--muted)">—</span>'}</td><td style="white-space:nowrap">${actions}</td></tr>`;
 }).join('');
 host.innerHTML = `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>الفترة</th><th>الحالة</th><th>الدرجة</th><th></th></tr></thead><tbody>${body}</tbody></table></div></div>`;
@@ -3988,13 +3988,13 @@ reviewObjectionModal(o.id);
 // ★ Feature1/v=116: تصحيح تاريخ رفع تقييم CG (QO/admin، pending_quality فقط) — يستدعي qo_update_upload_date.
 //   الحقول تبدأ بالتاريخ الحالي للمرجع؛ الـRPC يُطبّع على السبت. رسائل خطأ الـRPC تُعرض داخل المودال؛ النجاح يُغلق ويُحدّث.
 function editUploadDateModal(statusId, currentWeekStart, empName) {
-Modal.show('✏️ تصحيح تاريخ الرفع', `
+Modal.show(' تصحيح تاريخ الرفع', `
 <div style="margin-bottom:10px">الموظف: <strong>${Utils.escape(empName || '')}</strong></div>
 <div class="alert alert-info" style="font-size:13px">التاريخ الحالي (بداية الأسبوع): <strong>${Utils.escape(currentWeekStart || '')}</strong></div>
 <div class="form-group" style="margin:0"><label class="form-label">التاريخ الجديد *</label><input type="date" class="form-control" id="eud-date" value="${Utils.escape(currentWeekStart || '')}"></div>
-<div style="font-size:12px;color:var(--muted);margin-top:6px">ℹ️ سيتم تطبيع التاريخ تلقائياً إلى سبت الأسبوع.</div>
+<div style="font-size:12px;color:var(--muted);margin-top:6px"> سيتم تطبيع التاريخ تلقائياً إلى سبت الأسبوع.</div>
 <div id="eud-msg" style="margin-top:10px"></div>`,
-`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-primary" id="eud-save">💾 حفظ</button>`);
+`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-primary" id="eud-save"> حفظ</button>`);
 document.getElementById('eud-save').addEventListener('click', async (e) => {
 const btn = e.currentTarget;
 const newDate = (document.getElementById('eud-date') || {}).value || '';
@@ -4015,10 +4015,10 @@ return true;
 });
 }
 function deleteRequestModal(statusId, empName) {
-Modal.show('🗑️ حذف طلب التقييم', `
+Modal.show(' حذف طلب التقييم', `
 <div class="alert alert-danger">سيُحذف طلب الموظف <strong>${Utils.escape(empName || '')}</strong> نهائياً (التقييم والاعتراضات والإجراءات والملف). لا يمكن التراجع.</div>
 <div class="form-group"><label class="form-label">سبب الحذف * <span style="color:var(--muted);font-size:12px">(يُسجَّل في السجل)</span></label><textarea class="form-control" id="delreq-reason" rows="3" placeholder="اذكر سبب الحذف..."></textarea></div>`,
-`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-danger" id="delreq-ok">🗑️ حذف نهائي</button>`);
+`<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button><button class="btn btn-danger" id="delreq-ok"> حذف نهائي</button>`);
 document.getElementById('delreq-ok').addEventListener('click', async () => {
 const reason = (document.getElementById('delreq-reason').value || '').trim();
 if (!reason) { Toast.error('يجب إدخال سبب الحذف'); return; }
@@ -4033,8 +4033,8 @@ Modal.close(); Toast.success('تم حذف الطلب وتسجيل السبب'); 
 // ---- شاشة المشرف: بانتظار الاعتماد ----
 function renderCgPending() {
 if (!(currentUser.role === 'supervisor' || currentUser.role === 'admin')) return '<div class="alert alert-danger">غير مصرح</div>';
-return `<div class="page-header"><div><div class="page-title">✅ بانتظار الاعتماد — Creative Gene</div><div class="page-subtitle">تقييمات موظفيك المكتملة بانتظار اعتمادك واتخاذ الإجراء</div></div></div>
-<div id="cgpend-list"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+return `<div class="page-header"><div><div class="page-title"> بانتظار الاعتماد — Creative Gene</div><div class="page-subtitle">تقييمات موظفيك المكتملة بانتظار اعتمادك واتخاذ الإجراء</div></div></div>
+<div id="cgpend-list"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 async function loadCgPending() {
 const host = document.getElementById('cgpend-list');
@@ -4049,16 +4049,16 @@ const body = rows.map(r => `<tr>
 <td>${Utils.escape(r.employee_name||'-')}</td><td>${periodRange(r)}</td>
 <td>${r.percentage != null ? Utils.gradeBadge(r.percentage) + ' <strong>' + r.percentage + '%</strong>' : '—'}</td>
 <td style="white-space:nowrap">
-<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})">📄</button>
-<button class="btn btn-sm btn-success" onclick="takeActionModal(${r.evaluation_id})">✅ مراجعة واعتماد</button>
-<button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${r.workflow_state}')">🕓</button>
+<button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${r.evaluation_id})">عرض الملف</button>
+<button class="btn btn-sm btn-success" onclick="takeActionModal(${r.evaluation_id})"> مراجعة واعتماد</button>
+<button class="btn btn-sm btn-secondary" onclick="openRequestDetails(${r.weekly_status_id},'${Utils.escape((r.employee_name||'').replace(/'/g,''))}','${r.workflow_state}')">تفاصيل الطلب</button>
 </td></tr>`).join('');
 host.innerHTML = `<div class="card"><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>الفترة</th><th>الدرجة</th><th></th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 
 // ---- مودال: سجل التغييرات (Audit) لطلب واحد ----
 async function openRequestDetails(statusId, empName, state) {
-Modal.show('🕓 سجل التغييرات', '<div id="wf-audit-body" style="min-height:60px">⏳ جارٍ التحميل…</div>', `<button class="btn btn-secondary" onclick="Modal.close()">إغلاق</button>`);
+Modal.show(' سجل التغييرات', '<div id="wf-audit-body" style="min-height:60px"> جارٍ التحميل…</div>', `<button class="btn btn-secondary" onclick="Modal.close()">إغلاق</button>`);
 const { data, error } = await window.sb.rpc('get_workflow_audit', { p_session_token: cgToken(), p_weekly_status_id: statusId });
 const body = document.getElementById('wf-audit-body');
 if (!body) return;
@@ -4086,15 +4086,15 @@ const pct = (sc.percentage != null ? sc.percentage : ev.percentage);
 const tasks = ev.tasks || [];
 const tasksRows = tasks.map(t => `<tr><td>${Utils.escape(t.name||'—')}</td><td>${t.completion||0}</td><td>${t.timeliness||0}</td><td>${t.quality||0}</td><td><strong>${Math.round(((+t.completion||0)+(+t.timeliness||0)+(+t.quality||0))/3)}</strong></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا مهام</td></tr>';
 const kpiRows = detail.map(k => `<tr><td>${Utils.escape(k.name)}</td><td>${k.value}</td><td>${k.normalized}%</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">—</td></tr>';
-return `<div class="page-header"><div><div class="page-title">📅 تقييم أسبوعي</div><div class="page-subtitle">${emp?Utils.escape(emp.full_name):''} — ${ev.week_start||''} ← ${ev.week_end||''}</div></div>${_evalBackBtn(ev)}</div>
+return `<div class="page-header"><div><div class="page-title"> تقييم أسبوعي</div><div class="page-subtitle">${emp?Utils.escape(emp.full_name):''} — ${ev.week_start||''} ← ${ev.week_end||''}</div></div>${_evalBackBtn(ev)}</div>
 <div class="card"><div class="card-body" style="display:flex;gap:32px;flex-wrap:wrap;align-items:center">
 <div><div style="font-size:13px;color:var(--muted)">النتيجة الإجمالية</div><div style="font-size:34px;font-weight:800;color:var(--primary)">${pct}%</div>${Utils.gradeBadge(pct)}</div>
 <div><div style="font-size:13px;color:var(--muted)">متوسط المهام</div><div style="font-size:24px;font-weight:700">${sc.tasks_avg!=null?sc.tasks_avg:'—'}</div></div>
 <div><div style="font-size:13px;color:var(--muted)">متوسط المؤشرات</div><div style="font-size:24px;font-weight:700">${sc.kpis_avg!=null?sc.kpis_avg:'—'}</div></div>
 <div><div style="font-size:13px;color:var(--muted)">المُقيِّم</div><div style="font-size:16px;font-weight:600">${evr?Utils.escape(evr.full_name):'—'}</div></div>
 </div></div>
-<div class="card"><div class="card-header"><div class="card-title">✅ المهام</div></div><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>المهمة</th><th>الإنجاز</th><th>الالتزام بالوقت</th><th>الجودة</th><th>المتوسط</th></tr></thead><tbody>${tasksRows}</tbody></table></div></div>
-<div class="card"><div class="card-header"><div class="card-title">📊 مؤشرات الأداء</div></div><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>المؤشر</th><th>القيمة</th><th>النسبة المطبّعة</th></tr></thead><tbody>${kpiRows}</tbody></table></div></div>`;
+<div class="card"><div class="card-header"><div class="card-title"> المهام</div></div><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>المهمة</th><th>الإنجاز</th><th>الالتزام بالوقت</th><th>الجودة</th><th>المتوسط</th></tr></thead><tbody>${tasksRows}</tbody></table></div></div>
+<div class="card"><div class="card-header"><div class="card-title"> مؤشرات الأداء</div></div><div class="card-body" style="padding:0;overflow-x:auto"><table class="table"><thead><tr><th>المؤشر</th><th>القيمة</th><th>النسبة المطبّعة</th></tr></thead><tbody>${kpiRows}</tbody></table></div></div>`;
 }
 
 function renderViewEvaluation(id) {
@@ -4126,9 +4126,9 @@ ${s.subsections.length > 1 || s.type === 'non-critical' ? `<div class="subsectio
 ${sub.items.map(it => {
 const ans = ev.items && ev.items[it.key];
 let badge = '<span class="badge badge-warning">غير مسجّل</span>';
-if (ans === A.OK) badge = '<span class="badge badge-success">✅ لا يوجد خطأ</span>';
-if (ans === A.ERR) badge = '<span class="badge badge-danger">❌ يوجد خطأ</span>';
-else if (ans === A.NA) badge = '<span class="badge badge-info">⚪ لا ينطبق</span>';
+if (ans === A.OK) badge = '<span class="badge badge-success"> لا يوجد خطأ</span>';
+if (ans === A.ERR) badge = '<span class="badge badge-danger"> يوجد خطأ</span>';
+else if (ans === A.NA) badge = '<span class="badge badge-info"> لا ينطبق</span>';
 return `<div class="eval-item"><div class="eval-item-label">${Utils.escape(it.label)}</div><div>${badge}</div></div>`;
 }).join('')}
 `).join('')}
@@ -4146,22 +4146,22 @@ return `
 <div class="page-header">
 <div><div class="page-title">تقييم #${ev.id}</div><div class="page-subtitle">${Utils.escape(emp?emp.full_name:'-')} - ${Utils.formatDate(ev.evaluation_date)}</div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-${Perms.can('edit_evaluation') || (currentUser.role === 'supervisor' && ev.evaluator_id === currentUser.id) ? `<button class="btn btn-warning" data-edit-eval="${ev.id}">✏️ تعديل</button>` : ''}
+${Perms.can('edit_evaluation') || (currentUser.role === 'supervisor' && ev.evaluator_id === currentUser.id) ? `<button class="btn btn-warning" data-edit-eval="${ev.id}"> تعديل</button>` : ''}
 ${Perms.can('approve_evaluation') && !ev.approved ? `<button class="btn btn-info" id="approve-eval-btn">✓ اعتماد التقييم</button>` : ''}
 ${ev.approved ? '<span class="badge badge-success" style="padding:8px 14px">✓ معتمد</span>' : ''}
-${(currentUser.role === 'supervisor' && emp && emp.supervisor_name === currentUser.full_name) ? `<button class="btn btn-primary" id="sup-action-btn">⚖️ ${ev.supervisor_action?'تعديل إجراء المشرف':'تسجيل إجراء المشرف'}</button>` : ''}
-${showObjButton ? `<button class="btn btn-warning" data-nav-newobj="${ev.id}">⚖️ تقديم اعتراض</button>` : ''}
-${existingObj ? `<button class="btn btn-info" data-nav-obj="${existingObj.id}">⚖️ عرض الاعتراض (${Utils.escape(existingObj.ref_number)})</button>` : ''}
-<button class="btn btn-success" id="single-xlsx">📊 Excel</button>
-<button class="btn btn-danger" id="single-pdf">📄 PDF</button>
+${(currentUser.role === 'supervisor' && emp && emp.supervisor_name === currentUser.full_name) ? `<button class="btn btn-primary" id="sup-action-btn"> ${ev.supervisor_action?'تعديل إجراء المشرف':'تسجيل إجراء المشرف'}</button>` : ''}
+${showObjButton ? `<button class="btn btn-warning" data-nav-newobj="${ev.id}"> تقديم اعتراض</button>` : ''}
+${existingObj ? `<button class="btn btn-info" data-nav-obj="${existingObj.id}"> عرض الاعتراض (${Utils.escape(existingObj.ref_number)})</button>` : ''}
+<button class="btn btn-success" id="single-xlsx"> Excel</button>
+<button class="btn btn-danger" id="single-pdf"> PDF</button>
 ${_evalBackBtn(ev)}
 </div>
 </div>
 <div class="card" style="margin-bottom:16px"><div class="card-body" style="padding:10px 14px;font-size:13px">المسمى: <strong>${jobTitleCell(emp)}</strong> &nbsp;|&nbsp; القسم: ${deptBadgeHTML(_vDept)} &nbsp;|&nbsp; النموذج المُستخدم: <strong>${usedTemplateLabel(ev)}</strong></div></div>
 <div class="stats-grid">
-<div class="stat-card"><div class="stat-icon" style="background:var(--primary)">👤</div><div class="stat-value" style="font-size:16px">${Utils.escape(emp?emp.full_name:'-')}</div><div class="stat-label">الموظف</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--info)">👨‍💼</div><div class="stat-value" style="font-size:16px">${Utils.escape(evr?evr.full_name:'-')}</div><div class="stat-label">المقيِّم</div></div>
-<div class="stat-card"><div class="stat-icon" style="background:var(--success)">⭐</div><div class="stat-value">${ev.percentage}%</div><div class="stat-label">${ev.total_score}/100 - ${Utils.gradeLabel(ev.percentage)}</div></div>
+<div class="stat-card"><div class="stat-value" style="font-size:16px">${Utils.escape(emp?emp.full_name:'-')}</div><div class="stat-label">الموظف</div></div>
+<div class="stat-card"><div class="stat-value" style="font-size:16px">${Utils.escape(evr?evr.full_name:'-')}</div><div class="stat-label">المقيِّم</div></div>
+<div class="stat-card"><div class="stat-value">${ev.percentage}%</div><div class="stat-label">${ev.total_score}/100 - ${Utils.gradeLabel(ev.percentage)}</div></div>
 <div class="stat-card"><div class="stat-icon" style="background:${miyarGrade(ev.percentage).color}">${'▣'}</div><div class="stat-value" style="font-size:20px">${Utils.gradeLabel(ev.percentage)}</div><div class="stat-label">الحالة</div></div>
 </div>
 ${renderCommDisplay(ev)}
@@ -4169,7 +4169,7 @@ ${ev.notes ? `<div class="alert alert-info"><strong>ملاحظات إضافية:
 
 ${isPositiveObservation(ev) ? `
 <div class="alert" style="background:linear-gradient(to left,#d1fae5,#ecfdf5);border:2px solid #10b981;color:#065f46;padding:14px 18px;margin-bottom:18px;border-radius:12px;display:flex;align-items:center;gap:14px">
-<div style="font-size:36px">✅</div>
+
 <div>
 <div style="font-size:18px;font-weight:800;margin-bottom:4px">تقييم إيجابي - لا يوجد ملاحظات</div>
 <div style="font-size:13px">تمت مراجعة أداء الموظف ولم يتم رصد أي ملاحظات أو أخطاء. الموظف أدى المهام المطلوبة بالشكل الصحيح.</div>
@@ -4178,46 +4178,46 @@ ${isPositiveObservation(ev) ? `
 
 <div class="grid grid-2" style="margin-bottom:20px">
 <div class="card" style="border-right:4px solid ${isPositiveObservation(ev)?'var(--success)':'var(--info)'}">
-<div class="card-header"><div class="card-title">🔍 الملاحظة المرصودة</div></div>
+<div class="card-header"><div class="card-title"> الملاحظة المرصودة</div></div>
 <div class="card-body">
-<div style="font-size:16px;font-weight:700;color:${isPositiveObservation(ev)?'var(--success)':'var(--text)'}">${isPositiveObservation(ev) ? '✅ ' : ''}${Utils.escape(ev.observed_issue || ev.call_type || '-')}</div>
+<div style="font-size:16px;font-weight:700;color:${isPositiveObservation(ev)?'var(--success)':'var(--text)'}">${isPositiveObservation(ev) ? ' ' : ''}${Utils.escape(ev.observed_issue || ev.call_type || '-')}</div>
 ${ev.observed_issue === 'أخرى' && ev.observed_issue_other ? `<div style="margin-top:8px;color:var(--muted);background:#f1f5f9;padding:10px;border-radius:8px">${Utils.escape(ev.observed_issue_other)}</div>` : ''}
 </div>
 </div>
 <div class="card" style="border-right:4px solid var(--warning)">
-<div class="card-header"><div class="card-title">⚖️ الإجراء المتخذ (من قِبَل الجودة)</div></div>
+<div class="card-header"><div class="card-title"> الإجراء المتخذ (من قِبَل الجودة)</div></div>
 <div class="card-body">
 ${ev.action_taken ? `
 <div style="font-size:16px;font-weight:700;color:var(--text)">${Utils.escape(ev.action_taken)}</div>
 ${ev.action_taken === 'أخرى' && ev.action_taken_other ? `<div style="margin-top:8px;color:var(--muted);background:#f1f5f9;padding:10px;border-radius:8px">${Utils.escape(ev.action_taken_other)}</div>` : ''}
-` : '<div style="color:var(--danger);font-weight:600">⚠️ لم يتم تحديد الإجراء بعد</div>'}
+` : '<div style="color:var(--danger);font-weight:600"> لم يتم تحديد الإجراء بعد</div>'}
 </div>
 </div>
 </div>
 
 <div class="card" style="margin-bottom:20px;border-right:4px solid #1D5BD8">
-<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title">👨‍💼 إجراء المشرف</div></div>
+<div class="card-header" style="background:linear-gradient(to left,#ede9fe,transparent)"><div class="card-title"> إجراء المشرف</div></div>
 <div class="card-body">
 ${ev.supervisor_action ? `
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px">
 <div style="background:#f8fafc;padding:12px;border-radius:8px">
 <div style="font-size:12px;color:var(--muted);margin-bottom:4px">الإجراء</div>
-<div style="font-weight:700;color:#0E1A33">⚖️ ${Utils.escape(ev.supervisor_action === 'أخرى' ? (ev.supervisor_action_other||'أخرى') : ev.supervisor_action)}</div>
+<div style="font-weight:700;color:#0E1A33"> ${Utils.escape(ev.supervisor_action === 'أخرى' ? (ev.supervisor_action_other||'أخرى') : ev.supervisor_action)}</div>
 </div>
 <div style="background:#f8fafc;padding:12px;border-radius:8px">
 <div style="font-size:12px;color:var(--muted);margin-bottom:4px">المشرف</div>
-<div style="font-weight:700">👤 ${Utils.escape(ev.supervisor_action_by_name||'-')}</div>
+<div style="font-weight:700"> ${Utils.escape(ev.supervisor_action_by_name||'-')}</div>
 </div>
 <div style="background:#f8fafc;padding:12px;border-radius:8px">
 <div style="font-size:12px;color:var(--muted);margin-bottom:4px">التاريخ والوقت</div>
-<div style="font-weight:700">📅 ${Utils.formatDateTime(ev.supervisor_action_at)}</div>
+<div style="font-weight:700"> ${Utils.formatDateTime(ev.supervisor_action_at)}</div>
 </div>
 </div>
 ${ev.supervisor_notes ? `<div style="background:#fef3c7;border-right:3px solid var(--warning);padding:12px;border-radius:8px"><strong>ملاحظات / توصيات المشرف:</strong><br>${Utils.escape(ev.supervisor_notes).replace(/\n/g,'<br>')}</div>` : ''}
 ` : `<div style="text-align:center;padding:20px;color:var(--muted)">
-<div style="font-size:32px;margin-bottom:8px">⏳</div>
+
 لم يتم تسجيل إجراء المشرف بعد
-${(currentUser.role === 'supervisor' && emp && emp.supervisor_name === currentUser.full_name) ? '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" id="sup-action-empty-btn">⚖️ تسجيل الإجراء الآن</button></div>' : ''}
+${(currentUser.role === 'supervisor' && emp && emp.supervisor_name === currentUser.full_name) ? '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" id="sup-action-empty-btn"> تسجيل الإجراء الآن</button></div>' : ''}
 </div>`}
 </div>
 </div>
@@ -4238,15 +4238,15 @@ function _reportDeptId(){
   return currentParams.dept ? parseInt(currentParams.dept) : mahzamDeptId();
 }
 function renderReports() {
-if (currentUser.role === 'employee') return '<div class="alert alert-danger">🚫 غير مصرح لك بعرض التقارير</div>';
+if (currentUser.role === 'employee') return '<div class="alert alert-danger"> غير مصرح لك بعرض التقارير</div>';
 const mId = mahzamDeptId(), cId = cgDeptId(), aId = azwaDeptId();
 const isSup = currentUser.role === 'supervisor';
 const supEmps = isSup ? DB.getUsers({ role:'employee' }).filter(e => e.supervisor_id === currentUser.id || e.supervisor_name === currentUser.full_name) : [];
 const supDepts = new Set(supEmps.map(e => e.department_id));
 let tabs = [];
-if (!isSup) { tabs = [{k:'mahzam',l:'📊 تقارير محزم'},{k:'cg',l:'🎨 تقارير Creative Gene'}]; if (aId!=null) tabs.push({k:'azwa',l:'📊 تقارير عزوة'}); }
-else { if (supDepts.has(mId)) tabs.push({k:'mahzam',l:'📊 تقارير محزم'}); if (supDepts.has(cId)) tabs.push({k:'cg',l:'🎨 تقارير Creative Gene'}); if (aId!=null && supDepts.has(aId)) tabs.push({k:'azwa',l:'📊 تقارير عزوة'}); }
-if (!tabs.length) tabs = [{k:'mahzam',l:'📊 تقارير محزم'}];
+if (!isSup) { tabs = [{k:'mahzam',l:' تقارير محزم'},{k:'cg',l:' تقارير Creative Gene'}]; if (aId!=null) tabs.push({k:'azwa',l:' تقارير عزوة'}); }
+else { if (supDepts.has(mId)) tabs.push({k:'mahzam',l:' تقارير محزم'}); if (supDepts.has(cId)) tabs.push({k:'cg',l:' تقارير Creative Gene'}); if (aId!=null && supDepts.has(aId)) tabs.push({k:'azwa',l:' تقارير عزوة'}); }
+if (!tabs.length) tabs = [{k:'mahzam',l:' تقارير محزم'}];
 let tab = currentParams.reportTab;
 if (!tab || !tabs.some(t => t.k === tab)) {
 tab = (isSup && supDepts.has(cId) && !supDepts.has(mId)) ? 'cg' : 'mahzam';
@@ -4297,8 +4297,8 @@ return `
 <div class="page-header">
 <div><div class="page-title">التقارير والإحصائيات</div><div class="page-subtitle">${periodLabel} - تحليل شامل لأداء فريق العمل</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="rep-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="rep-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="rep-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="rep-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
@@ -4336,33 +4336,33 @@ return `
 <option value="">الكل</option>${supOpts}
 </select>
 </div>
-<button class="btn btn-secondary" id="rep-clear" style="height:42px">🔄 إعادة تعيين</button>
+<button class="btn btn-secondary" id="rep-clear" style="height:42px"> إعادة تعيين</button>
 </div>
 </div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👥</div><div class="stat-value" style="color:white">${totalEmps}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⭐</div><div class="stat-value" style="color:white">${overallAvg}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">المتوسط العام</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🏆</div><div class="stat-value" style="color:white">${excellent}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مطابق أو متميز (≥90%)</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚠️</div><div class="stat-value" style="color:white">${needFollow}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${totalEmps}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${overallAvg}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">المتوسط العام</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${excellent}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مطابق أو متميز (≥90%)</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-value" style="color:white">${needFollow}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
 </div>
 
 ${reportSupervisorTable(employees)}
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">📊 مقارنة أداء الموظفين</div></div>
+<div class="card-header"><div class="card-title"> مقارنة أداء الموظفين</div></div>
 <div class="card-body"><div class="chart-container" style="height:380px"><canvas id="cmp-chart"></canvas></div></div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">🎯 توزيع التقديرات</div></div>
+<div class="card-header"><div class="card-title"> توزيع التقديرات</div></div>
 <div class="card-body"><div class="chart-container" style="height:380px"><canvas id="dist-chart"></canvas></div></div>
 </div>
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">🏆 ترتيب الموظفين حسب الأداء</div></div>
+<div class="card-header"><div class="card-title"> ترتيب الموظفين حسب الأداء</div></div>
 <div style="overflow-x:auto">
 <table class="table" id="rep-table">
 <thead><tr><th>الترتيب</th><th>الرقم الوظيفي</th><th>الموظف</th><th>المسمى الوظيفي</th><th>المشرف</th><th style="text-align:center">عدد التقييمات</th><th style="text-align:center">المتوسط</th><th style="text-align:center">أعلى</th><th style="text-align:center">أدنى</th><th>التقدير</th></tr></thead>
@@ -4423,7 +4423,7 @@ const empData=employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 if (!empData.length) { Toast.error('لا توجد بيانات للتصدير'); return; }
 const overallAvg = Math.round(empData.reduce((s,e)=>s+e.avg,0)/empData.length*10)/10;
 const rows = empData.map((e,i) => `<tr><td>${i+1}</td><td>${Utils.escape(e.employee_number)}</td><td>${Utils.escape(e.name)}</td><td>${Utils.escape(e.job_title)}</td><td>${Utils.escape(e.supervisor)}</td><td style="text-align:center">${e.count}</td><td style="text-align:center"><strong>${e.avg}%</strong></td><td style="text-align:center;color:#059669">${e.high}%</td><td style="text-align:center;color:#dc2626">${e.low}%</td><td>${Utils.gradeLabel(e.avg)}</td></tr>`).join('');
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', reportPeriodLabel(currentParams), '#1D5BD8')}${reportSupervisorTable(employees)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
+const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', reportPeriodLabel(currentParams), '#1D5BD8')}${reportSupervisorTable(employees)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_الأداء_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -4436,8 +4436,8 @@ const cgEmps=reportEmployees(cgDeptId(),{sup:currentParams.sup});
 const empOpts=cgEmps.map(e=>`<option value="${e.id}" ${String(e.id)===String(empF)?'selected':''}>${Utils.escape(e.full_name)}</option>`).join('');
 const monthOpts=reportMonthsFor('reports',currentParams).map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 return `
-<div class="page-header"><div><div class="page-title">🎨 تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات — الفترة حسب بداية أسبوع التقييم</div></div>
-<div style="display:flex;gap:8px"><button class="btn btn-success" id="rep-export-xlsx">📊 تصدير Excel</button><button class="btn btn-danger" id="rep-export-pdf">📄 تصدير PDF</button></div></div>
+<div class="page-header"><div><div class="page-title"> تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات — الفترة حسب بداية أسبوع التقييم</div></div>
+<div style="display:flex;gap:8px"><button class="btn btn-success" id="rep-export-xlsx"> تصدير Excel</button><button class="btn btn-danger" id="rep-export-pdf"> تصدير PDF</button></div></div>
 <div class="card" style="margin-bottom:20px"><div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">
 <div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">الفترة</label><select class="form-control rep-filter" id="rep-period"><option value="all" ${period==='all'?'selected':''}>كل البيانات</option><option value="month" ${period==='month'?'selected':''}>شهر</option><option value="custom" ${period==='custom'?'selected':''}>فترة مخصصة</option></select></div>
@@ -4446,9 +4446,9 @@ return `
 <div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-to-wrap"><label class="form-label" style="font-size:12px">إلى</label><input type="date" class="form-control rep-filter" id="rep-to" value="${toDate}"></div>
 <div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">المشرف</label><select class="form-control rep-filter" id="rep-sup"><option value="">الكل</option>${reportSupervisorOptions(cgDeptId(),currentParams.sup)}</select></div>
 <div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">الموظف</label><select class="form-control rep-filter" id="rep-emp"><option value="">الكل</option>${empOpts}</select></div>
-<button class="btn btn-secondary" id="rep-clear" style="height:42px">🔄 إعادة تعيين</button>
+<button class="btn btn-secondary" id="rep-clear" style="height:42px"> إعادة تعيين</button>
 </div></div></div>
-<div id="cg-reports-body"><div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div></div>`;
+<div id="cg-reports-body"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 // Fetch through the actual server page size; an empty page marks completion.
 async function cgReadPages(table, configure = q => q) {
@@ -4522,21 +4522,21 @@ const row = { 'الموظف': emp?emp.full_name:'-', 'المسمى الوظيف�
 criteria.forEach(c => { const value=cgReportScore(e,c); row[c.name] = value!=null?value:''; });
 row['الدرجة الكلية'] = e.percentage; row['الملاحظات'] = e.evaluation_notes||''; row['الاعتراض'] = objLabel(o); row['الإجراء'] = a ? actionTypeLabel(a.action_type).replace(/[^؀-ۿ ]/g,'').trim() : '—';
 exportRows.push(row);
-return `<tr><td>${emp?Utils.escape(emp.full_name):'-'}</td><td>${jobTitleCell(emp)}</td><td>${e.week_start||''} ← ${e.week_end||''}</td><td style="font-size:12px;color:var(--muted)">${Utils.escape(tplLabel)}</td><td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${e.id})">📄 فتح</button></td>${critCells}<td style="text-align:center"><strong>${e.percentage} / 100</strong></td><td>${e.evaluation_notes?Utils.escape(e.evaluation_notes):'—'}</td><td>${objLabel(o)}</td><td>${a?actionTypeLabel(a.action_type):'—'}</td></tr>`;
+return `<tr><td>${emp?Utils.escape(emp.full_name):'-'}</td><td>${jobTitleCell(emp)}</td><td>${e.week_start||''} ← ${e.week_end||''}</td><td style="font-size:12px;color:var(--muted)">${Utils.escape(tplLabel)}</td><td><button class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${e.id})"> فتح</button></td>${critCells}<td style="text-align:center"><strong>${e.percentage} / 100</strong></td><td>${e.evaluation_notes?Utils.escape(e.evaluation_notes):'—'}</td><td>${objLabel(o)}</td><td>${a?actionTypeLabel(a.action_type):'—'}</td></tr>`;
 }).join('');
 window._cgReportData = exportRows;
 window._cgSupervisorRows=employeeRows;
 const critHeaders = criteria.map(c => `<th style="text-align:center">${Utils.escape(c.name)}</th>`).join('');
 host.innerHTML = `
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#a855f7,#1D5BD8);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📎</div><div class="stat-value" style="color:white">${uploads}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملفات مرفوعة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${evalCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⭐</div><div class="stat-value" style="color:white">${avg}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">متوسط الدرجة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚖️</div><div class="stat-value" style="color:white">${openObj}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">اعتراضات مفتوحة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🎯</div><div class="stat-value" style="color:white">${actionsCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#a855f7,#1D5BD8);color:white"><div class="stat-value" style="color:white">${uploads}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملفات مرفوعة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${evalCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${avg}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">متوسط الدرجة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${openObj}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">اعتراضات مفتوحة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-value" style="color:white">${actionsCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
 </div>
 ${reportSupervisorTable(employeeRows)}
-<div class="card" style="margin-top:20px"><div class="card-header"><div class="card-title">📄 التقييمات الأسبوعية</div></div>
+<div class="card" style="margin-top:20px"><div class="card-header"><div class="card-title"> التقييمات الأسبوعية</div></div>
 <div style="overflow-x:auto"><table class="table"><thead><tr><th>الموظف</th><th>المسمى الوظيفي</th><th>الأسبوع</th><th>النموذج المُستخدم</th><th>PDF</th>${critHeaders}<th>الدرجة الكلية</th><th>الملاحظات</th><th>الاعتراض</th><th>الإجراء</th></tr></thead>
 <tbody>${rowsHtml || `<tr><td colspan="${9+criteria.length}" style="text-align:center;padding:20px;color:var(--muted)">لا توجد بيانات</td></tr>`}</tbody></table></div></div>`;
 buttons.forEach(b => b.disabled = false);
@@ -4562,7 +4562,7 @@ if (!data.length) { Toast.error('لا توجد بيانات للتصدير'); re
 const cols = Object.keys(data[0]);
 const head = cols.map(c => `<th style="padding:6px;border:1px solid #cbd5e1;background:#1D5BD8;color:white">${Utils.escape(c)}</th>`).join('');
 const body = data.map(r => `<tr>${cols.map(c => `<td style="padding:5px;border:1px solid #cbd5e1;text-align:center">${Utils.escape(r[c]!=null?String(r[c]):'')}</td>`).join('')}</tr>`).join('');
-const html = `<div style="padding:24px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene',reportPeriodLabel(currentParams),'#1D5BD8')}${reportSupervisorTable(window._cgSupervisorRows||[])}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+const html = `<div style="padding:24px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene',reportPeriodLabel(currentParams),'#1D5BD8')}${reportSupervisorTable(window._cgSupervisorRows||[])}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_Creative_Gene_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -4619,10 +4619,10 @@ const monthOpts = months.map(m => `<option value="${m}" ${m===currentMonth?'sele
 const data = getMonthlyData(currentMonth, deptId);
 return `
 <div class="page-header">
-<div><div class="page-title">📅 التقرير الشهري${deptObj?' — '+Utils.escape(deptObj.name):''}</div><div class="page-subtitle">${deptObj?'قسم '+Utils.escape(deptObj.name)+' — ':''}عرض النتائج النهائية للموظفين خلال الشهر${reportUsesWeeklyDates(currentParams)?' — حسب بداية أسبوع التقييم':''}</div></div>
+<div><div class="page-title"> التقرير الشهري${deptObj?' — '+Utils.escape(deptObj.name):''}</div><div class="page-subtitle">${deptObj?'قسم '+Utils.escape(deptObj.name)+' — ':''}عرض النتائج النهائية للموظفين خلال الشهر${reportUsesWeeklyDates(currentParams)?' — حسب بداية أسبوع التقييم':''}</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="mr-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="mr-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="mr-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="mr-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
@@ -4643,9 +4643,9 @@ return `
 
 <div class="card" style="margin-bottom:20px"><div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div class="grid grid-3" style="gap:12px">
-<input type="text" class="form-control mr-filter" id="mr-search-name" maxlength="200" value="${Utils.escape(currentParams.qname||'')}" placeholder="🔍 ابحث باسم الموظف...">
-<input type="text" class="form-control mr-filter" id="mr-search-num" maxlength="200" value="${Utils.escape(currentParams.qnum||'')}" placeholder="🔢 ابحث بالرقم الوظيفي...">
-<input type="text" class="form-control mr-filter" id="mr-search-sup" maxlength="200" value="${Utils.escape(currentParams.qsup||'')}" placeholder="👤 ابحث باسم المشرف...">
+<input type="text" class="form-control mr-filter" id="mr-search-name" maxlength="200" value="${Utils.escape(currentParams.qname||'')}" placeholder=" ابحث باسم الموظف...">
+<input type="text" class="form-control mr-filter" id="mr-search-num" maxlength="200" value="${Utils.escape(currentParams.qnum||'')}" placeholder=" ابحث بالرقم الوظيفي...">
+<input type="text" class="form-control mr-filter" id="mr-search-sup" maxlength="200" value="${Utils.escape(currentParams.qsup||'')}" placeholder=" ابحث باسم المشرف...">
 </div>
 </div>
 <button class="btn btn-secondary" id="mr-clear-search" style="margin:0 16px 12px">مسح البحث</button>
@@ -4674,11 +4674,11 @@ const rows = data.map(d => `<tr>
 
 return `
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👥</div><div class="stat-value" style="color:white">${data.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات هذا الشهر</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⭐</div><div class="stat-value" style="color:white">${avgOverall}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">متوسط الأداء</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🏆</div><div class="stat-value" style="color:white;font-size:14px;line-height:1.2">${topEmp?Utils.escape(topEmp.name):'-'}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">أفضل أداء${topEmp?' ('+topEmp.avg+'%)':''}</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚠️</div><div class="stat-value" style="color:white">${needCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${data.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات هذا الشهر</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${avgOverall}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">متوسط الأداء</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white;font-size:14px;line-height:1.2">${topEmp?Utils.escape(topEmp.name):'-'}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">أفضل أداء${topEmp?' ('+topEmp.avg+'%)':''}</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-value" style="color:white">${needCount}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
 </div>
 
 ${(()=>{
@@ -4688,7 +4688,7 @@ const gc = miyarGrade(oe.finalAvg).color;
 const gl = Utils.gradeLabel(oe.finalAvg);
 return `
 <div style="background:linear-gradient(135deg,#1B202C 0%,#202E4D 50%,#1D5BD8 100%);color:white;margin-bottom:20px;display:flex;align-items:center;padding:22px 28px;gap:22px;border-radius:14px;box-shadow:0 8px 25px rgba(27,32,44,0.3);flex-wrap:wrap">
-<div style="font-size:54px">📊</div>
+
 <div style="flex:1;min-width:200px">
 <div style="font-size:13px;opacity:0.95;font-weight:600">مؤشر رئيسي لملخص التقرير الشهري للإدارة</div>
 <div style="font-size:22px;font-weight:800;color:white;margin:4px 0">التقييم النهائي العام للموظفين</div>
@@ -4702,7 +4702,7 @@ return `
 
 <div class="card" style="margin-bottom:20px;border:2px solid #1B202C;background:linear-gradient(to bottom,#f8fafc,white)">
 <div class="card-header" style="background:linear-gradient(135deg,#1B202C,#1D5BD8);color:white">
-<div class="card-title" style="color:white">📊 التقييم العام للموظفين</div>
+<div class="card-title" style="color:white"> التقييم العام للموظفين</div>
 </div>
 <div class="card-body" style="padding:14px 18px;background:#f1f5f9;border-bottom:1px solid var(--border);font-size:13px">
 ${miyarDistributionHTML(oe.distribution)}
@@ -4723,7 +4723,7 @@ ${oe.deptSummary.length>1?`<div style="margin-top:10px"><strong>حسب القس�
 </tr>`).join('')}</tbody>
 <tfoot style="background:linear-gradient(to left,#e0e7ff,#f1f5f9);border-top:2px solid #1B202C">
 <tr>
-<td colspan="6" style="text-align:left;padding:14px 18px;font-weight:800;color:#1B202C">📊 التقييم النهائي العام (متوسط جميع الموظفين)</td>
+<td colspan="6" style="text-align:left;padding:14px 18px;font-weight:800;color:#1B202C"> التقييم النهائي العام (متوسط جميع الموظفين)</td>
 <td style="text-align:center"><strong style="font-size:18px;color:${gc}">${oe.finalAvg}%</strong></td>
 <td>${Utils.gradeBadge(oe.finalAvg)}</td>
 </tr>
@@ -4790,7 +4790,7 @@ const totalEvals = data.reduce((s,d) => s+d.count, 0);
 
 const trows = data.map(d => `<tr><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${Utils.escape(d.employee_number)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.name)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.position)}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(d.supervisor)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${d.count}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center"><strong>${d.count?d.avg+'%':'-'}</strong></td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669">${d.count?d.high+'%':'-'}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626">${d.count?d.low+'%':'-'}</td><td style="padding:6px;border:1px solid #cbd5e1">${d.count?(Utils.gradeLabel(d.avg)):'لم يقيّم'}</td></tr>`).join('');
 
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('التقرير الشهري للأداء', arabicMonthName(monthKey), '#1D5BD8')}${reportSupervisorTable(data)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${data.length}</div><div style="color:#64748b;font-size:12px">إجمالي الموظفين</div></div><div style="background:#cffafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#0891b2">${totalEvals}</div><div style="color:#64748b;font-size:12px">تقييمات الشهر</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${avg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${trows}</tbody></table></div>`;
+const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('التقرير الشهري للأداء', arabicMonthName(monthKey), '#1D5BD8')}${reportSupervisorTable(data)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${data.length}</div><div style="color:#64748b;font-size:12px">إجمالي الموظفين</div></div><div style="background:#cffafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#0891b2">${totalEvals}</div><div style="color:#64748b;font-size:12px">تقييمات الشهر</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${avg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${trows}</tbody></table></div>`;
 await htmlToPDF(html, `التقرير_الشهري_${monthKey}.pdf`);
 }
 
@@ -4938,33 +4938,33 @@ const overallImpRate = data.improvements.length ? Math.round((improved/data.impr
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚖️ تقرير الإجراءات المتخذة</div><div class="page-subtitle">تحليل الملاحظات المرصودة والإجراءات ونسبة التحسن</div></div>
+<div><div class="page-title"> تقرير الإجراءات المتخذة</div><div class="page-subtitle">تحليل الملاحظات المرصودة والإجراءات ونسبة التحسن</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="ar-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="ar-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="ar-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="ar-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🔍</div><div class="stat-value" style="color:white">${totalObs}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملاحظات مرصودة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⚖️</div><div class="stat-value" style="color:white">${totalWithAction}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📈</div><div class="stat-value" style="color:white">${overallImpRate}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">نسبة التحسن العامة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${totalObs}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">ملاحظات مرصودة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${totalWithAction}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجراءات متخذة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${overallImpRate}%</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">نسبة التحسن العامة</div></div>
 </div>
 
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">📊 أنواع الملاحظات الأكثر تكراراً</div></div>
+<div class="card-header"><div class="card-title"> أنواع الملاحظات الأكثر تكراراً</div></div>
 <div class="card-body"><div class="chart-container" style="height:340px"><canvas id="ar-obs-chart"></canvas></div></div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">⚖️ توزيع الإجراءات المتخذة</div></div>
+<div class="card-header"><div class="card-title"> توزيع الإجراءات المتخذة</div></div>
 <div class="card-body"><div class="chart-container" style="height:340px"><canvas id="ar-act-chart"></canvas></div></div>
 </div>
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">🔝 الملاحظات الأكثر تكراراً والإجراءات المرتبطة بها</div></div>
+<div class="card-header"><div class="card-title"> الملاحظات الأكثر تكراراً والإجراءات المرتبطة بها</div></div>
 <div style="overflow-x:auto">
 <table class="table">
 <thead><tr><th>الترتيب</th><th>الملاحظة المرصودة</th><th style="text-align:center">عدد التكرار</th><th>الإجراءات المتخذة</th></tr></thead>
@@ -4974,7 +4974,7 @@ return `
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">📈 نسبة التحسن بعد الإجراءات</div></div>
+<div class="card-header"><div class="card-title"> نسبة التحسن بعد الإجراءات</div></div>
 <div style="padding:14px;background:#f8fafc;font-size:13px;color:var(--muted)">
 يقارن هذا الجدول النتيجة قبل اتخاذ الإجراء بالنتيجة في التقييم التالي للموظف نفسه.
 </div>
@@ -4987,9 +4987,9 @@ return `
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">👥 الملاحظات والإجراءات حسب الموظف</div></div>
+<div class="card-header"><div class="card-title"> الملاحظات والإجراءات حسب الموظف</div></div>
 <div style="padding:14px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<input type="text" class="form-control" id="ar-search" placeholder="🔍 ابحث عن موظف...">
+<input type="text" class="form-control" id="ar-search" placeholder=" ابحث عن موظف...">
 </div>
 <div style="overflow-x:auto">
 <table class="table" id="ar-table">
@@ -5076,8 +5076,8 @@ const obsRows = data.topObservations.map(([obs, count], i) => `<tr><td style="pa
 
 const impRows = Object.entries(data.improvementByAction).map(([action, m]) => `<tr><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(action)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${m.count}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669">${m.improved}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626">${m.worsened}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center"><strong style="color:${m.avgChange>=0?'#059669':'#dc2626'}">${m.avgChange>=0?'+':''}${m.avgChange}%</strong></td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center"><strong>${m.improvementRate}%</strong></td></tr>`).join('');
 
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">
-${buildPDFHeader('⚖️ تقرير الإجراءات المتخذة', 'تحليل الإجراءات التصحيحية ونسبة التحسن', '#1D5BD8')}
+const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">
+${buildPDFHeader(' تقرير الإجراءات المتخذة', 'تحليل الإجراءات التصحيحية ونسبة التحسن', '#1D5BD8')}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px">
 <div style="background:#dbeafe;padding:12px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:#1D5BD8">${totalEvals}</div><div style="color:#64748b;font-size:11px">إجمالي التقييمات</div></div>
 <div style="background:#cffafe;padding:12px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:#0891b2">${totalObs}</div><div style="color:#64748b;font-size:11px">ملاحظات مرصودة</div></div>
@@ -5085,13 +5085,13 @@ ${buildPDFHeader('⚖️ تقرير الإجراءات المتخذة', 'تحل�
 <div style="background:#d1fae5;padding:12px;border-radius:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:#059669">${overallImpRate}%</div><div style="color:#64748b;font-size:11px">نسبة التحسن</div></div>
 </div>
 
-<h2 style="font-size:16px;color:#1D5BD8;margin:14px 0 8px">🔝 الملاحظات الأكثر تكراراً</h2>
+<h2 style="font-size:16px;color:#1D5BD8;margin:14px 0 8px"> الملاحظات الأكثر تكراراً</h2>
 <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:18px">
 <thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الملاحظة</th><th style="padding:8px;border:1px solid #0E1A33">التكرار</th><th style="padding:8px;border:1px solid #0E1A33">الإجراءات</th></tr></thead>
 <tbody>${obsRows || '<tr><td colspan="4" style="padding:14px;text-align:center;color:#94a3b8">لا توجد بيانات</td></tr>'}</tbody>
 </table>
 
-<h2 style="font-size:16px;color:#1D5BD8;margin:14px 0 8px">📈 نسبة التحسن حسب نوع الإجراء</h2>
+<h2 style="font-size:16px;color:#1D5BD8;margin:14px 0 8px"> نسبة التحسن حسب نوع الإجراء</h2>
 <table style="width:100%;border-collapse:collapse;font-size:11px">
 <thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">الإجراء</th><th style="padding:8px;border:1px solid #0E1A33">الحالات</th><th style="padding:8px;border:1px solid #0E1A33">تحسن</th><th style="padding:8px;border:1px solid #0E1A33">تراجع</th><th style="padding:8px;border:1px solid #0E1A33">متوسط التغير</th><th style="padding:8px;border:1px solid #0E1A33">نسبة التحسن</th></tr></thead>
 <tbody>${impRows || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#94a3b8">لا توجد بيانات كافية</td></tr>'}</tbody>
@@ -5196,10 +5196,10 @@ return true;
 
 return `
 <div class="page-header">
-<div><div class="page-title">❌ تقرير الأخطاء المتكررة - ${arabicMonthName(currentMonth)}</div><div class="page-subtitle">أكثر الملاحظات المرصودة تكراراً خلال الشهر</div></div>
+<div><div class="page-title"> تقرير الأخطاء المتكررة - ${arabicMonthName(currentMonth)}</div><div class="page-subtitle">أكثر الملاحظات المرصودة تكراراً خلال الشهر</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="er-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="er-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="er-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="er-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
@@ -5218,26 +5218,26 @@ return `
 <label class="form-label" style="font-size:12px">المشرف</label>
 <select class="form-control er-filter" id="er-sup"><option value="">الكل</option>${supOpts}</select>
 </div>
-<button class="btn btn-secondary" id="er-clear" style="height:42px;margin-top:20px">🔄 إعادة تعيين</button>
+<button class="btn btn-secondary" id="er-clear" style="height:42px;margin-top:20px"> إعادة تعيين</button>
 </div>
 </div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">❌</div><div class="stat-value" style="color:white">${data.total}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الأخطاء</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">✅</div><div class="stat-value" style="color:white">${data.positiveCount||0}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات إيجابية</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📋</div><div class="stat-value" style="color:white">${data.evals.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات الشهر</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🔍</div><div class="stat-value" style="color:white">${data.sorted.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">أنواع الأخطاء</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">👥</div><div class="stat-value" style="color:white">${totalEmps}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">موظفون مشمولون</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-value" style="color:white">${data.total}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الأخطاء</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-value" style="color:white">${data.positiveCount||0}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات إيجابية</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${data.evals.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">تقييمات الشهر</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${data.sorted.length}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">أنواع الأخطاء</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${totalEmps}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">موظفون مشمولون</div></div>
 </div>
 
 <div class="card">
-<div class="card-header"><div class="card-title">📊 ترتيب الأخطاء (من الأعلى للأقل)</div></div>
+<div class="card-header"><div class="card-title"> ترتيب الأخطاء (من الأعلى للأقل)</div></div>
 <div class="card-body"><div class="chart-container" style="height:380px"><canvas id="er-chart"></canvas></div></div>
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">🔝 جدول الأخطاء المتكررة</div></div>
+<div class="card-header"><div class="card-title"> جدول الأخطاء المتكررة</div></div>
 <div style="overflow-x:auto">
 <table class="table">
 <thead><tr><th>الترتيب</th><th>الملاحظة المرصودة</th><th style="text-align:center">عدد التكرار</th><th style="text-align:center">النسبة</th><th style="text-align:center">المؤشر</th><th>مقارنة مع الشهر السابق</th></tr></thead>
@@ -5286,8 +5286,8 @@ const rows = data.sorted.map(([obs, count], i) => {
 const pct = data.total ? Math.round((count/data.total)*100*10)/10 : 0;
 return `<tr><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${i+1}</td><td style="padding:6px;border:1px solid #cbd5e1">${Utils.escape(obs)}</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center"><strong>${count}</strong></td><td style="padding:6px;border:1px solid #cbd5e1;text-align:center">${pct}%</td></tr>`;
 }).join('');
-const html = `<div style="padding:30px;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:white">
-${buildPDFHeader('❌ تقرير الأخطاء المتكررة', arabicMonthName(monthKey), '#dc2626')}
+const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">
+${buildPDFHeader(' تقرير الأخطاء المتكررة', arabicMonthName(monthKey), '#dc2626')}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px">
 <div style="background:#fee2e2;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#dc2626">${data.total}</div><div style="color:#64748b;font-size:12px">إجمالي الأخطاء</div></div>
 <div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${data.evals.length}</div><div style="color:#64748b;font-size:12px">تقييمات الشهر</div></div>
@@ -5337,21 +5337,21 @@ return `<tr style="cursor:pointer" data-view-obj="${o.id}">
 <td>${Utils.escape((o.reason||'').slice(0,60)) + ((o.reason||'').length>60?'...':'')}</td>
 <td>${Utils.objectionStatus(o.status)}</td>
 <td>${Utils.formatDate(o.created_at)}</td>
-<td>${(o.attachments||[]).length>0?'<span class="badge badge-info">📎 '+o.attachments.length+'</span>':'-'}</td>
+<td>${(o.attachments||[]).length>0?'<span class="badge badge-info"> '+o.attachments.length+'</span>':'-'}</td>
 </tr>`;
 }).join('');
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚖️ الاعتراضات</div><div class="page-subtitle">${role==='employee'?'اعتراضاتك على التقييمات':'إدارة اعتراضات الموظفين'}</div></div>
+<div><div class="page-title"> الاعتراضات</div><div class="page-subtitle">${role==='employee'?'اعتراضاتك على التقييمات':'إدارة اعتراضات الموظفين'}</div></div>
 </div>
 
 <div class="stats-grid">
-<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">⏳</div><div class="stat-value" style="color:white">${counts.pending}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">قيد الانتظار</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">🔍</div><div class="stat-value" style="color:white">${counts.under_review}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">قيد المراجعة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white"><div class="stat-value" style="color:white">${counts.pending}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">قيد الانتظار</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${counts.under_review}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">قيد المراجعة</div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">✓</div><div class="stat-value" style="color:white">${counts.accepted}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مقبول</div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">✗</div><div class="stat-value" style="color:white">${counts.rejected}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مرفوض</div></div>
-<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">📊</div><div class="stat-value" style="color:white">${open}/${closed}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مفتوحة/مغلقة</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${open}/${closed}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">مفتوحة/مغلقة</div></div>
 </div>
 
 <div class="card">
@@ -5364,8 +5364,8 @@ return `
 <option value="accepted">مقبول</option>
 <option value="rejected">مرفوض</option>
 </select>
-<input type="text" class="form-control obj-filter" id="obj-filter-ref" placeholder="🔎 ابحث برقم الاعتراض...">
-<input type="text" class="form-control obj-filter" id="obj-filter-name" placeholder="🔍 ابحث باسم الموظف...">
+<input type="text" class="form-control obj-filter" id="obj-filter-ref" placeholder=" ابحث برقم الاعتراض...">
+<input type="text" class="form-control obj-filter" id="obj-filter-name" placeholder=" ابحث باسم الموظف...">
 </div>
 </div>
 <table class="table" id="obj-table">
@@ -5387,14 +5387,14 @@ if (existing) return `<div class="alert alert-warning">يوجد اعتراض م�
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚖️ تقديم اعتراض</div><div class="page-subtitle">اعتراض على التقييم #${ev.id} - ${ev.percentage}%</div></div>
+<div><div class="page-title"> تقديم اعتراض</div><div class="page-subtitle">اعتراض على التقييم #${ev.id} - ${ev.percentage}%</div></div>
 <button class="btn btn-secondary" data-nav-eval="${evaluationId}">← رجوع</button>
 </div>
 
 <div class="card">
 <div class="card-body">
 <div class="alert alert-info" style="margin-bottom:18px">
-<strong>ℹ️ معلومات التقييم:</strong><br>
+<strong> معلومات التقييم:</strong><br>
 التاريخ: ${Utils.formatDate(ev.evaluation_date)} | النسبة: ${ev.percentage}% | التقدير: ${Utils.gradeLabel(ev.percentage)}
 </div>
 
@@ -5411,7 +5411,7 @@ return `
 </div>
 
 <div style="display:flex;gap:10px;margin-top:20px">
-<button type="button" class="btn btn-primary" id="obj-submit">📤 تقديم الاعتراض</button>
+<button type="button" class="btn btn-primary" id="obj-submit"> تقديم الاعتراض</button>
 <button type="button" class="btn btn-secondary" data-nav-eval="${evaluationId}">إلغاء</button>
 </div>
 </form>
@@ -5441,7 +5441,7 @@ r.readAsDataURL(f);
 attachments.push({ name: f.name, type: f.type, size: f.size, data: dataUrl });
 }
 preview.innerHTML = attachments.length ?
-attachments.map((a,i) => `<div style="padding:8px;background:#f1f5f9;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between"><span>📎 ${Utils.escape(a.name)} <span style="color:var(--muted)">(${Utils.formatBytes(a.size)})</span></span></div>`).join('')
+attachments.map((a,i) => `<div style="padding:8px;background:#f1f5f9;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between"><span> ${Utils.escape(a.name)} <span style="color:var(--muted)">(${Utils.formatBytes(a.size)})</span></span></div>`).join('')
 : '';
 });
 }
@@ -5500,18 +5500,18 @@ ${c.is_resolution ? '<div style="margin-top:6px"><span class="badge badge-warnin
 </div>`).join('');
 
 const attachHTML = (o.attachments || []).map((a, i) => `
-<button type="button" class="btn btn-secondary" data-objection-file="${i}">📎 ${Utils.escape(a.name)} (${Utils.formatBytes(a.size)})</button>
+<button type="button" class="btn btn-secondary" data-objection-file="${i}"> ${Utils.escape(a.name)} (${Utils.formatBytes(a.size)})</button>
 `).join('');
 
 const resolveButtons = (canManage && isOpen) ? `
 <div class="card" style="margin-top:20px;border:2px solid var(--warning)">
-<div class="card-header" style="background:#fef3c7"><div class="card-title">⚖️ البت في الاعتراض</div></div>
+<div class="card-header" style="background:#fef3c7"><div class="card-title"> البت في الاعتراض</div></div>
 <div class="card-body">
 <div class="form-group">
 <label class="form-label">رد موظف الجودة <span style="color:var(--danger)">*</span></label>
 <textarea class="form-control" id="obj-response" rows="4" placeholder="اكتب الرد على الاعتراض..."></textarea>
 </div>
-${o.status === 'pending' ? `<button class="btn btn-info" id="obj-mark-review" style="margin-left:8px">🔍 تحت المراجعة</button>` : ''}
+${o.status === 'pending' ? `<button class="btn btn-info" id="obj-mark-review" style="margin-left:8px"> تحت المراجعة</button>` : ''}
 <button class="btn btn-success" id="obj-accept">✓ قبول الاعتراض</button>
 <button class="btn btn-danger" id="obj-reject">✗ رفض الاعتراض</button>
 </div>
@@ -5519,7 +5519,7 @@ ${o.status === 'pending' ? `<button class="btn btn-info" id="obj-mark-review" st
 
 const addCommentArea = (isOpen && (canManage || isOwner || canSupervisorView)) ? `
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">💬 إضافة تعليق</div></div>
+<div class="card-header"><div class="card-title"> إضافة تعليق</div></div>
 <div class="card-body">
 <div class="form-group">
 <textarea class="form-control" id="obj-comment" rows="3" placeholder="اكتب تعليقك..."></textarea>
@@ -5531,7 +5531,7 @@ const addCommentArea = (isOpen && (canManage || isOwner || canSupervisorView)) ?
 return `
 <div class="page-header">
 <div>
-<div class="page-title">⚖️ ${Utils.escape(o.ref_number)}</div>
+<div class="page-title"> ${Utils.escape(o.ref_number)}</div>
 <div class="page-subtitle">اعتراض على التقييم #${o.evaluation_id} - ${Utils.formatDate(o.created_at)}</div>
 </div>
 <button class="btn btn-secondary" data-nav="objections">← رجوع</button>
@@ -5539,7 +5539,7 @@ return `
 
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">📋 معلومات الاعتراض</div></div>
+<div class="card-header"><div class="card-title"> معلومات الاعتراض</div></div>
 <div class="card-body">
 <div style="margin-bottom:14px"><strong>الرقم المرجعي:</strong> <span style="color:var(--primary);font-weight:800">${Utils.escape(o.ref_number)}</span></div>
 <div style="margin-bottom:14px"><strong>الموظف:</strong> ${Utils.escape(emp?emp.full_name:'-')} (${Utils.escape(emp?emp.employee_number:'-')})</div>
@@ -5553,7 +5553,7 @@ ${o.resolved_by ? `<div style="margin-bottom:14px"><strong>تم البت بوا�
 </div>
 
 <div class="card">
-<div class="card-header"><div class="card-title">📝 سبب الاعتراض</div></div>
+<div class="card-header"><div class="card-title"> سبب الاعتراض</div></div>
 <div class="card-body">
 <div style="background:#f8fafc;padding:14px;border-radius:8px;line-height:1.8;white-space:pre-wrap">${Utils.escape(o.reason)}</div>
 ${attachHTML ? `<div style="margin-top:14px"><strong>المرفقات:</strong><div style="margin-top:8px">${attachHTML}</div></div>` : ''}
@@ -5562,7 +5562,7 @@ ${attachHTML ? `<div style="margin-top:14px"><strong>المرفقات:</strong><
 </div>
 
 <div class="card" style="margin-top:20px">
-<div class="card-header"><div class="card-title">💬 سجل التعليقات والإجراءات (${(o.comments||[]).length})</div></div>
+<div class="card-header"><div class="card-title"> سجل التعليقات والإجراءات (${(o.comments||[]).length})</div></div>
 <div class="card-body">
 ${commentsHTML || '<div style="text-align:center;color:var(--muted);padding:14px">لا توجد تعليقات بعد</div>'}
 </div>
@@ -5679,27 +5679,27 @@ create_user:'#10b981', update_user:'#f59e0b', deactivate_user:'#ef4444'
 // سجل العمليات: كبير وغير مستخدم يومياً → لا يُسحب في pullAll، بل يُجلب عند فتح الصفحة (loadAuditLog).
 function renderAuditLog() {
 if (!Perms.can('view_audit_log')) return '<div class="alert alert-danger">غير مصرح بالعرض</div>';
-const sc = (id,g1,g2,icon,label)=>`<div class="stat-card" style="background:linear-gradient(135deg,${g1},${g2});color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">${icon}</div><div class="stat-value" id="${id}" style="color:white">…</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">${label}</div></div>`;
+const sc = (id,g1,g2,icon,label)=>`<div class="stat-card" style="background:linear-gradient(135deg,${g1},${g2});color:white"><div class="stat-icon" style="background:rgba(255,255,255,0.25)">${uiIcon(icon)}</div><div class="stat-value" id="${id}" style="color:white">…</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">${label}</div></div>`;
 return `
 <div class="page-header">
-<div><div class="page-title">📜 سجل العمليات</div><div class="page-subtitle">سجل كامل بجميع العمليات داخل النظام</div></div>
-<button class="btn btn-success" id="audit-export">📊 تصدير Excel</button>
+<div><div class="page-title"> سجل العمليات</div><div class="page-subtitle">سجل كامل بجميع العمليات داخل النظام</div></div>
+<button class="btn btn-success" id="audit-export"> تصدير Excel</button>
 </div>
 
 <div class="stats-grid">
-${sc('audit-stat-total','#1D5BD8','#2378c4','📋','إجمالي العمليات')}
-${sc('audit-stat-today','#10b981','#059669','📅','عمليات اليوم')}
-${sc('audit-stat-users','#06b6d4','#0891b2','👥','مستخدمين نشطين')}
+${sc('audit-stat-total','#1D5BD8','#2378c4',"fact_check",'إجمالي العمليات')}
+${sc('audit-stat-today','#10b981','#059669',"calendar_month",'عمليات اليوم')}
+${sc('audit-stat-users','#06b6d4','#0891b2',"groups",'مستخدمين نشطين')}
 </div>
 
 <div class="card">
 <div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<input type="text" class="form-control" id="audit-search" placeholder="🔍 ابحث في السجل (المستخدم، العملية، التفاصيل)...">
+<input type="text" class="form-control" id="audit-search" placeholder=" ابحث في السجل (المستخدم، العملية، التفاصيل)...">
 </div>
 <div style="overflow-x:auto">
 <table class="table" id="audit-table">
 <thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>العملية</th><th>العنصر</th><th>التفاصيل</th></tr></thead>
-<tbody id="audit-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">⏳ جارٍ تحميل السجل…</td></tr></tbody>
+<tbody id="audit-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)"> جارٍ تحميل السجل…</td></tr></tbody>
 </table>
 </div>
 </div>`;
@@ -5767,7 +5767,7 @@ return `
 </div>
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">👤 البيانات الشخصية</div></div>
+<div class="card-header"><div class="card-title"> البيانات الشخصية</div></div>
 <div class="card-body">
 <form id="profile-form">
 <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-control" id="pf-name" value="${Utils.escape(u.full_name)}"></div>
@@ -5775,14 +5775,14 @@ return `
 <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-control" id="pf-phone" value="${Utils.escape(u.phone||'')}"></div>
 <div class="form-group"><label class="form-label">القسم</label><input class="form-control" value="${Utils.escape(u.department||'')}" disabled></div>
 <div class="form-group"><label class="form-label">الدور</label><input class="form-control" value="${Utils.roleLabel(u.role)}" disabled></div>
-<button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+<button type="submit" class="btn btn-primary"> حفظ التعديلات</button>
 </form>
 </div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">🔒 تغيير كلمة المرور</div></div>
+<div class="card-header"><div class="card-title"> تغيير كلمة المرور</div></div>
 <div class="card-body">
-${u.must_change_password ? '<div class="alert alert-warning" style="margin-bottom:14px">⚠️ يجب تغيير كلمة المرور المؤقتة قبل المتابعة</div>' : ''}
+${u.must_change_password ? '<div class="alert alert-warning" style="margin-bottom:14px"> يجب تغيير كلمة المرور المؤقتة قبل المتابعة</div>' : ''}
 <form id="pw-form">
 <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" class="form-control" id="pw-cur" required autocomplete="current-password"></div>
 <div class="form-group"><label class="form-label">كلمة المرور الجديدة</label><input type="password" class="form-control" id="pw-new" required autocomplete="new-password"></div>
@@ -5796,12 +5796,12 @@ ${u.must_change_password ? '<div class="alert alert-warning" style="margin-botto
 <li>رمز خاص واحد على الأقل (@!#$%^&*)</li>
 </ul>
 </div>
-<button type="submit" class="btn btn-warning">🔑 تغيير كلمة المرور</button>
+<button type="submit" class="btn btn-warning"> تغيير كلمة المرور</button>
 </form>
 </div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">🔔 إشعارات البريد الإلكتروني</div></div>
+<div class="card-header"><div class="card-title"> إشعارات البريد الإلكتروني</div></div>
 <div class="card-body">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
 <div><div style="font-weight:600">استقبال الإشعارات عبر البريد</div><div style="font-size:12px;color:var(--muted)">إشعار عند اعتماد تقييمك + تذكير أسبوعي إن لم ترفع تقييمك.</div></div>
@@ -5902,7 +5902,7 @@ return `
 ${notifs.length ? notifs.map(n => `
 <div style="padding:14px 18px;border-bottom:1px solid var(--border);${n.is_read?'':'background:#fefce8'}">
 <div style="display:flex;justify-content:space-between;align-items:start;gap:14px">
-<div style="flex:1"><div style="font-weight:700;margin-bottom:4px">${Utils.escape(n.title)}</div><div style="color:var(--muted);font-size:14px">${Utils.escape(n.message)}</div></div>
+<div style="flex:1"><div style="font-weight:700;margin-bottom:4px">${Utils.escape(Utils.withoutEmoji(n.title))}</div><div style="color:var(--muted);font-size:14px">${Utils.escape(Utils.withoutEmoji(n.message))}</div></div>
 <div style="font-size:12px;color:var(--muted);white-space:nowrap">${Utils.timeAgo(n.created_at)}</div>
 </div>
 </div>`).join('') : '<div style="padding:30px;text-align:center;color:var(--muted)">لا توجد إشعارات</div>'}
@@ -5989,7 +5989,7 @@ return `
 </div>
 </div>
 <div style="text-align:center">
-<div style="font-size:11px;color:#1e293b;font-weight:600">📅 ${dateStr} - ⏰ ${timeStr}</div>
+<div style="font-size:11px;color:#1e293b;font-weight:600"> ${dateStr} -  ${timeStr}</div>
 <div style="font-size:9px;color:#64748b;margin-top:2px">تاريخ ووقت إنشاء التقرير</div>
 </div>
 <div style="text-align:left">
@@ -6046,12 +6046,12 @@ const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4', compress
 
 // إنشاء حاوية المحتوى بعرض A4 محسوب
 const wrap = document.createElement('div');
-wrap.style.cssText = `position:fixed;left:-10000px;top:0;width:${cfg.CONTENT_WIDTH_PX}px;padding:0;background:white;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;color:#1e293b;line-height:1.5;font-size:12px`;
+wrap.style.cssText = `position:fixed;left:-10000px;top:0;width:${cfg.CONTENT_WIDTH_PX}px;padding:0;background:white;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;color:#1e293b;line-height:1.5;font-size:12px`;
 wrap.innerHTML = PDF_PRINT_CSS + '<div>' + htmlContent + '</div>';
 document.body.appendChild(wrap);
 
 const footerEl = document.createElement('div');
-footerEl.style.cssText = `position:fixed;left:-10000px;top:0;width:${cfg.CONTENT_WIDTH_PX}px;background:white;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl`;
+footerEl.style.cssText = `position:fixed;left:-10000px;top:0;width:${cfg.CONTENT_WIDTH_PX}px;background:white;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl`;
 footerEl.innerHTML = buildPDFFooter();
 document.body.appendChild(footerEl);
 
@@ -6152,7 +6152,7 @@ const passed = evals.filter(e => Number(e.percentage)>=90 && Number(e.percentage
 const failed = evals.length - passed;
 
 const html = `
-${buildPDFHeader('📊 تقرير التقييمات', `تاريخ التقرير: ${dateStr}`, '#1D5BD8')}
+${buildPDFHeader(' تقرير التقييمات', `تاريخ التقرير: ${dateStr}`, '#1D5BD8')}
 <div style="margin-bottom:16px">${miyarDistributionHTML(miyarCounts(evals.map(e=>e.percentage)))}</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px">
 <div style="background:#dbeafe;padding:14px;border-radius:10px;text-align:center"><div style="font-size:24px;font-weight:800;color:#1D5BD8">${evals.length}</div><div style="font-size:12px;color:#475569">إجمالي التقييمات</div></div>
@@ -6209,7 +6209,7 @@ return `
 </div>
 <div>
 ${s.subsections.map(sub => `
-${s.subsections.length > 1 || s.type === 'non-critical' ? `<div style="padding:6px 12px;background:#dbeafe;color:#1D5BD8;font-size:12px;font-weight:700">📁 ${Utils.escape(sub.title)} ${sub.weight ? `<span style="font-weight:400;font-size:11px;opacity:0.7">(${sub.weight} نقطة)</span>` : ''}</div>` : ''}
+${s.subsections.length > 1 || s.type === 'non-critical' ? `<div style="padding:6px 12px;background:#dbeafe;color:#1D5BD8;font-size:12px;font-weight:700"> ${Utils.escape(sub.title)} ${sub.weight ? `<span style="font-weight:400;font-size:11px;opacity:0.7">(${sub.weight} نقطة)</span>` : ''}</div>` : ''}
 ${sub.items.map(it => {
 const ans = ev.items && ev.items[it.key];
 let badge = '<span style="color:#92400e">غير مسجّل</span>';
@@ -6227,30 +6227,30 @@ return `<div style="padding:7px 14px;border-top:1px solid #f1f5f9;display:flex;j
 }).join('');
 
 const html = `
-${buildPDFHeader('📋 تقرير تقييم الجودة', `رقم التقييم: #${ev.id} - تاريخ الطباعة: ${dateStr}`, '#1D5BD8')}
+${buildPDFHeader(' تقرير تقييم الجودة', `رقم التقييم: #${ev.id} - تاريخ الطباعة: ${dateStr}`, '#1D5BD8')}
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">
 <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">
 <div style="font-size:11px;color:#64748b;margin-bottom:4px">الموظف المُقيَّم</div>
-<div style="font-size:14px;font-weight:700;color:#1e293b">👤 ${Utils.escape(emp?emp.full_name:'-')}</div>
+<div style="font-size:14px;font-weight:700;color:#1e293b"> ${Utils.escape(emp?emp.full_name:'-')}</div>
 ${emp && emp.email ? `<div style="font-size:11px;color:#64748b;margin-top:4px">${Utils.escape(emp.email)}</div>` : ''}
 </div>
 <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">
 <div style="font-size:11px;color:#64748b;margin-bottom:4px">المقيِّم</div>
-<div style="font-size:14px;font-weight:700;color:#1e293b">👨‍💼 ${Utils.escape(evr?evr.full_name:'-')}</div>
+<div style="font-size:14px;font-weight:700;color:#1e293b"> ${Utils.escape(evr?evr.full_name:'-')}</div>
 ${evr && evr.email ? `<div style="font-size:11px;color:#64748b;margin-top:4px">${Utils.escape(evr.email)}</div>` : ''}
 </div>
 <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">
 <div style="font-size:11px;color:#64748b;margin-bottom:4px">تاريخ التقييم</div>
-<div style="font-size:14px;font-weight:700;color:#1e293b">📅 ${Utils.formatDate(ev.evaluation_date)}</div>
+<div style="font-size:14px;font-weight:700;color:#1e293b"> ${Utils.formatDate(ev.evaluation_date)}</div>
 </div>
 <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">
 <div style="font-size:11px;color:#64748b;margin-bottom:4px">الملاحظة المرصودة</div>
-<div style="font-size:14px;font-weight:700;color:#1e293b">🔍 ${Utils.escape(ev.observed_issue === 'أخرى' ? (ev.observed_issue_other||'أخرى') : (ev.observed_issue || ev.call_type || '-'))}</div>
+<div style="font-size:14px;font-weight:700;color:#1e293b"> ${Utils.escape(ev.observed_issue === 'أخرى' ? (ev.observed_issue_other||'أخرى') : (ev.observed_issue || ev.call_type || '-'))}</div>
 </div>
 <div style="background:#fffbeb;padding:12px;border-radius:10px;border:1px solid #fde68a;grid-column:span 2">
 <div style="font-size:11px;color:#64748b;margin-bottom:4px">الإجراء المتخذ</div>
-<div style="font-size:14px;font-weight:700;color:#92400e">⚖️ ${Utils.escape(ev.action_taken === 'أخرى' ? (ev.action_taken_other||'أخرى') : (ev.action_taken || 'لم يحدد'))}</div>
+<div style="font-size:14px;font-weight:700;color:#92400e"> ${Utils.escape(ev.action_taken === 'أخرى' ? (ev.action_taken_other||'أخرى') : (ev.action_taken || 'لم يحدد'))}</div>
 </div>
 </div>
 
@@ -6263,7 +6263,7 @@ ${evr && evr.email ? `<div style="font-size:11px;color:#64748b;margin-top:4px">$
 
 ${ev.notes ? `<div style="background:#cffafe;color:#0e7490;padding:12px;border-radius:10px;margin-bottom:14px;font-size:12px"><strong>ملاحظات:</strong> ${Utils.escape(ev.notes)}</div>` : ''}
 
-<div style="font-size:16px;font-weight:700;color:#1e293b;margin-bottom:10px;padding:10px;background:#f1f5f9;border-radius:8px">📊 تفاصيل بنود التقييم</div>
+<div style="font-size:16px;font-weight:700;color:#1e293b;margin-bottom:10px;padding:10px;background:#f1f5f9;border-radius:8px"> تفاصيل بنود التقييم</div>
 ${sectionsHTML}
 
 <div style="margin-top:20px;padding:10px;text-align:center;color:#64748b;font-size:11px;border-top:1px solid #e2e8f0">
@@ -6297,22 +6297,22 @@ return `
 <button class="btn btn-secondary" data-nav-eval="${ev.id}">← إلغاء</button>
 </div>
 <form id="cg-edit-form" data-eval-id="${ev.id}">
-<div class="card"><div class="card-header"><div class="card-title">📊 درجات المعايير</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> درجات المعايير</div></div>
 <div class="card-body">
 ${rows || '<div class="alert alert-warning">لا توجد معايير في نموذج هذا التقييم</div>'}
 <div class="form-group" style="margin-top:12px"><label class="form-label">الملاحظات (اختياري)</label><textarea class="form-control" id="cg-edit-notes" rows="3">${Utils.escape(ev.evaluation_notes||'')}</textarea></div>
 </div></div>
-<div class="card"><div class="card-header"><div class="card-title">📅 تاريخ الأسبوع</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> تاريخ الأسبوع</div></div>
 <div class="card-body">
 <div style="margin-bottom:8px;font-size:13px">التاريخ الحالي (بداية الأسبوع): <strong>${Utils.escape(ev.week_start||'—')}</strong>${ev.week_end?` ← ${Utils.escape(ev.week_end)}`:''}</div>
 <div class="form-group" style="margin:0"><label class="form-label">تعديل التاريخ (اختياري)</label><input type="date" class="form-control" id="cg-edit-week" value="${Utils.escape(ev.week_start||'')}"></div>
-<div style="font-size:12px;color:var(--muted);margin-top:6px">ℹ️ سيُطبَّع التاريخ تلقائياً إلى سبت الأسبوع. اتركه كما هو للإبقاء على التاريخ الحالي.</div>
+<div style="font-size:12px;color:var(--muted);margin-top:6px"> سيُطبَّع التاريخ تلقائياً إلى سبت الأسبوع. اتركه كما هو للإبقاء على التاريخ الحالي.</div>
 </div></div>
-<div class="card"><div class="card-header"><div class="card-title">📄 ملف التقييم</div></div>
+<div class="card"><div class="card-header"><div class="card-title"> ملف التقييم</div></div>
 <div class="card-body">
-<div style="margin-bottom:8px;font-size:13px">الملف الحالي: <strong>${ev.pdf_file_name?Utils.escape(ev.pdf_file_name):(ev.pdf_file_path?Utils.escape(ev.pdf_file_path.split('/').pop()):'—')}</strong> ${ev.pdf_file_path?`<button type="button" class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${ev.id})">📄 فتح الحالي</button>`:''}</div>
+<div style="margin-bottom:8px;font-size:13px">الملف الحالي: <strong>${ev.pdf_file_name?Utils.escape(ev.pdf_file_name):(ev.pdf_file_path?Utils.escape(ev.pdf_file_path.split('/').pop()):'—')}</strong> ${ev.pdf_file_path?`<button type="button" class="btn btn-sm btn-secondary" onclick="openCgPdfByEval(${ev.id})"> فتح الحالي</button>`:''}</div>
 <div class="form-group" style="margin:0"><label class="form-label">استبدال الملف (اختياري)</label><input type="file" class="form-control" id="cg-edit-file" accept="application/pdf"></div>
-<div style="font-size:12px;color:var(--muted);margin-top:6px">ℹ️ اترك الحقل فارغاً للإبقاء على الملف الحالي. الحد الأقصى 20 ميجابايت، PDF فقط.</div>
+<div style="font-size:12px;color:var(--muted);margin-top:6px"> اترك الحقل فارغاً للإبقاء على الملف الحالي. الحد الأقصى 20 ميجابايت، PDF فقط.</div>
 </div></div>
 <div class="card" style="position:sticky;bottom:0;z-index:10;border:2px solid var(--primary)"><div class="card-body">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
@@ -6321,7 +6321,7 @@ ${rows || '<div class="alert alert-warning">لا توجد معايير في نم
 <div id="cg-edit-grade">${Utils.gradeBadge(ev.percentage, ev.pass_score_snapshot ?? 85)}</div></div>
 <div style="display:flex;gap:10px">
 <button type="button" class="btn btn-secondary" data-nav-eval="${ev.id}">إلغاء</button>
-<button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px">💾 حفظ التعديلات</button>
+<button type="submit" class="btn btn-success" style="padding:12px 26px;font-size:15px"> حفظ التعديلات</button>
 </div></div></div></div>
 </form>`;
 }
@@ -6374,7 +6374,7 @@ return (!error && Array.isArray(data) && data[0]) ? data[0] : (data && !Array.is
 let r = await save(false);
 // إجراء مشرف مرتبط → تأكيد + توثيق → إعادة الاستدعاء بالتجاوز (بلا رفع مكرّر)
 if (r && r.message === 'SUPERVISOR_ACTION_EXISTS') {
-const proceed = await confirmDanger('⚠️ يوجد إجراء مشرف مرتبط بهذا التقييم. تعديل الدرجات الآن سيُوثَّق كتجاوز للإجراء المسجّل في سجلّ التدقيق. هل تريد المتابعة؟', 'نعم، احفظ مع التوثيق');
+const proceed = await confirmDanger(' يوجد إجراء مشرف مرتبط بهذا التقييم. تعديل الدرجات الآن سيُوثَّق كتجاوز للإجراء المسجّل في سجلّ التدقيق. هل تريد المتابعة؟', 'نعم، احفظ مع التوثيق');
 if (!proceed) return false;
 r = await save(true);
 }
@@ -6430,9 +6430,9 @@ const cur = (ev.items && ev.items[it.key]) || A.OK;
 return `<div class="eval-item">
 <div class="eval-item-label">${Utils.escape(it.label)}</div>
 <div class="eval-item-options">
-<label><input type="radio" name="item-${it.key}" value="${A.OK}" ${cur===A.OK?'checked':''}> ✅ لا يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.ERR}" ${cur===A.ERR?'checked':''}> ❌ يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.NA}" ${cur===A.NA?'checked':''}> ⚪ لا ينطبق</label>
+<label><input type="radio" name="item-${it.key}" value="${A.OK}" ${cur===A.OK?'checked':''}>  لا يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.ERR}" ${cur===A.ERR?'checked':''}>  يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.NA}" ${cur===A.NA?'checked':''}>  لا ينطبق</label>
 </div>
 </div>`;
 }).join('')}
@@ -6447,12 +6447,12 @@ return `
 </div>
 <form id="edit-eval-form" data-eval-id="${ev.id}">
 <div class="card">
-<div class="card-header"><div class="card-title">📋 بيانات التقييم</div></div>
+<div class="card-header"><div class="card-title"> بيانات التقييم</div></div>
 <div class="card-body">
 <div class="grid grid-3">
 <div class="form-group"><label class="form-label">الموظف *</label><select class="form-control" id="ef-employee" required>${empOpts}</select></div>
 <div class="form-group"><label class="form-label">تاريخ التقييم *</label><input type="date" class="form-control" id="ef-date" min="2000-01-01" max="${new Date().toISOString().slice(0,10)}" required value="${ev.evaluation_date}"></div>
-<div class="form-group"><label class="form-label">🔍 الملاحظة المرصودة *</label>${buildObservedIssueSelect(ev.observed_issue||'', ev.observed_issue_other||'')}</div>
+<div class="form-group"><label class="form-label"> الملاحظة المرصودة *</label>${buildObservedIssueSelect(ev.observed_issue||'', ev.observed_issue_other||'')}</div>
 </div>
 ${buildCommTypeField(ev)}
 <div class="form-group"><label class="form-label">ملاحظات إضافية</label><textarea class="form-control" id="ef-notes" rows="2">${Utils.escape(ev.notes||'')}</textarea></div>
@@ -6460,9 +6460,9 @@ ${buildCommTypeField(ev)}
 </div>
 ${sectionsHTML}
 <div class="card" style="border:2px solid var(--warning);background:#fffbeb">
-<div class="card-header" style="background:#fef3c7"><div class="card-title">⚖️ الإجراء المتخذ</div></div>
+<div class="card-header" style="background:#fef3c7"><div class="card-title"> الإجراء المتخذ</div></div>
 <div class="card-body">
-<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px">⚠️ تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
+<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px"> تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
 <div class="form-group"><label class="form-label">الإجراء المتخذ *</label>${buildActionTakenSelect(ev.action_taken||'', ev.action_taken_other||'')}</div>
 </div>
 </div>
@@ -6476,7 +6476,7 @@ ${sectionsHTML}
 </div>
 <div style="display:flex;gap:10px">
 <button type="button" class="btn btn-secondary" data-nav-eval="${ev.id}">إلغاء</button>
-<button type="submit" class="btn btn-warning" style="padding:12px 26px;font-size:15px">💾 حفظ التعديلات</button>
+<button type="submit" class="btn btn-warning" style="padding:12px 26px;font-size:15px"> حفظ التعديلات</button>
 </div>
 </div>
 </div>
@@ -6574,16 +6574,16 @@ return true;
 function renderSettings(activeTab) {
 // حارس: الإعدادات لـ admin و quality_officer فقط
 if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'quality_officer')) {
-return '<div class="alert alert-danger">🚫 غير مصرح لك بالوصول لهذه الصفحة</div>';
+return '<div class="alert alert-danger"> غير مصرح لك بالوصول لهذه الصفحة</div>';
 }
 const isAdmin = currentUser.role === 'admin';
 // تبويب "تعديل التقييمات" (يحوي الحذف) للأدمن فقط
 const tabs = [
-{ key:'form', label:'📝 نموذج محزم', icon:'📝' },
-{ key:'weights', label:'🎯 النقاط والأوزان', icon:'🎯' },
-{ key:'cg', label:'🎨 نموذج Creative Gene', icon:'🎨' }
+{ key:'form', label:' نموذج محزم', icon:"task_alt" },
+{ key:'weights', label:' النقاط والأوزان', icon:"target" },
+{ key:'cg', label:' نموذج Creative Gene', icon:"palette" }
 ];
-if (isAdmin) tabs.push({ key:'evals', label:'✏️ تعديل التقييمات', icon:'✏️' });
+if (isAdmin) tabs.push({ key:'evals', label:' تعديل التقييمات', icon:"edit" });
 // موظف الجودة لا يصل لتبويب evals — حوّله لـ form
 if (activeTab === 'evals' && !isAdmin) activeTab = 'form';
 const tabsHTML = tabs.map(t => `
@@ -6598,8 +6598,8 @@ else if (activeTab === 'evals' && isAdmin) body = renderSettingsEvals();
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚙️ الإعدادات</div><div class="page-subtitle">تخصيص نموذج التقييم وإدارته</div></div>
-${activeTab === 'cg' ? '' : '<button class="btn btn-danger" id="reset-criteria-btn">🔄 استعادة الإعدادات الافتراضية</button>'}
+<div><div class="page-title"> الإعدادات</div><div class="page-subtitle">تخصيص نموذج التقييم وإدارته</div></div>
+${activeTab === 'cg' ? '' : '<button class="btn btn-danger" id="reset-criteria-btn"> استعادة الإعدادات الافتراضية</button>'}
 </div>
 <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">${tabsHTML}</div>
 ${body}`;
@@ -6622,12 +6622,12 @@ if (!sub.key) sub.key = `${s.key || 'section'}_s${i + 1}`;
 function renderMahzamTemplatesSection() {
 return `<div class="card" style="margin-bottom:16px">
 <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-<div class="card-title">📚 نماذج محزم المحفوظة</div>
-<label class="btn btn-sm btn-success" style="cursor:pointer;margin:0">⬆️ استيراد نموذج
+<div class="card-title"> نماذج محزم المحفوظة</div>
+<label class="btn btn-sm btn-success" style="cursor:pointer;margin:0"> استيراد نموذج
 <input type="file" id="mahzam-import-file" accept=".xlsx" style="display:none">
 </label>
 </div>
-<div class="card-body" style="padding:0"><div id="mahzam-tpl-list"><div style="padding:16px;color:var(--muted)">⏳ جارٍ التحميل…</div></div></div>
+<div class="card-body" style="padding:0"><div id="mahzam-tpl-list"><div style="padding:16px;color:var(--muted)"> جارٍ التحميل…</div></div></div>
 </div>`;
 }
 async function loadMahzamTemplatesList() {
@@ -6644,7 +6644,7 @@ const body = rows.map(t => `<tr>
 <td>${t.job_role ? Utils.escape(t.job_role) : '<strong>النموذج الافتراضي</strong>'}</td>
 <td>${t.is_active ? '<span class="badge badge-success">نشط</span>' : '<span class="badge badge-info">معطّل</span>'}</td>
 <td>${t.version||1}</td>
-<td><button class="btn btn-sm btn-secondary" data-export-tpl="${Utils.escape(t.job_role||'')}">📥 تصدير</button></td>
+<td><button class="btn btn-sm btn-secondary" data-export-tpl="${Utils.escape(t.job_role||'')}"> تصدير</button></td>
 </tr>`).join('');
 host.innerHTML = `<div style="overflow-x:auto"><table class="table"><thead><tr><th>النموذج</th><th>الحالة</th><th>الإصدار</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
 host.querySelectorAll('[data-export-tpl]').forEach(b => b.addEventListener('click', () => {
@@ -6772,9 +6772,9 @@ return `
 <select class="form-control" id="tm-f-type" style="max-width:170px"><option value="">كل الأنواع</option><option value="section_based">محزم (بنود)</option><option value="pdf_based_weekly">CG (PDF)</option></select>
 <select class="form-control" id="tm-f-status" style="max-width:150px"><option value="">نشط + معطّل</option><option value="active">نشط</option><option value="inactive">معطّل</option></select>
 </div>
-<button class="btn btn-success" id="tm-add">➕ إضافة نموذج</button>
+<button class="btn btn-success" id="tm-add"> إضافة نموذج</button>
 </div></div></div>
-<div id="tm-cards"><div style="padding:16px;color:var(--muted)">⏳ جارٍ التحميل…</div></div>`;
+<div id="tm-cards"><div style="padding:16px;color:var(--muted)"> جارٍ التحميل…</div></div>`;
 }
 async function loadTemplatesCards() {
 const host = document.getElementById('tm-cards');
@@ -6807,13 +6807,13 @@ host.innerHTML = `<div class="grid grid-2" style="gap:14px">`+rows.map(t=>`
 <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
 <div><div style="font-weight:800;font-size:16px">${Utils.escape(t.name)}</div>
 <div style="font-size:12px;color:var(--muted)">${Utils.escape(t._deptName)} · ${tl(t.template_type)} · إصدار ${t.version||1}</div></div>${sb(t.status)}</div>
-<div style="display:flex;gap:16px;margin:10px 0;font-size:13px"><span>📋 ${t.item_count||0} بند</span><span>👥 ${t.employee_count||0} موظف</span>${t.job_role?`<span style="color:var(--muted)">دور: ${Utils.escape(t.job_role)}</span>`:''}</div>
+<div style="display:flex;gap:16px;margin:10px 0;font-size:13px"><span> ${t.item_count||0} بند</span><span> ${t.employee_count||0} موظف</span>${t.job_role?`<span style="color:var(--muted)">دور: ${Utils.escape(t.job_role)}</span>`:''}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
-<button class="btn btn-sm btn-primary" data-tm-edit="${t.id}">✏️ تعديل</button>
-<button class="btn btn-sm btn-secondary" data-tm-copy="${t.id}">📄 نسخ</button>
-${t.status==='active'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|inactive">⏸️ تعطيل</button>`:t.status==='inactive'?`<button class="btn btn-sm btn-success" data-tm-status="${t.id}|active">▶️ تفعيل</button>`:''}
-${t.status!=='archived'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|archived">🗄️ أرشفة</button>`:''}
-<button class="btn btn-sm btn-danger" data-tm-del="${t.id}">🗑️ حذف</button>
+<button class="btn btn-sm btn-primary" data-tm-edit="${t.id}"> تعديل</button>
+<button class="btn btn-sm btn-secondary" data-tm-copy="${t.id}"> نسخ</button>
+${t.status==='active'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|inactive"> تعطيل</button>`:t.status==='inactive'?`<button class="btn btn-sm btn-success" data-tm-status="${t.id}|active"> تفعيل</button>`:''}
+${t.status!=='archived'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|archived"> أرشفة</button>`:''}
+<button class="btn btn-sm btn-danger" data-tm-del="${t.id}"> حذف</button>
 </div></div></div>`).join('')+`</div>`;
 host.querySelectorAll('[data-tm-edit]').forEach(b=>b.addEventListener('click',()=>{
 const t=(window._tmCache||[]).find(x=>x.id==b.dataset.tmEdit); if(!t) return;
@@ -6827,7 +6827,7 @@ host.querySelectorAll('[data-tm-del]').forEach(b=>b.addEventListener('click',()=
 // محرّر MVP (JSON مُتحقَّق عبر create_template/update_template) — النموذج الديناميكي في م24-ج-2
 // ============================================================
 // م26: محرّر النماذج الديناميكي لـ section_based (يستبدل محرّر JSON الخام في م24-ج)
-//   • شجرة قابلة للطيّ: أقسام → أقسام فرعية → بنود + أزرار +/🗑 + إعادة توزيع
+//   • شجرة قابلة للطيّ: أقسام → أقسام فرعية → بنود + أزرار +/ + إعادة توزيع
 //   • إعادة حساب أوزان حيّة مع تلوين، تحقق عميلي فوري + خادمي عبر _validate_template_sections
 //   • pdf_based_weekly يُحوَّل لمعالج cgWiz (يلبّي تحرير المعايير أصلاً)
 //   ملاحظة: العناوين عربية لا تُحوَّل إلى slug (a-z0-9) → المفاتيح افتراضياً مرقّمة
@@ -6876,12 +6876,12 @@ const body=`<style>.modal{max-width:1100px !important;width:min(95vw,1100px) !im
 <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;padding:10px;border-radius:8px;background:#f8fafc"><strong>مجموع أوزان الأقسام</strong><strong id="te-secsum">—</strong></div>
 <div id="te-tree"></div>
 <div style="display:flex;gap:8px;margin-top:10px">
-<button class="btn btn-secondary btn-sm" data-act="add-section" type="button">➕ إضافة قسم</button>
-<button class="btn btn-secondary btn-sm" data-act="redist-sections" type="button">⚖️ إعادة توزيع أوزان الأقسام</button>
+<button class="btn btn-secondary btn-sm" data-act="add-section" type="button"> إضافة قسم</button>
+<button class="btn btn-secondary btn-sm" data-act="redist-sections" type="button"> إعادة توزيع أوزان الأقسام</button>
 </div>
 </div>`;
 const footer=`<button class="btn btn-secondary" id="te-cancel">إلغاء</button><button class="btn btn-primary" id="te-save">${st.isEdit?'حفظ':'إنشاء'}</button>`;
-Modal.show(st.isEdit?'✏️ تعديل نموذج (محزم)':'➕ إضافة نموذج (محزم)', body, footer);
+Modal.show(st.isEdit?' تعديل نموذج (محزم)':' إضافة نموذج (محزم)', body, footer);
 const root=document.getElementById('te-root');
 root.addEventListener('input', teOnInput);
 root.addEventListener('click', teOnClick);
@@ -6901,21 +6901,21 @@ const subsHtml = (s.subsections||[]).map((sub,bi)=>{
 const itemsHtml=(sub.items||[]).map((it,ii)=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0 4px 0;padding-right:18px">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-it="${ii}" data-f="label" value="${Utils.escape(it.label||'')}" placeholder="نص البند (عربي)" style="flex:1">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-it="${ii}" data-f="key" value="${Utils.escape(it.key||'')}" placeholder="key" dir="ltr" style="width:120px;direction:ltr;text-align:left">
-<button class="btn btn-sm btn-danger" data-act="del-item" data-s="${si}" data-sub="${bi}" data-it="${ii}" type="button">🗑</button></div>`).join('');
-const noItems=!(sub.items||[]).length?`<div style="color:#b45309;font-size:12px;padding:4px 18px">⚠️ لا بنود — أضف بنداً</div>`:'';
+<button class="btn btn-sm btn-danger" data-act="del-item" data-s="${si}" data-sub="${bi}" data-it="${ii}" type="button">حذف</button></div>`).join('');
+const noItems=!(sub.items||[]).length?`<div style="color:#b45309;font-size:12px;padding:4px 18px"> لا بنود — أضف بنداً</div>`:'';
 return `<div style="border:1px dashed var(--border);border-radius:6px;padding:8px;margin:6px 0;background:#fff">
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
 <span style="font-size:12px;color:var(--muted)">فرعي</span>
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-f="title" value="${Utils.escape(sub.title||'')}" placeholder="عنوان الفرعي (عربي، اختياري)" style="flex:1;min-width:140px">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-f="key" value="${Utils.escape(sub.key||'')}" placeholder="key" dir="ltr" style="width:110px;direction:ltr;text-align:left">
 <input type="number" min="0" max="100" step="0.5" class="form-control" data-s="${si}" data-sub="${bi}" data-f="weight" value="${teRound(sub.weight)}" style="width:90px" title="وزن الفرعي">
-<button class="btn btn-sm btn-danger" data-act="del-sub" data-s="${si}" data-sub="${bi}" type="button">🗑</button>
+<button class="btn btn-sm btn-danger" data-act="del-sub" data-s="${si}" data-sub="${bi}" type="button">حذف</button>
 </div>
 ${itemsHtml}${noItems}
-<button class="btn btn-sm btn-secondary" data-act="add-item" data-s="${si}" data-sub="${bi}" type="button" style="margin-top:4px">➕ بند</button>
+<button class="btn btn-sm btn-secondary" data-act="add-item" data-s="${si}" data-sub="${bi}" type="button" style="margin-top:4px"> بند</button>
 </div>`;
 }).join('');
-const noSubs=!(s.subsections||[]).length?`<div style="color:#b45309;font-size:12px;padding:4px">⚠️ لا أقسام فرعية — أضف قسماً فرعياً</div>`:'';
+const noSubs=!(s.subsections||[]).length?`<div style="color:#b45309;font-size:12px;padding:4px"> لا أقسام فرعية — أضف قسماً فرعياً</div>`:'';
 return `<div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc">
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
 <button class="btn btn-sm btn-secondary" data-act="toggle-sec" data-s="${si}" type="button" style="width:32px">${open?'▾':'▸'}</button>
@@ -6923,14 +6923,14 @@ return `<div style="border:1px solid var(--border);border-radius:8px;padding:10p
 <input class="form-control" data-s="${si}" data-f="key" value="${Utils.escape(s.key||'')}" placeholder="key" dir="ltr" style="width:120px;direction:ltr;text-align:left">
 <input type="number" min="0" max="100" step="0.5" class="form-control" data-s="${si}" data-f="weight" value="${teRound(s.weight)}" style="width:90px" title="وزن القسم">
 <select class="form-control" data-s="${si}" data-f="type" style="width:130px"><option value="non-critical" ${s.type!=='critical'?'selected':''}>non-critical</option><option value="critical" ${s.type==='critical'?'selected':''}>critical</option></select>
-<button class="btn btn-sm btn-danger" data-act="del-section" data-s="${si}" type="button">🗑</button>
+<button class="btn btn-sm btn-danger" data-act="del-section" data-s="${si}" type="button">حذف</button>
 </div>
 <div style="${open?'':'display:none'}">
 <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:13px"><span>مجموع أوزان الفرعية (= وزن القسم)</span><span class="te-subsum" data-s="${si}">${teBadge(subSum, s.weight)}</span></div>
 ${subsHtml}${noSubs}
 <div style="display:flex;gap:8px;margin-top:6px">
-<button class="btn btn-sm btn-secondary" data-act="add-sub" data-s="${si}" type="button">➕ قسم فرعي</button>
-<button class="btn btn-sm btn-secondary" data-act="redist-subs" data-s="${si}" type="button">⚖️ توزيع أوزان الفرعية</button>
+<button class="btn btn-sm btn-secondary" data-act="add-sub" data-s="${si}" type="button"> قسم فرعي</button>
+<button class="btn btn-sm btn-secondary" data-act="redist-subs" data-s="${si}" type="button"> توزيع أوزان الفرعية</button>
 </div>
 </div></div>`;
 }).join('');
@@ -7064,8 +7064,8 @@ const add=document.getElementById('tm-add'); if(add) add.addEventListener('click
 }
 function tmAddNew() {
 Modal.show('إضافة نموذج — اختر النوع', `<div style="display:flex;gap:12px;flex-wrap:wrap;padding:8px 0">
-<button class="btn btn-primary" id="tm-add-sec" style="flex:1;min-width:150px;padding:16px">📋 نموذج محزم<br><span style="font-size:11px;font-weight:400">أقسام / بنود</span></button>
-<button class="btn btn-primary" id="tm-add-cg" style="flex:1;min-width:150px;padding:16px">📄 نموذج CG<br><span style="font-size:11px;font-weight:400">PDF / معايير</span></button>
+<button class="btn btn-primary" id="tm-add-sec" style="flex:1;min-width:150px;padding:16px"> نموذج محزم<br><span style="font-size:11px;font-weight:400">أقسام / بنود</span></button>
+<button class="btn btn-primary" id="tm-add-cg" style="flex:1;min-width:150px;padding:16px"> نموذج CG<br><span style="font-size:11px;font-weight:400">PDF / معايير</span></button>
 </div>`, `<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button>`);
 document.getElementById('tm-add-sec').addEventListener('click', ()=>{ Modal.close(); templateEditorModal(null, 'section_based'); });
 document.getElementById('tm-add-cg').addEventListener('click', ()=>{ Modal.close(); openCgWizard('new', null); });
@@ -7081,9 +7081,9 @@ const sectionsHTML = CRITERIA.sections.map(s => `
 <div style="font-size:12px;color:var(--muted)">المفتاح: ${s.key} | الوزن: ${s.weight} نقطة | الأقسام الفرعية: ${s.subsections.length}</div>
 </div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-sm btn-primary" data-edit-section="${s.key}">✏️</button>
-<button class="btn btn-sm btn-success" data-add-sub="${s.key}">➕ قسم فرعي</button>
-${CRITERIA.sections.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-section="${s.key}">🗑️</button>` : ''}
+<button class="btn btn-sm btn-primary" data-edit-section="${s.key}">تعديل</button>
+<button class="btn btn-sm btn-success" data-add-sub="${s.key}"> قسم فرعي</button>
+${CRITERIA.sections.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-section="${s.key}">حذف</button>` : ''}
 </div>
 </div>
 <div class="card-body" style="padding:0">
@@ -7091,21 +7091,21 @@ ${s.subsections.map(sub => `
 <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:#f8fafc">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
 <div style="flex:1">
-<div style="font-weight:700;color:var(--primary)">📁 ${Utils.escape(sub.title)} ${sub.weight ? `<span style="font-weight:400;font-size:12px;color:var(--muted)">(${sub.weight} نقطة)</span>` : ''}</div>
+<div style="font-weight:700;color:var(--primary)"> ${Utils.escape(sub.title)} ${sub.weight ? `<span style="font-weight:400;font-size:12px;color:var(--muted)">(${sub.weight} نقطة)</span>` : ''}</div>
 <div style="font-size:11px;color:var(--muted)">${sub.key} - ${sub.items.length} بند</div>
 </div>
 <div style="display:flex;gap:6px">
-<button class="btn btn-sm btn-primary" data-edit-sub="${s.key}|${sub.key}">✏️</button>
-<button class="btn btn-sm btn-success" data-add-item="${s.key}|${sub.key}">➕ بند</button>
-${s.subsections.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-sub="${s.key}|${sub.key}">🗑️</button>` : ''}
+<button class="btn btn-sm btn-primary" data-edit-sub="${s.key}|${sub.key}">تعديل</button>
+<button class="btn btn-sm btn-success" data-add-item="${s.key}|${sub.key}"> بند</button>
+${s.subsections.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-sub="${s.key}|${sub.key}">حذف</button>` : ''}
 </div>
 </div>
 ${sub.items.map(it => `
 <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:white;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;gap:10px">
 <div style="flex:1;font-size:13px">${Utils.escape(it.label)}</div>
 <div style="display:flex;gap:6px">
-<button class="btn btn-sm btn-primary" data-edit-item="${s.key}|${sub.key}|${it.key}">✏️</button>
-${sub.items.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-item="${s.key}|${sub.key}|${it.key}">🗑️</button>` : ''}
+<button class="btn btn-sm btn-primary" data-edit-item="${s.key}|${sub.key}|${it.key}">تعديل</button>
+${sub.items.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-item="${s.key}|${sub.key}|${it.key}">حذف</button>` : ''}
 </div>
 </div>`).join('')}
 </div>`).join('')}
@@ -7114,8 +7114,8 @@ ${sub.items.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-item="$
 
 return `${renderMahzamTemplatesSection()}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-<div style="color:var(--muted);font-size:14px">📊 إجمالي: ${CRITERIA.sections.length} قسم | ${CRITERIA.sections.reduce((s,sec) => s + sec.subsections.length, 0)} قسم فرعي | ${CRITERIA.sections.reduce((s,sec) => s + sec.subsections.reduce((ss,sub)=>ss+sub.items.length, 0), 0)} بند</div>
-<button class="btn btn-success" id="add-section-btn">➕ إضافة قسم رئيسي</button>
+<div style="color:var(--muted);font-size:14px"> إجمالي: ${CRITERIA.sections.length} قسم | ${CRITERIA.sections.reduce((s,sec) => s + sec.subsections.length, 0)} قسم فرعي | ${CRITERIA.sections.reduce((s,sec) => s + sec.subsections.reduce((ss,sub)=>ss+sub.items.length, 0), 0)} بند</div>
+<button class="btn btn-success" id="add-section-btn"> إضافة قسم رئيسي</button>
 </div>
 ${sectionsHTML}`;
 }
@@ -7124,9 +7124,9 @@ function renderSettingsWeights() {
 const totalWeight = CRITERIA.sections.reduce((s,sec) => s+sec.weight, 0);
 return `
 <div class="alert alert-info">
-ℹ️ يجب أن يكون مجموع أوزان الأقسام الرئيسية = <strong>100 نقطة</strong>. الحالي: <strong>${totalWeight}</strong>
+ يجب أن يكون مجموع أوزان الأقسام الرئيسية = <strong>100 نقطة</strong>. الحالي: <strong>${totalWeight}</strong>
 </div>
-${totalWeight !== 100 ? '<div class="alert alert-warning">⚠️ تحذير: مجموع النقاط لا يساوي 100. هذا قد يؤدي إلى نتائج غير متوقعة.</div>' : ''}
+${totalWeight !== 100 ? '<div class="alert alert-warning"> تحذير: مجموع النقاط لا يساوي 100. هذا قد يؤدي إلى نتائج غير متوقعة.</div>' : ''}
 <form id="weights-form">
 ${CRITERIA.sections.map(s => `
 <div class="card">
@@ -7153,7 +7153,7 @@ ${s.subsections.map(sub => `
 </div>` : ''}
 </div>
 </div>`).join('')}
-<button type="submit" class="btn btn-primary" style="padding:12px 30px;font-size:15px">💾 حفظ الأوزان</button>
+<button type="submit" class="btn btn-primary" style="padding:12px 30px;font-size:15px"> حفظ الأوزان</button>
 </form>`;
 }
 
@@ -7164,25 +7164,25 @@ const emp = DB.getUser(e.employee_id);
 const evr = DB.getUser(e.evaluator_id);
 return `<tr>
 <td>#${e.id}</td>
-<td>${e.communication_type==='chat'?'<span title="محادثة">💬</span> ':e.communication_type==='call'?'<span title="اتصال">📞</span> ':''}${Utils.escape(emp?emp.full_name:'-')}</td>
+<td>${e.communication_type==='chat'?'<span title="محادثة">محادثة</span> ':e.communication_type==='call'?'<span title="اتصال">اتصال</span> ':''}${Utils.escape(emp?emp.full_name:'-')}</td>
 <td>${Utils.escape(evr?evr.full_name:'-')}</td>
 <td>${Utils.formatDate(e.evaluation_date)}</td>
 <td>${e.total_score}/100</td>
 <td>${Utils.gradeBadge(e.percentage, e.pass_score_snapshot ?? 85)}</td>
 <td>
-<button class="btn btn-sm btn-primary" data-nav-eval="${e.id}">👁️ عرض</button>
+<button class="btn btn-sm btn-primary" data-nav-eval="${e.id}"> عرض</button>
 ${(!e.template_type || e.template_type === 'section_based' || e.template_type === 'pdf_based_weekly')
-  ? `<button class="btn btn-sm btn-warning" data-edit-eval="${e.id}">✏️ تعديل</button>`
+  ? `<button class="btn btn-sm btn-warning" data-edit-eval="${e.id}"> تعديل</button>`
   : `<span style="font-size:11px;color:var(--muted)" title="التقييمات الأسبوعية تُعدَّل من صفحة القسم">التعديل من صفحة القسم</span>`}
-<button class="btn btn-sm btn-danger" data-del-eval="${e.id}">🗑️ حذف</button>
+<button class="btn btn-sm btn-danger" data-del-eval="${e.id}"> حذف</button>
 </td>
 </tr>`;
 }).join('');
 
 return `
-<div class="alert alert-info">ℹ️ من هنا يمكنك تعديل أو حذف أي تقييم سابق. سيتم إرسال إشعار للموظف عند تعديل تقييمه.</div>
+<div class="alert alert-info"> من هنا يمكنك تعديل أو حذف أي تقييم سابق. سيتم إرسال إشعار للموظف عند تعديل تقييمه.</div>
 <div class="card">
-<div class="card-header"><div class="card-title">📝 جميع التقييمات (${evals.length})</div></div>
+<div class="card-header"><div class="card-title"> جميع التقييمات (${evals.length})</div></div>
 <table class="table">
 <thead><tr><th>#</th><th>الموظف</th><th>المقيِّم</th><th>التاريخ</th><th>الدرجة</th><th>التقدير</th><th>إجراءات</th></tr></thead>
 <tbody>${rows || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">لا توجد تقييمات</td></tr>'}</tbody>
@@ -7320,8 +7320,8 @@ function renderSettingsCg() {
 const _r = currentParams.role || '';
 const roleOpts = JOB_ROLES.map(([v,l]) => `<option value="${v}" ${v===_r?'selected':''}>${l}</option>`).join('');
 return `<div class="card"><div class="card-body"><div class="form-group" style="margin:0"><label class="form-label">النموذج (حسب المسمى الوظيفي)</label>
-<select class="form-control" id="cg-role-select" onchange="loadCgSettings(this.value)" style="max-width:320px"><option value="" ${_r?'':'selected'}>🟣 النموذج الافتراضي</option>${roleOpts}</select></div></div></div>
-<div id="cg-settings-body"><div class="card"><div class="card-body">⏳ جارٍ تحميل النموذج…</div></div></div>`;
+<select class="form-control" id="cg-role-select" onchange="loadCgSettings(this.value)" style="max-width:320px"><option value="" ${_r?'':'selected'}> النموذج الافتراضي</option>${roleOpts}</select></div></div></div>
+<div id="cg-settings-body"><div class="card"><div class="card-body"> جارٍ تحميل النموذج…</div></div></div>`;
 }
 async function loadCgSettings(role) {
 const host = document.getElementById('cg-settings-body');
@@ -7333,7 +7333,7 @@ if (!tpl) {
 const def = await fetchCgRoleTemplate(null);
 window._cgEdit = null;
 host.innerHTML = `<div class="alert alert-info">لا يوجد نموذج مخصّص لهذا المسمى — سيُستخدم <strong>النموذج الافتراضي</strong> عند التقييم.</div>
-${def ? '<button class="btn btn-primary" onclick="createCgRoleTemplate()">➕ إنشاء نموذج مخصّص (نسخ من الافتراضي)</button>' : '<div class="alert alert-danger">لا يوجد نموذج افتراضي</div>'}`;
+${def ? '<button class="btn btn-primary" onclick="createCgRoleTemplate()"> إنشاء نموذج مخصّص (نسخ من الافتراضي)</button>' : '<div class="alert alert-danger">لا يوجد نموذج افتراضي</div>'}`;
 return;
 }
 window._cgEdit = JSON.parse(JSON.stringify(tpl.template_jsonb));
@@ -7369,12 +7369,12 @@ const critRows = crit.map((c,i) => `<div class="card" style="margin-bottom:8px">
 const types = t.allowed_action_types || [];
 const typeChips = types.map((ty,i)=>`<span class="badge badge-info" style="margin:2px;font-size:13px">${Utils.escape(actionTypeLabel(ty))} <a href="#" class="cg-type-del" data-i="${i}" style="color:#fff;text-decoration:none">✕</a></span>`).join('') || '<span style="color:var(--muted)">لا يوجد</span>';
 host.innerHTML = `
-<div class="alert ${totalW===100?'alert-success':'alert-warning'}">مجموع الأوزان: <strong>${totalW}%</strong> ${totalW===100?'✅':'— يجب أن يساوي 100% قبل الحفظ'}</div>
-<div class="card"><div class="card-header"><div class="card-title">📊 معايير التقييم</div></div><div class="card-body">
+<div class="alert ${totalW===100?'alert-success':'alert-warning'}">مجموع الأوزان: <strong>${totalW}%</strong> ${totalW===100?'':'— يجب أن يساوي 100% قبل الحفظ'}</div>
+<div class="card"><div class="card-header"><div class="card-title"> معايير التقييم</div></div><div class="card-body">
 ${critRows || '<div class="alert alert-info">لا توجد معايير.</div>'}
-<button class="btn btn-secondary" id="cg-add-crit">➕ إضافة معيار</button>
+<button class="btn btn-secondary" id="cg-add-crit"> إضافة معيار</button>
 </div></div>
-<div class="card"><div class="card-header"><div class="card-title">⚙️ إعدادات متقدمة</div></div><div class="card-body">
+<div class="card"><div class="card-header"><div class="card-title"> إعدادات متقدمة</div></div><div class="card-body">
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">نافذة الاعتراض (ساعات)</label><input type="number" min="1" class="form-control" id="cg-obj-hours" value="${t.objection_window_hours||48}"></div>
 <div class="form-group"><label class="form-label">الحد الأقصى لحجم PDF (ميجا) <span style="color:var(--muted);font-size:11px">(الأقصى 20)</span></label><input type="number" min="1" max="20" class="form-control" id="cg-pdf-size" value="${t.pdf_max_size_mb||20}"></div>
@@ -7383,7 +7383,7 @@ ${critRows || '<div class="alert alert-info">لا توجد معايير.</div>'}
 <div style="display:flex;gap:8px"><input class="form-control" id="cg-new-type" placeholder="كود الإجراء (إنجليزي، مثل: suspension)" style="max-width:260px"><button class="btn btn-secondary" id="cg-add-type">إضافة</button></div>
 </div>
 </div></div>
-<div style="display:flex;justify-content:flex-end"><button class="btn btn-success" id="cg-save-tpl" style="padding:12px 26px">💾 حفظ نموذج Creative Gene</button></div>
+<div style="display:flex;justify-content:flex-end"><button class="btn btn-success" id="cg-save-tpl" style="padding:12px 26px"> حفظ نموذج Creative Gene</button></div>
 <div class="alert alert-info" style="margin-top:12px;font-size:13px">تعديل/حذف/إضافة معيار أو تغيير الأوزان لا يؤثّر على التقييمات السابقة (محفوظة بـ snapshot) — يُطبَّق على التقييمات الجديدة فقط.</div>`;
 attachCgEditorHandlers();
 }
@@ -7573,17 +7573,17 @@ const ROLE_NAMES = { real_estate_marketer:'مسوّق عقاري', designer:'م�
 
 function renderDepartments(activeTab, deptId) {
 if (currentUser.role !== 'admin' && currentUser.role !== 'quality_officer') return '<div class="alert alert-danger">غير مصرح</div>';
-if (!window._departments) { loadDepartments(true).then(() => { if (currentPage === 'departments') navigate('departments', { tab: activeTab, dept: deptId }); }); return '<div class="card"><div class="card-body">⏳ جارٍ التحميل…</div></div>'; }
+if (!window._departments) { loadDepartments(true).then(() => { if (currentPage === 'departments') navigate('departments', { tab: activeTab, dept: deptId }); }); return '<div class="card"><div class="card-body"> جارٍ التحميل…</div></div>'; }
 const isAdmin = currentUser.role === 'admin' || currentUser.role === 'quality_officer';
 const tab = activeTab || 'depts';
 const tabsBar = `<div style="display:flex;gap:8px;margin-bottom:16px">
-<button class="btn btn-sm ${tab==='depts'?'btn-primary':'btn-secondary'}" onclick="navigate('departments',{tab:'depts'})">🗂️ الأقسام</button>
-<button class="btn btn-sm ${tab==='templates'?'btn-primary':'btn-secondary'}" onclick="navigate('departments',{tab:'templates',dept:${deptId||'null'}})">📋 نماذج التقييم</button></div>`;
-const header = `<div class="page-header"><div><div class="page-title">🗂️ الأقسام والنماذج</div><div class="page-subtitle">إدارة الأقسام ونماذج تقييمها</div></div>
-${isAdmin && tab==='depts' ? '<button class="btn btn-primary" onclick="departmentModal()">➕ إضافة قسم</button>' : ''}</div>`;
+<button class="btn btn-sm ${tab==='depts'?'btn-primary':'btn-secondary'}" onclick="navigate('departments',{tab:'depts'})"> الأقسام</button>
+<button class="btn btn-sm ${tab==='templates'?'btn-primary':'btn-secondary'}" onclick="navigate('departments',{tab:'templates',dept:${deptId||'null'}})"> نماذج التقييم</button></div>`;
+const header = `<div class="page-header"><div><div class="page-title"> الأقسام والنماذج</div><div class="page-subtitle">إدارة الأقسام ونماذج تقييمها</div></div>
+${isAdmin && tab==='depts' ? '<button class="btn btn-primary" onclick="departmentModal()"> إضافة قسم</button>' : ''}</div>`;
 return header + tabsBar + (tab === 'templates' ? renderTemplatesTab(deptId) : renderDeptsTab(isAdmin));
 }
-function tmplTypeLabel(t) { return t==='task_based_weekly'?'📅 أسبوعي':(t==='section_based'?'📋 أقسام (بنود)':(t==='pdf_based_weekly'?'📄 PDF (معايير)':'—')); }
+function tmplTypeLabel(t) { return t==='task_based_weekly'?' أسبوعي':(t==='section_based'?' أقسام (بنود)':(t==='pdf_based_weekly'?' PDF (معايير)':'—')); }
 function renderDeptsTab(isAdmin) {
 const canPass = currentUser.role === 'admin' || currentUser.role === 'quality_officer';
 const rows = window._departments.map(d => { const ps = d.pass_score != null ? d.pass_score : 80;
@@ -7663,10 +7663,10 @@ const list = (byDept[d.id]||[]).sort((a,b) => (a.job_role?1:0)-(b.job_role?1:0) 
 if (isCg) { html += cgTemplatesCardHTML(d, list); return; }
 // محزم/أخرى: عرض بسيط (النماذج الفعّالة) يقود لإعدادات النموذج
 const items = list.filter(t=>t.is_active).map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border)">
-<div>📄 <strong>${t.job_role?'نموذج '+Utils.escape(cgRoleArabic(t.job_role)):'النموذج الافتراضي'}</strong> <span style="color:var(--muted);font-size:12px">v${t.version}</span></div>
+<div> <strong>${t.job_role?'نموذج '+Utils.escape(cgRoleArabic(t.job_role)):'النموذج الافتراضي'}</strong> <span style="color:var(--muted);font-size:12px">v${t.version}</span></div>
 <div>${cgTemplateCanManage()?`<button class="btn btn-sm btn-warning" onclick="navigate('settings',{tab:'form'})">تعديل</button>`:'<span style="color:var(--muted)">عرض فقط</span>'}</div>
 </div>`).join('') || '<div style="padding:14px;color:var(--muted)">لا نماذج</div>';
-html += `<div class="card" style="margin-bottom:16px;border-top:4px solid #1976d2"><div class="card-header"><div class="card-title">📊 ${Utils.escape(d.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">${tmplTypeLabel(d.template_type)} · ${list.filter(t=>t.is_active).length} نموذج</span></div></div><div class="card-body" style="padding:0">${items}</div></div>`;
+html += `<div class="card" style="margin-bottom:16px;border-top:4px solid #1976d2"><div class="card-header"><div class="card-title"> ${Utils.escape(d.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">${tmplTypeLabel(d.template_type)} · ${list.filter(t=>t.is_active).length} نموذج</span></div></div><div class="card-body" style="padding:0">${items}</div></div>`;
 });
 host.innerHTML = html || '<div class="alert alert-info">لا توجد أقسام.</div>';
 }
@@ -7688,18 +7688,18 @@ const isDefault = !t.job_role;
 const jr = t.job_role ? `<code dir="ltr">${Utils.escape(t.job_role)}</code>` : '<span style="color:var(--muted)">— (افتراضي)</span>';
 let actions = '';
 if (manage) {
-actions += `<button class="btn btn-sm btn-warning" onclick="openCgWizard('edit','${t.job_role||''}')">✏️ تعديل</button>`;
+actions += `<button class="btn btn-sm btn-warning" onclick="openCgWizard('edit','${t.job_role||''}')"> تعديل</button>`;
 actions += ` <button class="btn btn-sm btn-secondary" onclick="openCgWizard('duplicate','${t.job_role||''}')">⧉ نسخ</button>`;
 if (!isDefault) {
-actions += ` <button class="btn btn-sm ${t.is_active?'btn-secondary':'btn-success'}" onclick="cgTemplateToggle('${t.job_role}',${!t.is_active})">${t.is_active?'⏸ تعطيل':'▶ تفعيل'}</button>`;
-actions += ` <button class="btn btn-sm btn-danger" onclick="cgTemplateDelete('${t.job_role}','${Utils.escape(tplJobTitle(t)).replace(/'/g,'')}')">🗑 حذف</button>`;
+actions += ` <button class="btn btn-sm ${t.is_active?'btn-secondary':'btn-success'}" onclick="cgTemplateToggle('${t.job_role}',${!t.is_active})">${t.is_active?' تعطيل':' تفعيل'}</button>`;
+actions += ` <button class="btn btn-sm btn-danger" onclick="cgTemplateDelete('${t.job_role}','${Utils.escape(tplJobTitle(t)).replace(/'/g,'')}')"> حذف</button>`;
 }
 } else actions = '<span style="color:var(--muted)">عرض فقط</span>';
 return `<tr><td><strong>${Utils.escape(tplName(t))}</strong></td><td>${Utils.escape(tplJobTitle(t))}</td><td>${jr}</td><td style="text-align:center">${crit.length}</td><td style="text-align:center">${sumBadge}</td><td>${statusBadge}</td><td style="white-space:nowrap">${actions}</td></tr>`;
 }).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">لا نماذج</td></tr>';
-const addBtn = manage ? `<button class="btn btn-primary" onclick="openCgWizard('new',null)">➕ إضافة نموذج جديد</button>` : '';
+const addBtn = manage ? `<button class="btn btn-primary" onclick="openCgWizard('new',null)"> إضافة نموذج جديد</button>` : '';
 return `<div class="card" style="margin-bottom:16px;border-top:4px solid #1D5BD8">
-<div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div class="card-title">🎨 ${Utils.escape(d.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">نماذج PDF · ${list.length}</span></div>${addBtn}</div>
+<div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div class="card-title"> ${Utils.escape(d.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">نماذج PDF · ${list.length}</span></div>${addBtn}</div>
 <div style="overflow-x:auto"><table class="table"><thead><tr><th>اسم النموذج</th><th>المسمى الوظيفي</th><th>job_role</th><th style="text-align:center">المعايير</th><th style="text-align:center">مجموع الأوزان</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table></div>
 </div>`;
 }
@@ -7727,14 +7727,14 @@ cgWizShow();
 }
 function cgWizShow() {
 const w = window._cgWiz; if (!w) return;
-const titles = { new:'➕ نموذج Creative Gene جديد', edit:'✏️ تعديل نموذج', duplicate:'⧉ نسخ نموذج' };
+const titles = { new:' نموذج Creative Gene جديد', edit:' تعديل نموذج', duplicate:'⧉ نسخ نموذج' };
 const stepLabel = ['1. البيانات الأساسية','2. المعايير والأوزان','3. المعاينة والحفظ'][w.step-1];
 let body = `<div style="display:flex;gap:6px;margin-bottom:12px">${[1,2,3].map(s=>`<div style="flex:1;height:6px;border-radius:3px;background:${s<=w.step?'#1D5BD8':'#e2e8f0'}"></div>`).join('')}</div><div style="font-weight:700;margin-bottom:12px;color:#1D5BD8">${stepLabel}</div>`;
 body += w.step===1 ? cgWizStep1HTML() : w.step===2 ? cgWizStep2HTML() : cgWizStep3HTML();
 let footer = '';
 if (w.step>1) footer += `<button class="btn btn-secondary" id="wiz-back">→ السابق</button>`;
 footer += `<button class="btn btn-secondary" onclick="Modal.close()">إلغاء</button>`;
-footer += w.step<3 ? `<button class="btn btn-primary" id="wiz-next">التالي ←</button>` : `<button class="btn btn-success" id="wiz-save">💾 حفظ النموذج</button>`;
+footer += w.step<3 ? `<button class="btn btn-primary" id="wiz-next">التالي ←</button>` : `<button class="btn btn-success" id="wiz-save"> حفظ النموذج</button>`;
 Modal.show(titles[w.mode], body, footer);
 cgWizAttach();
 }
@@ -7744,23 +7744,23 @@ return `<div class="form-group"><label class="form-label">اسم النموذج 
 <div class="form-group"><label class="form-label">المسمى الوظيفي (بالعربي) *</label><input class="form-control" id="wiz-jtitle" value="${Utils.escape(t.job_title||'')}" placeholder="مثال: مصوّر فيديو"></div>
 <div class="form-group"><label class="form-label">المعرّف التقني (job_role) * <span title="معرّف إنجليزي فريد بأحرف صغيرة وأرقام و_ فقط — يربط الموظف بالنموذج ولا يظهر للموظفين" style="cursor:help;color:#1D5BD8">ⓘ</span></label>
 <input class="form-control" id="wiz-jrole" dir="ltr" value="${Utils.escape(t.job_role||'')}" placeholder="videographer" ${locked?'disabled style="background:#f1f5f9;color:#64748b"':''}>
-${locked?'<div style="font-size:12px;color:var(--muted);margin-top:4px">🔒 لا يمكن تغيير المعرّف التقني لنموذج موجود (يحافظ على ربط التقييمات)</div>':'<button type="button" class="btn btn-sm btn-secondary" id="wiz-gen" style="margin-top:6px">توليد من الاسم</button>'}</div>`;
+${locked?'<div style="font-size:12px;color:var(--muted);margin-top:4px"> لا يمكن تغيير المعرّف التقني لنموذج موجود (يحافظ على ربط التقييمات)</div>':'<button type="button" class="btn btn-sm btn-secondary" id="wiz-gen" style="margin-top:6px">توليد من الاسم</button>'}</div>`;
 }
 function cgWizStep2HTML() {
 const w = window._cgWiz, crit = w.tpl.criteria;
 const sum = Math.round(crit.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok = Math.round(sum)===100;
-const rows = crit.map((c,i)=>`<tr><td><input class="form-control wiz-cname" data-i="${i}" value="${Utils.escape(c.name||'')}" placeholder="اسم المعيار"></td><td style="width:120px"><input type="number" min="0" max="100" step="0.5" class="form-control wiz-cw" data-i="${i}" value="${c.weight}"></td><td style="width:52px"><button class="btn btn-sm btn-danger wiz-cdel" data-i="${i}">🗑</button></td></tr>`).join('');
+const rows = crit.map((c,i)=>`<tr><td><input class="form-control wiz-cname" data-i="${i}" value="${Utils.escape(c.name||'')}" placeholder="اسم المعيار"></td><td style="width:120px"><input type="number" min="0" max="100" step="0.5" class="form-control wiz-cw" data-i="${i}" value="${c.weight}"></td><td style="width:52px"><button class="btn btn-sm btn-danger wiz-cdel" data-i="${i}">حذف</button></td></tr>`).join('');
 return `<div style="overflow-x:auto"><table class="table"><thead><tr><th>اسم المعيار</th><th>الوزن</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-<button type="button" class="btn btn-secondary btn-sm" id="wiz-addcrit">➕ إضافة معيار</button>
+<button type="button" class="btn btn-secondary btn-sm" id="wiz-addcrit"> إضافة معيار</button>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px;border-radius:8px;background:${ok?'#f0fdf4':'#fef2f2'}"><strong>مجموع الأوزان</strong><strong id="wiz-sum" style="font-size:22px;color:${ok?'#16a34a':'#dc2626'}">${sum} / 100</strong></div>
-<div id="wiz-sum-note" style="font-size:12px;margin-top:4px;color:${ok?'#16a34a':'#dc2626'}">${ok?'✓ المجموع صحيح':'⚠️ يجب أن يساوي المجموع 100 قبل الحفظ'}</div>`;
+<div id="wiz-sum-note" style="font-size:12px;margin-top:4px;color:${ok?'#16a34a':'#dc2626'}">${ok?'✓ المجموع صحيح':' يجب أن يساوي المجموع 100 قبل الحفظ'}</div>`;
 }
 function cgWizStep3HTML() {
 const w = window._cgWiz, t = w.tpl;
 const sum = Math.round(t.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100;
 const rows = t.criteria.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)"><span>${Utils.escape(c.name||'—')}</span><strong>0 - ${c.weight}</strong></div>`).join('');
-const warn = (w.mode!=='new') ? '<div class="alert alert-info" style="margin-top:12px;font-size:13px">ℹ️ التعديلات ستُطبَّق على التقييمات الجديدة فقط، والتقييمات السابقة تحتفظ بالنموذج القديم (snapshot).</div>' : '';
-return `<div class="card"><div class="card-header"><div class="card-title">📄 ${Utils.escape(t.name||'—')} <span style="font-size:12px;color:var(--muted);font-weight:400">(كما سيراها موظف الجودة)</span></div></div><div class="card-body">
+const warn = (w.mode!=='new') ? '<div class="alert alert-info" style="margin-top:12px;font-size:13px"> التعديلات ستُطبَّق على التقييمات الجديدة فقط، والتقييمات السابقة تحتفظ بالنموذج القديم (snapshot).</div>' : '';
+return `<div class="card"><div class="card-header"><div class="card-title"> ${Utils.escape(t.name||'—')} <span style="font-size:12px;color:var(--muted);font-weight:400">(كما سيراها موظف الجودة)</span></div></div><div class="card-body">
 <div style="margin-bottom:10px;font-size:13px">المسمى الوظيفي: <strong>${Utils.escape(t.job_title||'—')}</strong> · المعرّف: <code dir="ltr">${Utils.escape(t.job_role||'—')}</code></div>
 <div style="font-weight:700;margin-bottom:6px">المعايير (${t.criteria.length}) — الدرجة القصوى لكل معيار:</div>${rows}
 <div style="display:flex;justify-content:space-between;padding-top:8px;margin-top:6px;border-top:2px solid var(--border)"><strong>المجموع</strong><strong style="color:var(--primary)">${sum} / 100</strong></div>
@@ -7784,7 +7784,7 @@ if(w.step===1){ const gen=document.getElementById('wiz-gen'); if(gen) gen.addEve
 if(w.step===2){
 const add=document.getElementById('wiz-addcrit'); if(add) add.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.push({id:'c_'+Date.now(),name:'',weight:0,type:'score',min:0,max:100}); cgWizShow(); });
 document.querySelectorAll('.wiz-cdel').forEach(b=>b.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.splice(+b.dataset.i,1); cgWizShow(); }));
-const recompute=()=>{ cgWizSyncStep2(); const sum=Math.round(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok=Math.round(sum)===100; const el=document.getElementById('wiz-sum'), note=document.getElementById('wiz-sum-note'); if(el){el.textContent=sum+' / 100'; el.style.color=ok?'#16a34a':'#dc2626';} if(note){note.textContent=ok?'✓ المجموع صحيح':'⚠️ يجب أن يساوي المجموع 100 قبل الحفظ'; note.style.color=ok?'#16a34a':'#dc2626';} };
+const recompute=()=>{ cgWizSyncStep2(); const sum=Math.round(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok=Math.round(sum)===100; const el=document.getElementById('wiz-sum'), note=document.getElementById('wiz-sum-note'); if(el){el.textContent=sum+' / 100'; el.style.color=ok?'#16a34a':'#dc2626';} if(note){note.textContent=ok?'✓ المجموع صحيح':' يجب أن يساوي المجموع 100 قبل الحفظ'; note.style.color=ok?'#16a34a':'#dc2626';} };
 document.querySelectorAll('.wiz-cw').forEach(i=>i.addEventListener('input',recompute));
 }
 }
@@ -7838,7 +7838,7 @@ Toast.success('تم'); loadTemplatesTree();
 }).catch(e=>Toast.error(e.message));
 }
 async function cgTemplateDelete(jobRole, jobTitle) {
-const ok = await confirmDanger(`حذف نموذج «${Utils.escape(jobTitle||jobRole)}» نهائياً؟<br>إن كان مستخدماً في تقييمات سابقة فسيُمنع الحذف — عندها استخدم <b>التعطيل</b> بدلاً منه.`, '🗑️ حذف النموذج');
+const ok = await confirmDanger(`حذف نموذج «${Utils.escape(jobTitle||jobRole)}» نهائياً؟<br>إن كان مستخدماً في تقييمات سابقة فسيُمنع الحذف — عندها استخدم <b>التعطيل</b> بدلاً منه.`, ' حذف النموذج');
 if(!ok) return;
 const { data, error } = await window.sb.rpc('delete_evaluation_template',{ p_session_token:cgToken(), p_department_id:cgDeptId(), p_job_role:jobRole });
 const r = Array.isArray(data)?data[0]:data;

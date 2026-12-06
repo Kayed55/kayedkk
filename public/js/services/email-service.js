@@ -5,10 +5,10 @@
  * Module: EmailJS Service Layer (Universal Single-Template Edition)
  * طبقة بريد مركزية تستخدم قالبًا واحدًا (template_miyar_site_v1) لجميع أنواع الإشعارات.
  *
- *  ✅ قالب واحد فقط في EmailJS — يتكيّف عبر مجموعة متغيّرات موحّدة.
- *  ✅ Safe no-op — إذا كانت الإعدادات فارغة، النظام يستمر بالعمل دون كسر.
- *  ✅ Non-blocking — كل دوال الإرسال async وتُستدعى بعد نجاح الحفظ.
- *  ✅ Error-tolerant — أي فشل في الإرسال يُسجَّل في console + audit_logs.
+ *   قالب واحد فقط في EmailJS — يتكيّف عبر مجموعة متغيّرات موحّدة.
+ *   Safe no-op — إذا كانت الإعدادات فارغة، النظام يستمر بالعمل دون كسر.
+ *   Non-blocking — كل دوال الإرسال async وتُستدعى بعد نجاح الحفظ.
+ *   Error-tolerant — أي فشل في الإرسال يُسجَّل في console + audit_logs.
  *
  * متغيّرات القالب الموحّد المتاحة:
  *   to_email, to_name, subject, intro_message,
@@ -31,7 +31,7 @@ const UNIVERSAL_TEMPLATE_ID = 'template_miyar_site_v1';
 const SYSTEM_URL   = 'https://mhzm-quality.com';
 
 // ============================================
-// إعدادات EmailJS — ✏️ عدّل هذه القيم من dashboard.emailjs.com
+// إعدادات EmailJS —  عدّل هذه القيم من dashboard.emailjs.com
 // ============================================
 const EMAILJS_CONFIG = {
   // المفاتيح الأساسية (مطلوبة) — قالب واحد لكل النظام
@@ -82,12 +82,12 @@ window.EmailService = (function() {
     _initialized = true;
 
     if (typeof window.emailjs === 'undefined') {
-      _log('warn', '⚠️ مكتبة EmailJS غير محمّلة. أضف <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script> في index.html');
+      _log('warn', ' مكتبة EmailJS غير محمّلة. أضف <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script> في index.html');
       return false;
     }
 
     if (!_isConfigured()) {
-      _log('warn', '⚠️ EmailJS غير مُهيّأ. عدّل EMAILJS_CONFIG في public/js/services/email-service.js. الإرسال معطّل حتى يتم الإعداد.');
+      _log('warn', ' EmailJS غير مُهيّأ. عدّل EMAILJS_CONFIG في public/js/services/email-service.js. الإرسال معطّل حتى يتم الإعداد.');
       return false;
     }
 
@@ -97,7 +97,7 @@ window.EmailService = (function() {
       _log('info', '✓ EmailJS جاهز');
       return true;
     } catch (e) {
-      _log('error', '❌ فشل تهيئة EmailJS:', e && e.message);
+      _log('error', ' فشل تهيئة EmailJS:', e && e.message);
       return false;
     }
   }
@@ -159,9 +159,9 @@ window.EmailService = (function() {
       return { ok: true, status: result && result.status, recipient: recipient };
     } catch (err) {
       const msg = (err && (err.text || err.message)) || String(err);
-      _log('error', `❌ فشل إرسال البريد (${eventKey}) إلى ${recipient}:`, msg);
+      _log('error', ` فشل إرسال البريد (${eventKey}) إلى ${recipient}:`, msg);
       _audit('email_failed', `(${eventKey}) → ${recipient}: ${msg}`);
-      if (!options.silent) _toast('⚠️ تعذّر إرسال الإشعار البريدي (تم حفظ العملية)', 'warning');
+      if (!options.silent) _toast(' تعذّر إرسال الإشعار البريدي (تم حفظ العملية)', 'warning');
       return { ok: false, error: msg, recipient: recipient };
     }
   }

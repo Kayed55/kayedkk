@@ -7,7 +7,7 @@ return `
 </div>
 <div class="grid grid-2">
 <div class="card">
-<div class="card-header"><div class="card-title">👤 البيانات الشخصية</div></div>
+<div class="card-header"><div class="card-title"> البيانات الشخصية</div></div>
 <div class="card-body">
 <form id="profile-form">
 <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-control" id="pf-name" value="${Utils.escape(u.full_name)}"></div>
@@ -15,14 +15,14 @@ return `
 <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-control" id="pf-phone" value="${Utils.escape(u.phone||'')}"></div>
 <div class="form-group"><label class="form-label">القسم</label><input class="form-control" value="${Utils.escape(u.department||'')}" disabled></div>
 <div class="form-group"><label class="form-label">الدور</label><input class="form-control" value="${Utils.roleLabel(u.role)}" disabled></div>
-<button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
+<button type="submit" class="btn btn-primary"> حفظ التعديلات</button>
 </form>
 </div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">🔒 تغيير كلمة المرور</div></div>
+<div class="card-header"><div class="card-title"> تغيير كلمة المرور</div></div>
 <div class="card-body">
-${u.must_change_password ? '<div class="alert alert-warning" style="margin-bottom:14px">⚠️ يجب تغيير كلمة المرور المؤقتة قبل المتابعة</div>' : ''}
+${u.must_change_password ? '<div class="alert alert-warning" style="margin-bottom:14px"> يجب تغيير كلمة المرور المؤقتة قبل المتابعة</div>' : ''}
 <form id="pw-form">
 <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" class="form-control" id="pw-cur" required autocomplete="current-password"></div>
 <div class="form-group"><label class="form-label">كلمة المرور الجديدة</label><input type="password" class="form-control" id="pw-new" required autocomplete="new-password"></div>
@@ -36,12 +36,12 @@ ${u.must_change_password ? '<div class="alert alert-warning" style="margin-botto
 <li>رمز خاص واحد على الأقل (@!#$%^&*)</li>
 </ul>
 </div>
-<button type="submit" class="btn btn-warning">🔑 تغيير كلمة المرور</button>
+<button type="submit" class="btn btn-warning"> تغيير كلمة المرور</button>
 </form>
 </div>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">🔔 إشعارات البريد الإلكتروني</div></div>
+<div class="card-header"><div class="card-title"> إشعارات البريد الإلكتروني</div></div>
 <div class="card-body">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
 <div><div style="font-weight:600">استقبال الإشعارات عبر البريد</div><div style="font-size:12px;color:var(--muted)">إشعار عند اعتماد تقييمك + تذكير أسبوعي إن لم ترفع تقييمك.</div></div>
