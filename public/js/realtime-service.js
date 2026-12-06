@@ -51,7 +51,7 @@
       // Custom sessions cannot authorize postgres_changes; use authenticated polling.
       this.status = window.SupabaseSync.ready ? 'connected' : 'connecting';
       this._renderIndicator();
-      console.log('📡 RealtimeService بدأ — جداول:', this.TABLES.join(', '));
+      console.log(' RealtimeService بدأ — جداول:', this.TABLES.join(', '));
     },
 
     _subscribeAll() {
@@ -74,7 +74,7 @@
       this.stats._windowCount++;
       if (this.stats._windowCount > this.stats.peakPerSec) this.stats.peakPerSec = this.stats._windowCount;
 
-      console.log('🔔 RT', table, payload.eventType, '(events=' + this.stats.events + ')');
+      console.log(' RT', table, payload.eventType, '(events=' + this.stats.events + ')');
       this._scheduleRefresh(table);
     },
 
@@ -109,13 +109,13 @@
           const now = Date.now();
           if (now - (this._lastCatchup || 0) > 10000) {
             this._lastCatchup = now;
-            console.log('🔁 إعادة اتصال Realtime — pullAll catch-up');
+            console.log(' إعادة اتصال Realtime — pullAll catch-up');
             clearTimeout(this._timer);
             this._timer = setTimeout(async () => {
               try { await window.SupabaseSync.pullAll(true); } catch (_) {}
               try { window.SupabaseSync.scheduleUIRefresh(); } catch (_) {}
             }, this.debounceMs);
-          } else { console.log('⏳ تخطّي catch-up (cooldown 10s) — تذبذب اتصال'); }
+          } else { console.log(' تخطّي catch-up (cooldown 10s) — تذبذب اتصال'); }
         }
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
         this.status = 'disconnected';

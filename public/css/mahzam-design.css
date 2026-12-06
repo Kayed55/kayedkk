@@ -1,6 +1,6 @@
 /* Visual system from the supplied Mahzam QA design. Business logic stays in the page modules. */
 :root{--primary:#1D5BD8;--primary-light:#3D86F0;--primary-dark:#163F96;--mahzam-navy:#0E1A33;--mahzam-navy-2:#0E1A33;--success:#12805C;--danger:#C8372D;--warning:#B76E00;--info:#1D5BD8;--bg:#F4F6FA;--card:#fff;--border:#E4E8EF;--text:#0F1B33;--muted:#5B6577;--radius:10px;--shadow:none;--shadow-lg:0 8px 24px #0e1a3310}
-*{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+*{font-family:'DIN Next LT Arabic',system-ui,sans-serif}
 body{-webkit-font-smoothing:antialiased;line-height:1.65}
 .ui-icon{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;font-weight:400;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;flex-shrink:0}
 a{color:var(--primary)}
@@ -135,7 +135,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
 .page-header .btn[id*="pdf"],.page-header .btn[id*="xlsx"]{background:#fff;border:1px solid #D8DEE8;color:var(--text)}
 
 /* Miyar identity: title typography, frame motif and four result states. */
-h1,h2,.page-title,.dashboard-heading h1{font-family:'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif;font-weight:800}
+h1,h2,.page-title,.dashboard-heading h1{font-family:'DIN Next LT Arabic',sans-serif;font-weight:800}
 .page-title,.dashboard-heading h1{font-size:24px}
 .sidebar-header{flex-direction:column;align-items:flex-start;gap:10px;padding:24px}
 .sidebar-logo{width:144px;height:48px;object-fit:contain}
@@ -144,7 +144,7 @@ h1,h2,.page-title,.dashboard-heading h1{font-family:'Noto Kufi Arabic','IBM Plex
 .login-brand-panel>img{width:240px!important;height:80px!important;object-fit:contain}
 .login-brand-panel{background:#0E1A33!important;overflow:hidden;position:relative}
 .login-brand-panel::before{content:'';position:absolute;width:320px;height:320px;border:40px solid #3D86F012;border-radius:90px;left:-160px;bottom:-130px;pointer-events:none}
-.login-brand-copy h2{font-family:'Noto Kufi Arabic',sans-serif;font-size:36px;line-height:1.8}
+.login-brand-copy h2{font-family:'DIN Next LT Arabic',sans-serif;font-size:36px;line-height:1.8}
 .dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metric-value{border-right:3px solid var(--metric-color);padding-right:12px;color:var(--mahzam-navy)}
 .miyar-grade{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12.5px}
@@ -172,7 +172,7 @@ h1,h2,.page-title,.dashboard-heading h1{font-family:'Noto Kufi Arabic','IBM Plex
 body:has(.login-redesign) #rt-indicator{display:none!important}
 .login-redesign .login-logo{width:132px!important;height:44px!important}
 .login-redesign .login-brand-panel>img{width:120px!important;height:40px!important}
-.login-redesign .login-header h1{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:28px;font-weight:700}
+.login-redesign .login-header h1{font-family:'DIN Next LT Arabic',sans-serif;font-size:28px;font-weight:700}
 .login-redesign .login-brand-copy h2{font-size:40px;font-weight:700;line-height:1.5}
 @media(max-width:768px){.login-password-label{gap:8px}.login-form-panel{padding:32px 24px}}
 
@@ -206,9 +206,9 @@ body:has(.login-redesign) #rt-indicator{display:none!important}
 .otp-card{width:100%;max-width:448px;padding:42px 38px 38px;background:#fff;border-radius:26px;box-shadow:0 22px 44px #0e1a332b;text-align:center}
 .otp-emblem{width:62px;height:62px;border-radius:18px;background:#EAF1FF;color:#1D5BD8;display:grid;place-items:center;margin:0 auto 12px}
 .otp-emblem svg{width:25px;height:29px}
-.otp-card h1{font-family:'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif;font-weight:800;font-size:27px;line-height:1.8;margin:0 0 14px;color:#14213D}
+.otp-card h1{font-family:'DIN Next LT Arabic',sans-serif;font-weight:800;font-size:27px;line-height:1.8;margin:0 0 14px;color:#14213D}
 .otp-description{font-size:14px;color:#66728A;line-height:1.8;margin:0 0 28px}
-.otp-description strong{display:inline-block;font-family:'IBM Plex Sans Arabic',sans-serif;color:#14213D;font-weight:700;font-size:15px}
+.otp-description strong{display:inline-block;font-family:'DIN Next LT Arabic',sans-serif;color:#14213D;font-weight:700;font-size:15px}
 .otp-label-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:12px;color:#34415A}
 #otp-status{display:flex;align-items:center;gap:4px;color:#66728A;font-size:12px}
 #otp-status svg{width:16px;height:16px;margin-left:2px}

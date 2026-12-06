@@ -96,6 +96,10 @@ return { sectionScores, totalScore, percentage, grade, status, errors };
 // أدوات
 // ============================================
 const Utils = {
+// Presentation only: older notifications may still contain emoji in stored text.
+withoutEmoji(value) {
+return String(value == null ? '' : value).replace(/(?:\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?)*|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3)/gu, symbol => /^[©®]$/.test(symbol) ? symbol : '').trim();
+},
 escape(s) { return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
 formatDate(d) { if (!d) return '-'; const dt = new Date(d); return `${dt.getDate().toString().padStart(2,'0')}/${(dt.getMonth()+1).toString().padStart(2,'0')}/${dt.getFullYear()}`; },
 getInitials(n) { return (n||'?').split(' ').map(w=>w[0]).slice(0,2).join(''); },
@@ -206,7 +210,7 @@ ensureUIContainers();
 const c = document.getElementById('toast-container');
 const t = document.createElement('div');
 t.className = 'toast ' + type;
-t.textContent = msg;
+t.textContent = Utils.withoutEmoji(msg);
 c.appendChild(t);
 setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
 },

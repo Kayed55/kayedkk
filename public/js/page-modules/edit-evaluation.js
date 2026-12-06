@@ -41,9 +41,9 @@ const cur = (ev.items && ev.items[it.key]) || A.OK;
 return `<div class="eval-item">
 <div class="eval-item-label">${Utils.escape(it.label)}</div>
 <div class="eval-item-options">
-<label><input type="radio" name="item-${it.key}" value="${A.OK}" ${cur===A.OK?'checked':''}> ✅ لا يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.ERR}" ${cur===A.ERR?'checked':''}> ❌ يوجد خطأ</label>
-<label><input type="radio" name="item-${it.key}" value="${A.NA}" ${cur===A.NA?'checked':''}> ⚪ لا ينطبق</label>
+<label><input type="radio" name="item-${it.key}" value="${A.OK}" ${cur===A.OK?'checked':''}>  لا يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.ERR}" ${cur===A.ERR?'checked':''}>  يوجد خطأ</label>
+<label><input type="radio" name="item-${it.key}" value="${A.NA}" ${cur===A.NA?'checked':''}>  لا ينطبق</label>
 </div>
 </div>`;
 }).join('')}
@@ -58,12 +58,12 @@ return `
 </div>
 <form id="edit-eval-form" data-eval-id="${ev.id}">
 <div class="card">
-<div class="card-header"><div class="card-title">📋 بيانات التقييم</div></div>
+<div class="card-header"><div class="card-title"> بيانات التقييم</div></div>
 <div class="card-body">
 <div class="grid grid-3">
 <div class="form-group"><label class="form-label">الموظف *</label><select class="form-control" id="ef-employee" required>${empOpts}</select></div>
 <div class="form-group"><label class="form-label">تاريخ التقييم *</label><input type="date" class="form-control" id="ef-date" min="2000-01-01" max="${new Date().toISOString().slice(0,10)}" required value="${ev.evaluation_date}"></div>
-<div class="form-group"><label class="form-label">🔍 الملاحظة المرصودة *</label>${buildObservedIssueSelect(ev.observed_issue||'', ev.observed_issue_other||'')}</div>
+<div class="form-group"><label class="form-label"> الملاحظة المرصودة *</label>${buildObservedIssueSelect(ev.observed_issue||'', ev.observed_issue_other||'')}</div>
 </div>
 ${buildCommTypeField(ev)}
 <div class="form-group"><label class="form-label">ملاحظات إضافية</label><textarea class="form-control" id="ef-notes" rows="2">${Utils.escape(ev.notes||'')}</textarea></div>
@@ -71,9 +71,9 @@ ${buildCommTypeField(ev)}
 </div>
 ${sectionsHTML}
 <div class="card" style="border:2px solid var(--warning);background:#fffbeb">
-<div class="card-header" style="background:#fef3c7"><div class="card-title">⚖️ الإجراء المتخذ</div></div>
+<div class="card-header" style="background:#fef3c7"><div class="card-title"> الإجراء المتخذ</div></div>
 <div class="card-body">
-<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px">⚠️ تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
+<div class="alert alert-warning" style="margin-bottom:14px;font-size:13px"> تحديد الإجراء المتخذ إلزامي قبل اعتماد التقييم</div>
 <div class="form-group"><label class="form-label">الإجراء المتخذ *</label>${buildActionTakenSelect(ev.action_taken||'', ev.action_taken_other||'')}</div>
 </div>
 </div>
@@ -87,7 +87,7 @@ ${sectionsHTML}
 </div>
 <div style="display:flex;gap:10px">
 <button type="button" class="btn btn-secondary" data-nav-eval="${ev.id}">إلغاء</button>
-<button type="submit" class="btn btn-warning" style="padding:12px 26px;font-size:15px">💾 حفظ التعديلات</button>
+<button type="submit" class="btn btn-warning" style="padding:12px 26px;font-size:15px"> حفظ التعديلات</button>
 </div>
 </div>
 </div>

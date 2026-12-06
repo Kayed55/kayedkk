@@ -21,35 +21,35 @@ const rows = paginate(_empFiltered, 1, EMP_PAGE_SIZE).items.map(empRowHTML).join
 
 const subtitle = currentUser.role === 'supervisor' ? 'موظفو فريقك التابعون لإشرافك' : 'إدارة بيانات الموظفين لمتابعة تقييماتهم';
 const noteIfNoSup = (currentUser.role === 'admin' || currentUser.role === 'quality_officer') && supervisors.length === 0
-? `<div class="alert alert-warning" style="margin-bottom:14px">⚠️ لا يوجد حسابات مشرفين. أضف مشرفاً من <strong>صفحة إدارة المستخدمين</strong> قبل إضافة الموظفين.</div>`
+? `<div class="alert alert-warning" style="margin-bottom:14px"> لا يوجد حسابات مشرفين. أضف مشرفاً من <strong>صفحة إدارة المستخدمين</strong> قبل إضافة الموظفين.</div>`
 : '';
 
 return `
 <div class="page-header">
 <div><div class="page-title">الموظفون (${users.length})</div><div class="page-subtitle">${subtitle}</div></div>
-${(currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? '<button class="btn btn-primary" id="add-emp-btn">➕ إضافة موظف</button>' : ''}
+${(currentUser.role === 'admin' || currentUser.role === 'quality_officer') ? '<button class="btn btn-primary" id="add-emp-btn"> إضافة موظف</button>' : ''}
 </div>
 ${noteIfNoSup}
 <div class="card">
 <div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-<input type="text" class="form-control emp-filter" id="emp-search-name" placeholder="🔍 ابحث بالاسم...">
-<input type="text" class="form-control emp-filter" id="emp-search-num" placeholder="🔢 ابحث بالرقم الوظيفي...">
+<input type="text" class="form-control emp-filter" id="emp-search-name" placeholder=" ابحث بالاسم...">
+<input type="text" class="form-control emp-filter" id="emp-search-num" placeholder=" ابحث بالرقم الوظيفي...">
 <select class="form-control emp-filter" id="emp-search-sup">
-<option value="">👨‍💼 جميع المشرفين</option>${supOpts}
+<option value=""> جميع المشرفين</option>${supOpts}
 </select>
 <select class="form-control emp-filter" id="emp-search-dept">
-<option value="">🏢 جميع الأقسام</option>${deptOpts}
+<option value=""> جميع الأقسام</option>${deptOpts}
 </select>
 <select class="form-control emp-filter" id="emp-search-template">
-<option value="">📄 جميع النماذج</option>${tplFilterOpts}${_hasNullTpl ? '<option value="none">— بدون نموذج —</option>' : ''}
+<option value=""> جميع النماذج</option>${tplFilterOpts}${_hasNullTpl ? '<option value="none">— بدون نموذج —</option>' : ''}
 </select>
 <select class="form-control emp-filter" id="emp-search-status">
-<option value="">📋 الحالة (الكل)</option>
+<option value=""> الحالة (الكل)</option>
 <option value="active">✓ نشط</option>
 <option value="inactive">✗ غير نشط</option>
 </select>
-<button class="btn btn-secondary" id="emp-clear">🔄 إعادة تعيين</button>
+<button class="btn btn-secondary" id="emp-clear"> إعادة تعيين</button>
 </div>
 </div>
 <div style="overflow-x:auto">

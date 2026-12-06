@@ -11,14 +11,14 @@ if (existing) return `<div class="alert alert-warning">يوجد اعتراض م�
 
 return `
 <div class="page-header">
-<div><div class="page-title">⚖️ تقديم اعتراض</div><div class="page-subtitle">اعتراض على التقييم #${ev.id} - ${ev.percentage}%</div></div>
+<div><div class="page-title"> تقديم اعتراض</div><div class="page-subtitle">اعتراض على التقييم #${ev.id} - ${ev.percentage}%</div></div>
 <button class="btn btn-secondary" data-nav-eval="${evaluationId}">← رجوع</button>
 </div>
 
 <div class="card">
 <div class="card-body">
 <div class="alert alert-info" style="margin-bottom:18px">
-<strong>ℹ️ معلومات التقييم:</strong><br>
+<strong> معلومات التقييم:</strong><br>
 التاريخ: ${Utils.formatDate(ev.evaluation_date)} | النسبة: ${ev.percentage}% | التقدير: ${Utils.gradeLabel(ev.percentage)}
 </div>
 
@@ -35,7 +35,7 @@ return `
 </div>
 
 <div style="display:flex;gap:10px;margin-top:20px">
-<button type="button" class="btn btn-primary" id="obj-submit">📤 تقديم الاعتراض</button>
+<button type="button" class="btn btn-primary" id="obj-submit"> تقديم الاعتراض</button>
 <button type="button" class="btn btn-secondary" data-nav-eval="${evaluationId}">إلغاء</button>
 </div>
 </form>

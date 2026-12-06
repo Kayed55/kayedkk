@@ -17,6 +17,6 @@ const body = rows.map((r,i) => `<tr>
 <td style="text-align:center">${Utils.gradeBadge(r.avgPct)}</td>
 <td style="text-align:center">${r.avgRaw} / ${r.weight}</td>
 </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">لا توجد تقييمات بعد</td></tr>';
-return `<div class="page-header"><div><div class="page-title">⚠️ المعايير الأدنى أداءً — Creative Gene</div><div class="page-subtitle">المعايير مرتّبة تصاعدياً حسب متوسط الأداء (الأضعف أولاً)</div></div></div>
+return `<div class="page-header"><div><div class="page-title"> المعايير الأدنى أداءً — Creative Gene</div><div class="page-subtitle">المعايير مرتّبة تصاعدياً حسب متوسط الأداء (الأضعف أولاً)</div></div></div>
 <div class="card"><div style="overflow-x:auto"><table class="table"><thead><tr><th>#</th><th>المعيار</th><th style="text-align:center">عدد التقييمات</th><th style="text-align:center">متوسط الأداء</th><th style="text-align:center">متوسط الدرجة</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }

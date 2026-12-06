@@ -11,10 +11,10 @@ const monthOpts = months.map(m => `<option value="${m}" ${m===currentMonth?'sele
 const data = getMonthlyData(currentMonth, deptId);
 return `
 <div class="page-header">
-<div><div class="page-title">📅 التقرير الشهري${deptObj?' — '+Utils.escape(deptObj.name):''}</div><div class="page-subtitle">${deptObj?'قسم '+Utils.escape(deptObj.name)+' — ':''}عرض النتائج النهائية للموظفين خلال الشهر${reportUsesWeeklyDates(currentParams)?' — حسب بداية أسبوع التقييم':''}</div></div>
+<div><div class="page-title"> التقرير الشهري${deptObj?' — '+Utils.escape(deptObj.name):''}</div><div class="page-subtitle">${deptObj?'قسم '+Utils.escape(deptObj.name)+' — ':''}عرض النتائج النهائية للموظفين خلال الشهر${reportUsesWeeklyDates(currentParams)?' — حسب بداية أسبوع التقييم':''}</div></div>
 <div style="display:flex;gap:8px">
-<button class="btn btn-success" id="mr-export-xlsx">📊 تصدير Excel</button>
-<button class="btn btn-danger" id="mr-export-pdf">📄 تصدير PDF</button>
+<button class="btn btn-success" id="mr-export-xlsx"> تصدير Excel</button>
+<button class="btn btn-danger" id="mr-export-pdf"> تصدير PDF</button>
 </div>
 </div>
 
@@ -35,9 +35,9 @@ return `
 
 <div class="card" style="margin-bottom:20px"><div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
 <div class="grid grid-3" style="gap:12px">
-<input type="text" class="form-control mr-filter" id="mr-search-name" maxlength="200" value="${Utils.escape(currentParams.qname||'')}" placeholder="🔍 ابحث باسم الموظف...">
-<input type="text" class="form-control mr-filter" id="mr-search-num" maxlength="200" value="${Utils.escape(currentParams.qnum||'')}" placeholder="🔢 ابحث بالرقم الوظيفي...">
-<input type="text" class="form-control mr-filter" id="mr-search-sup" maxlength="200" value="${Utils.escape(currentParams.qsup||'')}" placeholder="👤 ابحث باسم المشرف...">
+<input type="text" class="form-control mr-filter" id="mr-search-name" maxlength="200" value="${Utils.escape(currentParams.qname||'')}" placeholder=" ابحث باسم الموظف...">
+<input type="text" class="form-control mr-filter" id="mr-search-num" maxlength="200" value="${Utils.escape(currentParams.qnum||'')}" placeholder=" ابحث بالرقم الوظيفي...">
+<input type="text" class="form-control mr-filter" id="mr-search-sup" maxlength="200" value="${Utils.escape(currentParams.qsup||'')}" placeholder=" ابحث باسم المشرف...">
 </div>
 </div>
 <button class="btn btn-secondary" id="mr-clear-search" style="margin:0 16px 12px">مسح البحث</button>

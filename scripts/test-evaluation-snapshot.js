@@ -12,7 +12,7 @@ const ctx={CRITERIA:active,window:{},DB:{getEvaluation:()=>ev,getUser:()=>({full
 vm.createContext(ctx);
 vm.runInContext(fn(core,'criteriaForEvaluation')+fn(core,'calculateScores').split('// ============================================')[0],ctx);
 ['renderViewEvaluation','exportSingleXLSX','exportSinglePDF'].forEach(name=>vm.runInContext(fn(pages,name),ctx));
-const html=ctx.renderViewEvaluation(1);assert.match(html,/s1_8 frozen label/);assert.match(html,/❌ يوجد خطأ/);assert.match(html,/0 \/ 30/);assert.ok(!html.includes('different_key'));
+const html=ctx.renderViewEvaluation(1);assert.match(html,/s1_8 frozen label/);assert.match(html,/يوجد خطأ/);assert.match(html,/0 \/ 30/);assert.ok(!html.includes('different_key'));
 assert.equal(ctx.calculateScores(ev.items,85,ctx.criteriaForEvaluation(ev)).totalScore,70);
 ctx.exportSingleXLSX(1);assert.equal(rows[0]['النتيجة'],answers.ERR);assert.equal(rows[0]['البند'],'s1_8 frozen label');
 ctx.exportSinglePDF(1);assert.match(pdf,/s1_8 frozen label/);assert.match(pdf,/✗ يوجد خطأ/);assert.match(pdf,/0 \/ 30/);

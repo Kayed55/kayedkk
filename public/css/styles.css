@@ -1,4 +1,5 @@
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+@font-face{font-family:'DIN Next LT Arabic';src:url('/assets/fonts/din-next-lt-arabic-regular-v1.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'DIN Next LT Arabic',sans-serif}
 :root{
 --primary:#06579F;--primary-light:#2378c4;--primary-dark:#044a87;--mahzam-navy:#1B202C;--mahzam-navy-2:#202E4D;
 --success:#10b981;--danger:#ef4444;--warning:#f59e0b;--info:#06b6d4;

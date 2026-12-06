@@ -13,7 +13,7 @@ return `
 <button class="btn btn-secondary" onclick="navigate('new-evaluation',{})">← رجوع</button>
 </div>
 <div class="card">
-<div class="card-header"><div class="card-title">📋 بيانات التقييم</div></div>
+<div class="card-header"><div class="card-title"> بيانات التقييم</div></div>
 <div class="card-body">
 <div class="grid grid-2">
 <div class="form-group"><label class="form-label">الموظف *</label><select class="form-control" id="ef-employee" required><option value="">-- اختر --</option>${empOpts}</select></div>

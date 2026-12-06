@@ -17,7 +17,7 @@
 'use strict';
 
 // ============================================
-// إعدادات Supabase - ✏️ عدّل هذه القيم
+// إعدادات Supabase -  عدّل هذه القيم
 // ============================================
 const SUPABASE_CONFIG = {
   url: 'https://hobhajqtgcyctfmcxkel.supabase.co',         // ← من Settings → API → Project URL
@@ -46,12 +46,12 @@ async function fetchWithReadDeadline(url, opts = {}) {
 }
 (function initSupabase() {
   if (typeof window.supabase === 'undefined') {
-    console.warn('⚠️ Supabase SDK غير محمّل. أضف <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> في index.html');
+    console.warn(' Supabase SDK غير محمّل. أضف <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> في index.html');
     return;
   }
 
   if (SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')) {
-    console.warn('⚠️ Supabase لم يتم إعداده. عدّل js/00-supabase-sync.js وأضف URL و anon key');
+    console.warn(' Supabase لم يتم إعداده. عدّل js/00-supabase-sync.js وأضف URL و anon key');
     return;
   }
 
@@ -157,7 +157,7 @@ window.SupabaseSync = {
   //   users_public حيّ عبر Realtime (#65) → TTL يقلّل تكرار autosync فقط.
   TTL_TABLES: { evaluation_templates: 24 * 60 * 60 * 1000, users_public: 60 * 60 * 1000 },
   _ttlFresh(name, ttlMs) { const t = +localStorage.getItem('qe_ttl_' + name) || 0; return (Date.now() - t) < ttlMs; },
-  invalidateTTL(name) { try { localStorage.removeItem('qe_ttl_' + name); if (window.__CACHE_DEBUG__) console.log('🗑️ [ttl-invalidate] ' + name); } catch (_) {} },
+  invalidateTTL(name) { try { localStorage.removeItem('qe_ttl_' + name); if (window.__CACHE_DEBUG__) console.log(' [ttl-invalidate] ' + name); } catch (_) {} },
 
   /**
    * إعادة رسم الصفحة الحالية مع debounce لتفادي الرسم المتكرر
@@ -244,7 +244,7 @@ window.SupabaseSync = {
     const seq = ++this._pullSeq;   // ترتيب بدء هذه العملية
     const p = (async () => {
       try {
-        console.log('⬇️ Pulling data from Supabase...');
+        console.log(' Pulling data from Supabase...');
         const results = {};
 
         await Promise.all(tables.map(async (table) => {
@@ -282,7 +282,7 @@ window.SupabaseSync = {
           const ttlMs = this.TTL_TABLES[readFrom];
           if (!force && ttlMs && this._ttlFresh(readFrom, ttlMs) && DB.data && Array.isArray(DB.data[table]) && DB.data[table].length) {
             results[table] = DB.data[table];
-            if (window.__CACHE_DEBUG__) console.log('  ⚡ [cache-hit] ' + table + ' (TTL طازج) — تخطّي الجلب');
+            if (window.__CACHE_DEBUG__) console.log('   [cache-hit] ' + table + ' (TTL طازج) — تخطّي الجلب');
             return;
           }
 
@@ -299,7 +299,7 @@ window.SupabaseSync = {
             }
             if (lErr) {
               self._lastPullError = { table: readFrom, status: lStatus, message: lErr.message, at: new Date().toISOString(), ua: (navigator && navigator.userAgent) || '' };
-              console.warn(`⚠️ فشلت قراءة ${table} بعد 3 محاولات — إيقاف السحب`);
+              console.warn(` فشلت قراءة ${table} بعد 3 محاولات — إيقاف السحب`);
               throw new Error(lErr.message);
             }
             results[table] = lData || [];
@@ -334,7 +334,7 @@ window.SupabaseSync = {
           if (aborted) {
             // أوقف العملية كلها بدل الكتابة فوق بيانات سليمة ببيانات ناقصة/فارغة
             self._lastPullError = { table: readFrom, status: status, message: error.message, at: new Date().toISOString(), ua: (navigator && navigator.userAgent) || '' };
-            console.warn(`⚠️ فشلت قراءة ${table} بعد 3 محاولات — إيقاف السحب`);
+            console.warn(` فشلت قراءة ${table} بعد 3 محاولات — إيقاف السحب`);
             throw new Error(error.message);
           }
           data = all;
@@ -379,7 +379,7 @@ window.SupabaseSync = {
 
         // حارس التسلسل: لا تكتب فوق بيانات طبّقها سحبٌ أحدث (سحب قديم اكتمل متأخّراً)
         if (self.suspended || token !== window.getSessionToken() || seq < self._appliedSeq) {
-          console.log('  ⏭️ تجاهل سحب قديم اكتمل متأخّراً (seq ' + seq + ' < ' + self._appliedSeq + ')');
+          console.log('   تجاهل سحب قديم اكتمل متأخّراً (seq ' + seq + ' < ' + self._appliedSeq + ')');
           return true;
         }
 
@@ -439,12 +439,12 @@ window.SupabaseSync = {
         this.ready = true;
         if (window.RealtimeService) { window.RealtimeService.status='connected'; window.RealtimeService._renderIndicator(); }
         this.lastSync = Date.now();
-        console.log('✅ Pull complete.');
+        console.log(' Pull complete.');
         return true;
       } catch (e) {
         self._lastPullError = {message:e.message,at:new Date().toISOString()};
         if (window.RealtimeService) { window.RealtimeService.status='disconnected'; window.RealtimeService._renderIndicator(); }
-        console.error('❌ Pull failed:', e);
+        console.error(' Pull failed:', e);
         return false;
       }
     })();
@@ -495,7 +495,7 @@ window.SupabaseSync = {
       console.warn('[pullTable] فشل سحب ' + table + ': ' + ((e && e.message) || e));
       return false;
     }
-    if (self.suspended || seq < self._appliedSeq || seq < (self._tableAppliedSeq[table] || 0)) { console.log('  ⏭️ [pullTable] تجاهل سحب قديم (seq ' + seq + ' < ' + self._appliedSeq + ')'); return true; }
+    if (self.suspended || seq < self._appliedSeq || seq < (self._tableAppliedSeq[table] || 0)) { console.log('   [pullTable] تجاهل سحب قديم (seq ' + seq + ' < ' + self._appliedSeq + ')'); return true; }
     self._tableAppliedSeq[table] = seq;
     self._tableLoadedAt[table] = Date.now();
     if (typeof DB !== 'undefined' && DB && DB.data) {
@@ -531,7 +531,7 @@ window.SupabaseSync = {
       if (!raw) return false;
       const data = JSON.parse(raw);
 
-      console.log('⬆️ Pushing data to Supabase...');
+      console.log(' Pushing data to Supabase...');
 
       // المستخدمون
       if (data.users && data.users.length) {
@@ -570,10 +570,10 @@ window.SupabaseSync = {
       // (المصدر الوحيد للحقيقة = evaluation_templates لكل قسم).
 
       this.lastSync = Date.now();
-      console.log('✅ Push complete.');
+      console.log(' Push complete.');
       return true;
     } catch (e) {
-      console.error('❌ Push failed:', e);
+      console.error(' Push failed:', e);
       return false;
     } finally {
       this.syncInProgress = false;
@@ -609,7 +609,7 @@ window.SupabaseSync = {
       const rpcPage = ['dashboard','quality-report','cg-requests','cg-objections','cg-actions-report','audit-log'].includes(currentPage);
       if (pulled !== false && (version !== this._dataVersion || rpcPage)) this.scheduleUIRefresh();
     }, SUPABASE_CONFIG.syncInterval);
-    console.log(`🔄 Auto-sync enabled (every ${SUPABASE_CONFIG.syncInterval / 1000}s)`);
+    console.log(` Auto-sync enabled (every ${SUPABASE_CONFIG.syncInterval / 1000}s)`);
   },
 
   /**
@@ -618,16 +618,16 @@ window.SupabaseSync = {
    */
   setupRealtime() {
     // مُعطّل: حلّ محلّه js/realtime-service.js (لتفادي اشتراك مزدوج). يبقى للتوافق فقط.
-    console.log('ℹ️ setupRealtime المضمّن مُعطّل — تُدار الاشتراكات عبر RealtimeService');
+    console.log(' setupRealtime المضمّن مُعطّل — تُدار الاشتراكات عبر RealtimeService');
     return;
     /* eslint-disable no-unreachable */
     if (!window.sb) return;
     if (!SUPABASE_CONFIG.enableRealtime) {
-      console.log('ℹ️ Realtime معطّل في الإعدادات');
+      console.log(' Realtime معطّل في الإعدادات');
       return;
     }
     if (this.realtimeChannels.length > 0) {
-      console.log('ℹ️ Realtime channels مُفعّلة بالفعل');
+      console.log(' Realtime channels مُفعّلة بالفعل');
       return;
     }
 
@@ -639,14 +639,14 @@ window.SupabaseSync = {
           async (payload) => {
             // تجاهل الأحداث أثناء عملية push محلية لتفادي حلقات
             if (this.syncInProgress) return;
-            console.log(`🔔 Realtime ${table} ${payload.eventType}`);
+            console.log(` Realtime ${table} ${payload.eventType}`);
             await this.pullAll();
             this.scheduleUIRefresh();
           }
         )
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
-            console.log(`📡 Realtime مُفعّل: ${table}`);
+            console.log(` Realtime مُفعّل: ${table}`);
           }
         });
       this.realtimeChannels.push(channel);
@@ -671,7 +671,7 @@ window.SupabaseSync = {
   hookDBSave() {
     if (this._hooked) return;
     if (!window.DB || typeof window.DB.save !== 'function') {
-      console.warn('⚠️ DB غير جاهز، لن يتم hook الـ save');
+      console.warn(' DB غير جاهز، لن يتم hook الـ save');
       return;
     }
     const originalSave = window.DB.save.bind(window.DB);
@@ -692,7 +692,7 @@ window.__CLEAR_CACHE__ = function () {
   try {
     Object.keys(localStorage).filter(k => k.indexOf('qe_ttl_') === 0).forEach(k => localStorage.removeItem(k));
     localStorage.removeItem('qe_system_v6');
-    console.log('🧹 تم مسح الكاش (qe_ttl_* + qe_system_v6). أعد التحميل.');
+    console.log(' تم مسح الكاش (qe_ttl_* + qe_system_v6). أعد التحميل.');
   } catch (e) { console.warn(e); }
 };
 
@@ -702,7 +702,7 @@ window.__CLEAR_CACHE__ = function () {
 // ============================================
 window.addEventListener('DOMContentLoaded', async () => {
   if (!window.sb) {
-    console.log('ℹ️ Supabase غير مهيأ - النظام يعمل بـ localStorage فقط');
+    console.log(' Supabase غير مهيأ - النظام يعمل بـ localStorage فقط');
     return;
   }
   // اربط hook لدفع كل تعديل لاحق إلى Supabase
