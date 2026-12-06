@@ -320,3 +320,14 @@ else btn.textContent = originalText;
 // Expose globally for inline handlers
 window.submitWithFeedback = submitWithFeedback;
 window.ensureUIContainers = ensureUIContainers;
+
+// Canvas text does not inherit CSS typography. Use the same Medium face as the UI.
+if (typeof Chart !== 'undefined' && Chart.defaults && Chart.defaults.font) {
+Chart.defaults.font.family = "'DIN Next LT Arabic', sans-serif";
+Chart.defaults.font.weight = 500;
+if (document.fonts && typeof document.fonts.load === 'function') {
+document.fonts.load('500 12px "DIN Next LT Arabic"').then(() => {
+Object.values(Chart.instances || {}).forEach(chart => chart.update('none'));
+}).catch(() => {});
+}
+}
