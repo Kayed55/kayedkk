@@ -509,8 +509,11 @@ if (btn) { btn.dataset.busy='0'; btn.disabled = false; btn.textContent = 'دخو
 return;
 }
 
-// === إرسال الكود عبر EmailJS ===
-if (window.EmailService && typeof window.EmailService.sendLoginCodeEmail === 'function') {
+// === إرسال الكود ===
+// السيرفر يرسل الرمز بنفسه ولا يرجعه للمتصفح (code_to_send فارغ)؛ الإرسال من المتصفح بقي للوضع المحلي فقط
+if (!codeData.code_to_send) {
+Toast.success(codeData.message || 'تم إرسال كود الدخول إلى بريدك');
+} else if (window.EmailService && typeof window.EmailService.sendLoginCodeEmail === 'function') {
 try {
 const sendRes = await window.EmailService.sendLoginCodeEmail(
 { email: codeData.user_email, full_name: codeData.user_name },
