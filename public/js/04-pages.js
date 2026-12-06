@@ -758,17 +758,23 @@ navigate('login');
 }
 }
 
-// نسيت كلمة المرور - محاكاة إرسال البريد
+// نسيت كلمة المرور — السيرفر يرسل كلمة مؤقتة للبريد (request_password_reset)، ولا تُعرض في المتصفح
 function showForgotPasswordModal() {
 const body = `<div id="forgot-step1">
 <div class="alert alert-info" style="margin-bottom:14px;font-size:13px">
- أدخل البريد الإلكتروني المسجل، وسيتم إنشاء كلمة مرور مؤقتة وعرضها لك (محاكاة لإرسال البريد).
-<br><small style="color:var(--muted)">في الأنظمة الحقيقية، يتم إرسال الرمز عبر البريد الإلكتروني.</small>
+اكتب بريدك المسجّل في معيار، وسنرسل لك كلمة مرور مؤقتة صالحة لمدة 30 دقيقة.
+<br><small style="color:var(--muted)">كلمة مرورك الحالية تبقى صالحة، وبعد الدخول بالكلمة المؤقتة سيطلب منك النظام تغييرها.</small>
 </div>
 <div class="form-group">
 <label class="form-label">البريد الإلكتروني</label>
 <input type="email" class="form-control" id="fp-email" placeholder="your@email.com" autocomplete="email">
 </div>
+</div>
+<div id="forgot-sent" style="display:none">
+<div class="alert alert-success" style="margin-bottom:14px">
+إذا كان البريد مسجّلًا في معيار فستصلك كلمة مرور مؤقتة خلال دقائق.
+</div>
+<div style="text-align:center;font-size:13px;color:var(--muted);line-height:1.9">تأكد من مجلد البريد غير المرغوب فيه. الكلمة صالحة لمدة 30 دقيقة ولمرة واحدة، ويمكنك طلب كلمة جديدة بعد 5 دقائق.</div>
 </div>
 <div id="forgot-step2" style="display:none">
 <div class="alert alert-success" style="margin-bottom:14px">
@@ -781,7 +787,7 @@ const body = `<div id="forgot-step1">
 <div style="text-align:center;font-size:13px;color:var(--muted)">انسخ كلمة المرور وسجّل الدخول بها، ثم قم بتغييرها من صفحة "الملف الشخصي"</div>
 </div>`;
 const footer = `<button class="btn btn-secondary" onclick="Modal.close()">إغلاق</button><button class="btn btn-primary" id="fp-send">إرسال</button>`;
-Modal.show(' استعادة كلمة المرور', body, footer);
+Modal.show('استعادة كلمة المرور', body, footer);
 
 document.getElementById('fp-send').addEventListener('click', async (e) => {
 const btn = e.currentTarget;
@@ -809,9 +815,12 @@ if (row.ok && row.temp_password) {
 tempPw = row.temp_password;
 resetUserData = { email: row.user_email, full_name: row.user_name };
 } else if (row.ok) {
-// المسار المؤمَّن: رسالة عامة موحّدة بلا كشف حساب ولا كلمة مرور — إعادة التعيين عبر مدير النظام
-Toast.success(row.message || 'إذا كان البريد مسجّلًا فستصلك كلمة مرور مؤقتة. لإعادة التعيين فورًا تواصل مع مدير النظام.');
-Modal.close();
+// المسار المؤمَّن: السيرفر يرسل الكلمة للبريد، والرد موحّد بلا كشف وجود الحساب
+step1.style.display = 'none';
+const sent = document.getElementById('forgot-sent');
+if (sent) sent.style.display = 'block';
+btn.style.display = 'none';
+logEvent('password_reset_request', `طلب استعادة كلمة المرور بالبريد - ${email}`, 'user');
 return;
 } else {
 resetMsg = row.message || 'فشلت العملية';
