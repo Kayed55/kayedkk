@@ -15,6 +15,6 @@ tab = (isSup && supDepts.has(cId) && !supDepts.has(mId)) ? 'cg' : 'mahzam';
 if (!tabs.some(t => t.k === tab)) tab = tabs[0].k;
 }
 window._reportTab = tab;
-const tabBar = tabs.length > 1 ? `<div style="display:flex;gap:8px;margin-bottom:16px">${tabs.map(t => `<button class="btn ${tab===t.k?'btn-primary':'btn-secondary'}" onclick="navigate('reports',{reportTab:'${t.k}'})">${t.l}</button>`).join('')}</div>` : '';
+const tabBar = tabs.length > 1 ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px"><strong>الشركة</strong>${tabs.map(t => `<button class="btn ${tab===t.k?'btn-primary':'btn-secondary'}" onclick="changeReportCompany('${t.k}')">${t.l}</button>`).join('')}</div>` : '';
 return tabBar + (tab === 'cg' ? renderCgReports() : renderMahzamReports());
 }

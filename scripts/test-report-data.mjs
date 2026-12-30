@@ -18,7 +18,13 @@ INSERT INTO creative_gene_weekly_status VALUES(1,7,'2026-11-28','a'),(2,7,'2026-
 `);
 await db.exec(await readFile('security-migration/85_report_data.sql','utf8'));
 await db.exec(await readFile('security-migration/86_report_consistency.sql','utf8'));
+await db.exec(`ALTER TABLE evaluations ADD COLUMN observed_issue text, ADD COLUMN observed_issue_other text;
+UPDATE evaluations SET observed_issue='أخرى',observed_issue_other='خطأ تجريبي' WHERE employee_id=4;`);
+await db.exec(await readFile('security-migration/88_monthly_trends.sql','utf8'));
 const read=async(token,dept=null,kind='summary',from=null,to=null)=>(await db.query('SELECT read_report_data($1,$2,$3,$4,$5) AS d',[token,dept,kind,from,to])).rows[0].d;
+eq((await read('3',2,'summary','2026-11-01','2026-11-30')).monthly,[{employee_id:4,month:'2026-11',n:2,points:180,observed_issue:'خطأ تجريبي'}]);
+eq((await read('3',3)).monthly,[]);
+eq((await read('6',3,'cg')).monthly,[]);
 for(const role of ['1','2']){
  const all=await read(role,2);eq(all.rows.map(r=>[r.employee_id,r.count,r.avg]),[[4,2,90],[5,1,60],[9,0,null]]);eq(all.groups,[]);eq(all.months,['2026-12','2026-11']);assert(!JSON.stringify(all).includes('large rubric'));checks++;
  const nov=await read(role,2,'summary','2026-11-01','2026-11-30');eq(nov.rows.map(r=>r.count),[2,0,0]);eq(nov.rows[0].high,100);eq(nov.rows[0].low,80);
