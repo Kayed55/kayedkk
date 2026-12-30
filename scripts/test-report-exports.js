@@ -15,6 +15,8 @@ _reportDeptId=()=>2;htmlToPDF=async html=>capture(html);Toast.success=()=>{};Toa
  assert.equal(sheets[0].length,1);assert.equal(sheets[0][0]['اسم الموظف'],'INCLUDED');assert.equal(sheets[0][0]['المتوسط %'],90);assert.equal(sheets[0][0]['عدد التقييمات'],2);
  assert.equal(sheets[1][0]['متوسط أداء الفريق %'],90);assert.deepEqual(Array.from(charts[0].data.datasets[0].data),[90]);
  assert(pdfs[0].includes('INCLUDED'));assert(!pdfs[0].includes('EXCLUDED'));assert(pdfs[0].includes('90%'));
- vm.runInContext("currentParams={dept:2,month:'2026-11',sup:'3'};exportMonthlyReportXLSX()",ctx);assert.equal(sheets[2].length,1);assert.equal(sheets[2][0]['المتوسط الشهري %'],90);assert.equal(sheets[2][0]['المسمى الوظيفي'],'Writer');
+ assert.equal(sheets[2][0]['المشرف'],'Supervisor 3');assert.equal(sheets[3][0]['نسبة التقييم %'],90);
+ assert(pdfs[0].includes('تطور الأداء الشهري'));assert(pdfs[0].includes('2026-11'));
+ vm.runInContext("currentParams={dept:2,month:'2026-11',sup:'3'};exportMonthlyReportXLSX()",ctx);assert.equal(sheets[5].length,1);assert.equal(sheets[5][0]['المتوسط الشهري %'],90);assert.equal(sheets[5][0]['المسمى الوظيفي'],'Writer');
  console.log('Report exports/charts: actual renderers respect department, supervisor, dates, totals and the same team percentages');
 })().catch(e=>{console.error(e);process.exitCode=1;});

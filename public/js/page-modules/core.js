@@ -2153,7 +2153,8 @@ btn.dataset.busy = '0';
 // النموذج المُستخدم — يُستنتج من template_snapshot (مُجمّد) لتقييمات Creative Gene
 function usedTemplateLabel(ev) {
 if (!ev || !ev.template_snapshot) return '—';
-if (ev.template_type === 'section_based' || !ev.template_type) return 'نموذج محزم (بنود) — الافتراضي الأصلي';
+if(ev.template_snapshot.name)return ev.template_snapshot.name;
+if (ev.template_type === 'section_based' || !ev.template_type) return 'نموذج البنود المحفوظ مع التقييم';
 if (ev.template_type === 'pdf_based_weekly') {
 const ids = ((ev.template_snapshot.criteria)||[]).map(c => c.id);
 if (ids.includes('clients_new')) return 'نموذج مسوّق عقاري';
@@ -2569,7 +2570,7 @@ await renderPdfEvalInto(body, emp, tpl);
 } else {
 if (tpl.template_type && tpl.template_type !== 'section_based') console.warn('[renderEvalBodyForEmployee] unknown template_type, defaulting to section:', tpl.template_type);   // ★ (أ)
 body.innerHTML = renderSectionEvalBody(tpl.template_jsonb);
-attachSectionEvalHandlers(tpl.template_jsonb);
+attachSectionEvalHandlers(tpl.template_jsonb,tpl);
 }
 }
 function weeklyTaskRowHTML(dims) {
@@ -2712,7 +2713,7 @@ if (currentParams && currentParams.emp) { empSel.value = String(currentParams.em
 if (empSel.value) renderEvalBodyForEmployee(parseInt(empSel.value));
 }
 
-function attachSectionEvalHandlers(tplJson) {
+function attachSectionEvalHandlers(tplJson,source) {
 const form = document.getElementById('new-eval-form');
 if (!form) return;
 
@@ -2752,6 +2753,7 @@ if (!commRef) { Toast.error(commType==='chat' ? 'يرجى لصق رابط الم
 
 let newEvalId = null, newPct = r.percentage, newGrade = Utils.gradeLabel(r.percentage);
 if (window.sb && window.sb.rpc) {
+if(source&&!await confirmEvaluationVersion(source))return false;
 const { data, error } = await window.sb.rpc('create_evaluation', {
 p_session_token: (window.getSessionToken ? window.getSessionToken() : null),
 p_employee_id: empId,
@@ -2946,7 +2948,7 @@ const roleLabel = (tpl.template_jsonb && tpl.template_jsonb.job_title) || tpl.na
 const tplLabel = usedDefault ? 'النموذج الافتراضي' : ('نموذج ' + roleLabel);
 const row = await fetchCgStatusRow(emp.id, ws);
 body.innerHTML = pdfEvalFormHTML(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes);
-attachPdfEvalHandlers(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes);
+attachPdfEvalHandlers(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes,tpl);
 }
 function pdfEvalFormHTML(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes) {
 const _acts = (Array.isArray(actionTypes) && actionTypes.length) ? actionTypes : ['warning','training','praise','other'];
@@ -2961,7 +2963,7 @@ fileBlock = `<div class="alert ${st==='uploaded_pending'?'alert-info':'alert-suc
 }
 const canEval = row && st === 'uploaded_pending';
 const evaluatedNote = st !== 'not_uploaded' && st !== 'uploaded_pending' ? `<div class="alert alert-info" style="margin-top:12px">تم تقييم هذا الأسبوع. لإعادة التقييم افتح البوابة أو احذف التقييم.</div>` : '';
-const critHTML = (criteria||[]).map(c => `<div class="form-group"><label class="form-label">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:12px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.5" class="form-control pdf-crit" data-cid="${c.id}" data-weight="${c.weight}" placeholder="0 - ${c.weight}"></div>`).join('');
+const critHTML = (criteria||[]).map(c => `<div class="form-group"><label class="form-label">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:12px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.01" class="form-control pdf-crit" data-cid="${c.id}" data-weight="${c.weight}" placeholder="0 - ${c.weight}"></div>`).join('');
 return `<form id="pdf-eval-form">
 <div class="card"><div class="card-header"><div class="card-title"> التقييم الأسبوعي (PDF) — ${Utils.escape(emp.full_name)}</div></div>
 <div class="card-body">
@@ -2994,7 +2996,7 @@ ${critHTML}
 </div></div>` : ''}
 </form>`;
 }
-function attachPdfEvalHandlers(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes) {
+function attachPdfEvalHandlers(emp, ws, row, criteria, roleLabel, tplLabel, actionTypes,source) {
 const form = document.getElementById('pdf-eval-form');
 if (!form) return;
 const wsInp = document.getElementById('pdf-ws');
@@ -3005,7 +3007,7 @@ body.innerHTML = '<div class="card"><div class="card-body"> جارٍ التحم�
 const newWs = wsInp.value;
 const r = await fetchCgStatusRow(emp.id, newWs);
 body.innerHTML = pdfEvalFormHTML(emp, newWs, r, criteria, roleLabel, tplLabel, actionTypes);
-attachPdfEvalHandlers(emp, newWs, r, criteria, roleLabel, tplLabel, actionTypes);
+attachPdfEvalHandlers(emp, newWs, r, criteria, roleLabel, tplLabel, actionTypes,source);
 });
 const openBtn = document.getElementById('pdf-open');
 if (openBtn) openBtn.addEventListener('click', () => openCgPdfByWeek(emp.id, ws));
@@ -3032,6 +3034,7 @@ const actionType = ((document.getElementById('pdf-action-type')||{}).value || ''
 const actionDetails = ((document.getElementById('pdf-action-details')||{}).value || '').trim();
 if (!actionType) { Toast.error('اختر نوع الإجراء'); return false; }
 if (!actionDetails) { Toast.error('تفاصيل الإجراء مطلوبة'); return false; }
+if(source&&!await confirmEvaluationVersion(source))return false;
 const { data, error } = await window.sb.rpc('create_evaluation', {
 p_session_token: cgToken(), p_employee_id: emp.id, p_evaluation_date: ws,
 p_criteria_scores: scores, p_pdf_file_path: row.pdf_file_path, p_pdf_file_name: (row.pdf_file_path||'').split('/').pop(),
@@ -3064,7 +3067,7 @@ const scores = ev.section_scores || ev.items || {};
 const critRows = crit.filter(c => scores[c.id] != null).map(c => `<tr><td>${Utils.escape(c.name)}</td><td><strong>${scores[c.id]} / ${c.weight}</strong></td></tr>`).join('');
 return `<div class="page-header"><div><div class="page-title"> تقييم أسبوعي (PDF)</div><div class="page-subtitle">${emp?Utils.escape(emp.full_name):''} — ${ev.week_start||''} ← ${ev.week_end||''}</div></div>${_evalBackBtn(ev)}</div>
 <div class="card"><div class="card-body">
-<div style="padding:10px 12px;background:#f3e8ff;border-radius:8px;margin-bottom:14px;font-size:13px">المسمى: <strong>${jobTitleCell(emp)}</strong> &nbsp;|&nbsp; القسم: ${deptBadgeHTML(dept)} &nbsp;|&nbsp; النموذج المُستخدم: <strong>${usedTemplateLabel(ev)}</strong></div>
+<div style="padding:10px 12px;background:#f3e8ff;border-radius:8px;margin-bottom:14px;font-size:13px">المسمى: <strong>${jobTitleCell(emp)}</strong> &nbsp;|&nbsp; القسم: ${deptBadgeHTML(dept)} &nbsp;|&nbsp; النموذج المُستخدم: <strong>${Utils.escape(usedTemplateLabel(ev))}</strong> · إصدار ${Number(ev.template_version)||"—"}</div>
 <div style="display:flex;gap:32px;flex-wrap:wrap;align-items:center">
 <div><div style="font-size:13px;color:var(--muted)">الدرجة الكلية</div><div style="font-size:34px;font-weight:800;color:var(--primary)">${pct} / 100</div>${passFailBadge(pct, emp?emp.department_id:cgDeptId())}</div>
 <div><div style="font-size:13px;color:var(--muted)">المُقيِّم</div><div style="font-size:16px;font-weight:600">${evr?Utils.escape(evr.full_name):'—'}</div></div>
@@ -3160,7 +3163,7 @@ let ev = DB.getEvaluation(data.evaluation_id);
 if (!ev && window.sb) { try { const { data:e } = await window.secureRead('evaluations').select('*').eq('id', data.evaluation_id).maybeSingle(); ev = e; } catch(_){} }
 const crit = (ev && ev.template_snapshot && ev.template_snapshot.criteria) || [];
 const scores = (ev && (ev.section_scores || ev.items)) || {};
-const scoreInputs = crit.map(c => `<div class="form-group" style="margin-bottom:8px"><label class="form-label" style="font-size:13px">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:11px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.5" class="form-control ro-score" data-cid="${c.id}" data-weight="${c.weight}" value="${scores[c.id]!=null?scores[c.id]:''}"></div>`).join('');
+const scoreInputs = crit.map(c => `<div class="form-group" style="margin-bottom:8px"><label class="form-label" style="font-size:13px">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:11px">(0 - ${c.weight})</span></label><input type="number" min="0" max="${c.weight}" step="0.01" class="form-control ro-score" data-cid="${c.id}" data-weight="${c.weight}" value="${scores[c.id]!=null?scores[c.id]:''}"></div>`).join('');
 Modal.show(' مراجعة اعتراض', `
 <div style="margin-bottom:10px"><strong>الموظف:</strong> ${emp?Utils.escape(emp.full_name):'-'} — <strong>تاريخ التقييم:</strong> ${ev?Utils.formatDate(ev.evaluation_date):'-'} — <strong>الدرجة الحالية:</strong> ${ev?ev.percentage+'%':'-'}</div>
 ${ev?critBreakdownHTML(ev):''}
@@ -3710,13 +3713,6 @@ function _reportDeptId(){
 /* Page renderer loaded on demand. */
 
 function renderMahzamReports() {
-const period = currentParams.period || 'all'; // all, year, month, custom
-const year = parseInt(currentParams.year) || new Date().getFullYear();
-const month = currentParams.month || ''; // YYYY-MM
-const filterSup = currentParams.sup || '';
-const fromDate = currentParams.from || '';
-const toDate = currentParams.to || '';
-
 const employees = reportEmployeeRows('reports',{...currentParams,dept:_reportDeptId()});
 const empData = employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 const totalEmps = employees.length;
@@ -3726,11 +3722,6 @@ const excellent = empData.filter(e => e.avg >= 90).length;
 const needFollow = empData.filter(e => e.avg < 90).length;
 
 const periodLabel = reportPeriodLabel(currentParams);
-
-const reportMonths=reportMonthsFor('reports',currentParams);
-const yearOpts=[...new Set([year,...reportMonths.map(m=>Number(m.slice(0,4)))])].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('');
-const supOpts=reportSupervisorOptions(_reportDeptId(),filterSup);
-const monthOpts=reportMonths.map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 
 const rows = empData.map((e, i) => `<tr>
 <td><div style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${i<3?(i===0?'#fbbf24':i===1?'#94a3b8':'#cd7f32'):'#e2e8f0'};color:white;font-weight:700">${i+1}</div></td>
@@ -3754,45 +3745,7 @@ return `
 </div>
 </div>
 
-<div class="card" style="margin-bottom:20px">
-<div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
-<div class="form-group" style="margin:0">
-<label class="form-label" style="font-size:12px">الفترة الزمنية</label>
-<select class="form-control rep-filter" id="rep-period">
-<option value="all" ${period==='all'?'selected':''}>كل البيانات</option>
-<option value="year" ${period==='year'?'selected':''}>تقرير سنوي</option>
-<option value="month" ${period==='month'?'selected':''}>تقرير شهري</option>
-<option value="custom" ${period==='custom'?'selected':''}>فترة مخصصة</option>
-</select>
-</div>
-<div class="form-group" style="margin:0;${period==='year'?'':'display:none'}" id="rep-year-wrap">
-<label class="form-label" style="font-size:12px">السنة</label>
-<select class="form-control rep-filter" id="rep-year">${yearOpts}</select>
-</div>
-<div class="form-group" style="margin:0;${period==='month'?'':'display:none'}" id="rep-month-wrap">
-<label class="form-label" style="font-size:12px">الشهر</label>
-<select class="form-control rep-filter" id="rep-month">${monthOpts}</select>
-</div>
-<div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-from-wrap">
-<label class="form-label" style="font-size:12px">من</label>
-<input type="date" class="form-control rep-filter" id="rep-from" value="${fromDate}">
-</div>
-<div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-to-wrap">
-<label class="form-label" style="font-size:12px">إلى</label>
-<input type="date" class="form-control rep-filter" id="rep-to" value="${toDate}">
-</div>
-<div class="form-group" style="margin:0">
-<label class="form-label" style="font-size:12px">المشرف</label>
-<select class="form-control rep-filter" id="rep-sup">
-<option value="">الكل</option>${supOpts}
-</select>
-</div>
-<button class="btn btn-secondary" id="rep-clear" style="height:42px"> إعادة تعيين</button>
-</div>
-</div>
-</div>
-
+${reportFiltersHTML(_reportDeptId(),currentParams)}
 <div class="stats-grid">
 <div class="stat-card" style="background:linear-gradient(135deg,#1D5BD8,#2378c4);color:white"><div class="stat-value" style="color:white">${totalEmps}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي الموظفين</div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:white"><div class="stat-value" style="color:white">${totalEvals}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">إجمالي التقييمات</div></div>
@@ -3801,6 +3754,7 @@ return `
 <div class="stat-card" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:white"><div class="stat-value" style="color:white">${needFollow}</div><div class="stat-label" style="color:rgba(255,255,255,0.9)">يحتاجون متابعة</div></div>
 </div>
 
+${reportTrendHTML(false)}
 ${reportSupervisorTable(employees)}
 <div class="grid grid-2">
 <div class="card">
@@ -3864,6 +3818,7 @@ ws['!cols'] = [{wch:15},{wch:25},{wch:20},{wch:20},{wch:14},{wch:12},{wch:12},{w
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, 'تقرير الأداء');
 XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(reportSupervisorExportRows(employees)),'نسب المشرفين');
+appendTrendSheets(wb,false);
 XLSX.writeFile(wb, `تقرير_الأداء_${new Date().toISOString().slice(0,10)}.xlsx`);
 Toast.success('تم تصدير ملف Excel');
 }
@@ -3875,7 +3830,7 @@ const empData=employees.filter(e=>e.count>0).sort((a,b)=>b.avg-a.avg);
 if (!empData.length) { Toast.error('لا توجد بيانات للتصدير'); return; }
 const overallAvg = Math.round(empData.reduce((s,e)=>s+e.avg,0)/empData.length*10)/10;
 const rows = empData.map((e,i) => `<tr><td>${i+1}</td><td>${Utils.escape(e.employee_number)}</td><td>${Utils.escape(e.name)}</td><td>${Utils.escape(e.job_title)}</td><td>${Utils.escape(e.supervisor)}</td><td style="text-align:center">${e.count}</td><td style="text-align:center"><strong>${e.avg}%</strong></td><td style="text-align:center;color:#059669">${e.high}%</td><td style="text-align:center;color:#dc2626">${e.low}%</td><td>${Utils.gradeLabel(e.avg)}</td></tr>`).join('');
-const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', reportPeriodLabel(currentParams), '#1D5BD8')}${reportSupervisorTable(employees)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
+const html = `<div style="padding:30px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير الأداء الشامل', reportPeriodLabel(currentParams), '#1D5BD8')}${reportTrendHTML(false,true)}${reportSupervisorTable(employees)}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px"><div style="background:#dbeafe;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#1D5BD8">${empData.length}</div><div style="color:#64748b;font-size:12px">موظف تم تقييمه</div></div><div style="background:#d1fae5;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#059669">${overallAvg}%</div><div style="color:#64748b;font-size:12px">المتوسط العام</div></div><div style="background:#fef3c7;padding:14px;border-radius:8px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">${empData.filter(e=>e.avg>=90).length}</div><div style="color:#64748b;font-size:12px">مطابق أو متميز</div></div></div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#1D5BD8;color:white"><th style="padding:8px;border:1px solid #0E1A33">#</th><th style="padding:8px;border:1px solid #0E1A33">الرقم الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">الموظف</th><th style="padding:8px;border:1px solid #0E1A33">المسمى الوظيفي</th><th style="padding:8px;border:1px solid #0E1A33">المشرف</th><th style="padding:8px;border:1px solid #0E1A33">التقييمات</th><th style="padding:8px;border:1px solid #0E1A33">المتوسط</th><th style="padding:8px;border:1px solid #0E1A33">أعلى</th><th style="padding:8px;border:1px solid #0E1A33">أدنى</th><th style="padding:8px;border:1px solid #0E1A33">التقدير</th></tr></thead><tbody style="background:white">${rows.replace(/<td/g,'<td style="padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center"/g,'style="text-align:center;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#059669"/g,'style="text-align:center;color:#059669;padding:6px;border:1px solid #cbd5e1"').replace(/style="text-align:center;color:#dc2626"/g,'style="text-align:center;color:#dc2626;padding:6px;border:1px solid #cbd5e1"')}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_الأداء_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -3883,23 +3838,11 @@ await htmlToPDF(html, `تقرير_الأداء_${new Date().toISOString().slice(
 // تقارير Creative Gene (منفصلة تماماً بـ department_id)
 // ============================================
 function renderCgReports() {
-const period = currentParams.period||'all', month = currentParams.month||'', fromDate = currentParams.from||'', toDate = currentParams.to||'', empF = currentParams.emp||'';
-const cgEmps=reportEmployees(cgDeptId(),{sup:currentParams.sup});
-const empOpts=cgEmps.map(e=>`<option value="${e.id}" ${String(e.id)===String(empF)?'selected':''}>${Utils.escape(e.full_name)}</option>`).join('');
-const monthOpts=reportMonthsFor('reports',currentParams).map(m=>`<option value="${m}" ${m===(month||ReportData.todayMonth())?'selected':''}>${arabicMonthName(m)}</option>`).join('');
 return `
 <div class="page-header"><div><div class="page-title"> تقارير Creative Gene</div><div class="page-subtitle">التقييمات الأسبوعية بالملفات — الفترة حسب بداية أسبوع التقييم</div></div>
 <div style="display:flex;gap:8px"><button class="btn btn-success" id="rep-export-xlsx"> تصدير Excel</button><button class="btn btn-danger" id="rep-export-pdf"> تصدير PDF</button></div></div>
-<div class="card" style="margin-bottom:20px"><div style="padding:16px;background:#f8fafc;border-bottom:1px solid var(--border)">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">
-<div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">الفترة</label><select class="form-control rep-filter" id="rep-period"><option value="all" ${period==='all'?'selected':''}>كل البيانات</option><option value="month" ${period==='month'?'selected':''}>شهر</option><option value="custom" ${period==='custom'?'selected':''}>فترة مخصصة</option></select></div>
-<div class="form-group" style="margin:0;${period==='month'?'':'display:none'}" id="rep-month-wrap"><label class="form-label" style="font-size:12px">الشهر</label><select class="form-control rep-filter" id="rep-month">${monthOpts}</select></div>
-<div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-from-wrap"><label class="form-label" style="font-size:12px">من</label><input type="date" class="form-control rep-filter" id="rep-from" value="${fromDate}"></div>
-<div class="form-group" style="margin:0;${period==='custom'?'':'display:none'}" id="rep-to-wrap"><label class="form-label" style="font-size:12px">إلى</label><input type="date" class="form-control rep-filter" id="rep-to" value="${toDate}"></div>
-<div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">المشرف</label><select class="form-control rep-filter" id="rep-sup"><option value="">الكل</option>${reportSupervisorOptions(cgDeptId(),currentParams.sup)}</select></div>
-<div class="form-group" style="margin:0"><label class="form-label" style="font-size:12px">الموظف</label><select class="form-control rep-filter" id="rep-emp"><option value="">الكل</option>${empOpts}</select></div>
-<button class="btn btn-secondary" id="rep-clear" style="height:42px"> إعادة تعيين</button>
-</div></div></div>
+${reportFiltersHTML(cgDeptId(),currentParams)}
+${reportTrendHTML(true)}
 <div id="cg-reports-body"><div class="card"><div class="card-body"> جارٍ التحميل…</div></div></div>`;
 }
 // Fetch through the actual server page size; an empty page marks completion.
@@ -3935,7 +3878,7 @@ return [...columns.values()];
 }
 function cgReportScore(e, column) {
 const matching = (e.template_snapshot?.criteria || []).some(c => JSON.stringify([usedTemplateLabel(e), String(c.id), c.name, c.weight]) === column.key);
-return matching ? (e.section_scores || e.items || {})[column.id] : null;
+return matching ? e.section_scores?.[column.id] ?? e.items?.[column.id] : null;
 }
 async function loadCgReports() {
 const host = document.getElementById('cg-reports-body'); if (!host) return;
@@ -4005,6 +3948,7 @@ const ws = XLSX.utils.json_to_sheet(data);
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, 'تقرير Creative Gene');
 XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(reportSupervisorExportRows(window._cgSupervisorRows||[])),'نسب المشرفين');
+appendTrendSheets(wb,true);
 XLSX.writeFile(wb, `تقرير_Creative_Gene_${new Date().toISOString().slice(0,10)}.xlsx`);
 Toast.success('تم تصدير ملف Excel');
 }
@@ -4014,7 +3958,7 @@ if (!data.length) { Toast.error('لا توجد بيانات للتصدير'); re
 const cols = Object.keys(data[0]);
 const head = cols.map(c => `<th style="padding:6px;border:1px solid #cbd5e1;background:#1D5BD8;color:white">${Utils.escape(c)}</th>`).join('');
 const body = data.map(r => `<tr>${cols.map(c => `<td style="padding:5px;border:1px solid #cbd5e1;text-align:center">${Utils.escape(r[c]!=null?String(r[c]):'')}</td>`).join('')}</tr>`).join('');
-const html = `<div style="padding:24px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene',reportPeriodLabel(currentParams),'#1D5BD8')}${reportSupervisorTable(window._cgSupervisorRows||[])}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+const html = `<div style="padding:24px;font-family:'DIN Next LT Arabic',sans-serif;direction:rtl;background:white">${buildPDFHeader('تقرير Creative Gene',reportPeriodLabel(currentParams),'#1D5BD8')}${reportTrendHTML(true,true)}${reportSupervisorTable(window._cgSupervisorRows||[])}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 await htmlToPDF(html, `تقرير_Creative_Gene_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
@@ -5172,7 +5116,7 @@ const rows = crit.map(c => {
 const cap = c.weight;                         // القصّ عند الوزن (اتساق مع الإنشاء و compute_pdf_weighted)
 const cur = scores[c.id] != null ? scores[c.id] : '';
 return `<div class="form-group"><label class="form-label">${Utils.escape(c.name)} <span style="color:var(--muted);font-size:12px">(0 - ${cap})</span></label>
-<input type="number" min="0" max="${cap}" step="0.5" class="form-control cg-score" data-cid="${c.id}" data-weight="${cap}" value="${cur}"></div>`;
+<input type="number" min="0" max="${cap}" step="0.01" class="form-control cg-score" data-cid="${c.id}" data-weight="${cap}" value="${cur}"></div>`;
 }).join('');
 return `
 <div class="page-header">
@@ -5564,9 +5508,10 @@ host.innerHTML = `<div class="grid grid-2" style="gap:14px">`+rows.map(t=>`
 <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
 <div><div style="font-weight:800;font-size:16px">${Utils.escape(t.name)}</div>
 <div style="font-size:12px;color:var(--muted)">${Utils.escape(t._deptName)} · ${tl(t.template_type)} · إصدار ${t.version||1}</div></div>${sb(t.status)}</div>
-<div style="display:flex;gap:16px;margin:10px 0;font-size:13px"><span> ${t.item_count||0} بند</span><span> ${t.employee_count||0} موظف</span>${t.job_role?`<span style="color:var(--muted)">دور: ${Utils.escape(t.job_role)}</span>`:''}</div>
+<div style="display:flex;gap:16px;margin:10px 0;font-size:13px"><span> ${t.item_count||0} بند</span><span> ${t.employee_count||0} موظف</span>${t.job_role&&!/^model_[0-9a-f]{32}$/.test(t.job_role)?`<span style="color:var(--muted)">دور: ${Utils.escape(t.job_role)}</span>`:''}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
 <button class="btn btn-sm btn-primary" data-tm-edit="${t.id}"> تعديل</button>
+<button class="btn btn-sm btn-secondary" data-tm-history="${t.id}">سجل الإصدارات</button>
 <button class="btn btn-sm btn-secondary" data-tm-copy="${t.id}"> نسخ</button>
 ${t.status==='active'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|inactive"> تعطيل</button>`:t.status==='inactive'?`<button class="btn btn-sm btn-success" data-tm-status="${t.id}|active"> تفعيل</button>`:''}
 ${t.status!=='archived'?`<button class="btn btn-sm btn-warning" data-tm-status="${t.id}|archived"> أرشفة</button>`:''}
@@ -5574,9 +5519,10 @@ ${t.status!=='archived'?`<button class="btn btn-sm btn-warning" data-tm-status="
 </div></div></div>`).join('')+`</div>`;
 host.querySelectorAll('[data-tm-edit]').forEach(b=>b.addEventListener('click',()=>{
 const t=(window._tmCache||[]).find(x=>x.id==b.dataset.tmEdit); if(!t) return;
-if(t.template_type==='pdf_based_weekly') openCgWizard('edit', t.job_role||'');   // م24-ج: CG → المعالج
+if(t.template_type==='pdf_based_weekly') openCgWizard('edit', t.job_role||'', t.id);   // م24-ج: CG → المعالج
 else templateEditorModal(t);                                                    // م26: section_based → المحرّر الديناميكي
 }));
+host.querySelectorAll('[data-tm-history]').forEach(b=>b.addEventListener('click',()=>showTemplateHistory(Number(b.dataset.tmHistory))));
 host.querySelectorAll('[data-tm-copy]').forEach(b=>b.addEventListener('click',()=>tmCopy((window._tmCache||[]).find(x=>x.id==b.dataset.tmCopy))));
 host.querySelectorAll('[data-tm-status]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.tmStatus.split('|'); tmSetStatus(p[0],p[1]);}));
 host.querySelectorAll('[data-tm-del]').forEach(b=>b.addEventListener('click',()=>tmDelete(b.dataset.tmDel)));
@@ -5593,7 +5539,10 @@ host.querySelectorAll('[data-tm-del]').forEach(b=>b.addEventListener('click',()=
 function teSlug(s, fb){ const v=(s||'').toString().trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); return v||fb; }
 function teValidKey(k, fb){ k=(k||'').toString().trim().toLowerCase().replace(/[^a-z0-9_]/g,''); return /^[a-z][a-z0-9_]{0,49}$/.test(k)?k:fb; }
 function teRound(x){ return Math.round((parseFloat(x)||0)*100)/100; }
-function teEqualWeights(n){ if(n<=0) return []; const each=Math.round((100/n)*100)/100; const arr=Array(n).fill(each); const s=arr.reduce((a,b)=>a+b,0); arr[n-1]=Math.round((arr[n-1]+(100-s))*100)/100; return arr; }
+function teEqualWeights(n,total=100){
+  const cents=Math.round(total*100);
+  return Array.from({length:n},(_,i)=>(Math.floor(cents/n)+(i<cents%n?1:0))/100);
+}
 function teNewSub(i){ return { key:'sub_'+(i+1), title:'', weight:0, items:[{ key:'item_1', label:'' }] }; }
 function teNewSection(i){ return { key:'section_'+(i+1), title:'', type:'non-critical', weight:0, _open:true, subsections:[teNewSub(0)] }; }
 
@@ -5602,19 +5551,19 @@ const isEdit = !!existing;
 // حارس: pdf → cgWiz (لا يُحرَّر هنا — يحفظ حقول CG الغنية عبر upsert)
 const typeGuess = isEdit ? (existing.template_type||'') : (forceType||'');
 if (typeGuess === 'pdf_based_weekly') { if (isEdit) openCgWizard('edit', existing.job_role||''); else openCgWizard('new', null); return; }
-let deptId='', name='', jobRole='', sections=null;
+let deptId='', name='', jobRole='', sections=null,version,originalName;
 if (isEdit) {
-let tpl=null;
-try { const { data } = await window.secureRead('evaluation_templates').select('*').eq('id', existing.id).maybeSingle(); tpl=data; } catch(_){}
+const tpl=await fetchTemplateById(existing.id);
 if (!tpl) { Toast.error('تعذّر جلب النموذج'); return; }
 if (tpl.template_type === 'pdf_based_weekly') { openCgWizard('edit', tpl.job_role||''); return; }
-deptId=tpl.department_id; name=tpl.name||''; jobRole=tpl.job_role||'';
+deptId=tpl.department_id; originalName=tpl.name; version=tpl.version; name=teDisplay(tpl.name)||''; jobRole=tpl.job_role||'';
 sections=JSON.parse(JSON.stringify((tpl.template_jsonb||{}).sections||[]));
 if(!sections.length) sections=[teNewSection(0)];
 } else {
 sections=[teNewSection(0)]; sections[0].weight=100; sections[0].subsections[0].weight=100;
 }
-window._teState = { isEdit, id:isEdit?existing.id:null, deptId, name, jobRole, sections, dirty:false };
+const adjusted=teBalanceDraft(sections);
+window._teState = { adjusted,isEdit, id:isEdit?existing.id:null, deptId, name, jobRole, version, originalName, originalRole:jobRole, sections, dirty:false };
 teShowModal();
 }
 
@@ -5623,10 +5572,10 @@ const st=window._teState;
 const depts=(window._departments||[]).filter(d=>d.is_active!==false);
 const deptOpts=depts.map(d=>`<option value="${d.id}" ${d.id==st.deptId?'selected':''}>${Utils.escape(d.name)}</option>`).join('');
 const body=`<style>.modal{max-width:1100px !important;width:min(95vw,1100px) !important}</style>
-<div id="te-root">
+<div id="te-root">${st.adjusted?'<p class="alert alert-warning">وُزّعت الأوزان غير المتطابقة في المسودة. راجع الأوزان قبل الحفظ.</p>':''}<p class="page-subtitle">تسري تعديلات البنود والأوزان على التقييمات الجديدة فقط. يحتفظ كل تقييم سابق بنموذجه ودرجته.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
-<div class="form-group"><label class="form-label">الاسم (slug إنجليزي) *</label><input class="form-control" id="te-name" value="${Utils.escape(st.name)}" placeholder="customer_service" style="direction:ltr;text-align:left"></div>
-<div class="form-group"><label class="form-label">الدور الوظيفي (اختياري)</label><input class="form-control" id="te-jr" value="${Utils.escape(st.jobRole)}" placeholder="slug اختياري" style="direction:ltr;text-align:left"></div>
+<div class="form-group"><label class="form-label">اسم النموذج *</label><input class="form-control" id="te-name" maxlength="150" value="${Utils.escape(st.name)}" placeholder="تقييم المبيعات" dir="auto"></div>
+<div class="form-group"><label class="form-label">الدور الوظيفي (اختياري)</label><input class="form-control" id="te-jr" ${st.isEdit?"readonly":""} value="${Utils.escape(/^model_[0-9a-f]{32}$/.test(st.jobRole)?"":teDisplay(st.jobRole))}" placeholder="تلقائي" dir="auto"></div>
 <div class="form-group"><label class="form-label">القسم *</label><select class="form-control" id="te-dept" ${st.isEdit?'disabled':''}><option value="">-- اختر --</option>${deptOpts}</select></div>
 <div class="form-group"><label class="form-label">النوع</label><input class="form-control" value="محزم (بنود)" disabled style="background:#f1f5f9"></div>
 </div>
@@ -5658,6 +5607,7 @@ const subsHtml = (s.subsections||[]).map((sub,bi)=>{
 const itemsHtml=(sub.items||[]).map((it,ii)=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0 4px 0;padding-right:18px">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-it="${ii}" data-f="label" value="${Utils.escape(it.label||'')}" placeholder="نص البند (عربي)" style="flex:1">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-it="${ii}" data-f="key" value="${Utils.escape(it.key||'')}" placeholder="key" dir="ltr" style="width:120px;direction:ltr;text-align:left">
+${teMoveButtons(ii,sub.items.length,`data-s="${si}" data-sub="${bi}" data-it="${ii}"`)}
 <button class="btn btn-sm btn-danger" data-act="del-item" data-s="${si}" data-sub="${bi}" data-it="${ii}" type="button">حذف</button></div>`).join('');
 const noItems=!(sub.items||[]).length?`<div style="color:#b45309;font-size:12px;padding:4px 18px"> لا بنود — أضف بنداً</div>`:'';
 return `<div style="border:1px dashed var(--border);border-radius:6px;padding:8px;margin:6px 0;background:#fff">
@@ -5665,7 +5615,8 @@ return `<div style="border:1px dashed var(--border);border-radius:6px;padding:8p
 <span style="font-size:12px;color:var(--muted)">فرعي</span>
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-f="title" value="${Utils.escape(sub.title||'')}" placeholder="عنوان الفرعي (عربي، اختياري)" style="flex:1;min-width:140px">
 <input class="form-control" data-s="${si}" data-sub="${bi}" data-f="key" value="${Utils.escape(sub.key||'')}" placeholder="key" dir="ltr" style="width:110px;direction:ltr;text-align:left">
-<input type="number" min="0" max="100" step="0.5" class="form-control" data-s="${si}" data-sub="${bi}" data-f="weight" value="${teRound(sub.weight)}" style="width:90px" title="وزن الفرعي">
+<input type="number" min="0" max="100" step="0.01" required class="form-control" data-s="${si}" data-sub="${bi}" data-f="weight" value="${teRound(sub.weight)}" style="width:90px" title="وزن الفرعي">
+${teMoveButtons(bi,s.subsections.length,`data-s="${si}" data-sub="${bi}"`)}
 <button class="btn btn-sm btn-danger" data-act="del-sub" data-s="${si}" data-sub="${bi}" type="button">حذف</button>
 </div>
 ${itemsHtml}${noItems}
@@ -5678,8 +5629,9 @@ return `<div style="border:1px solid var(--border);border-radius:8px;padding:10p
 <button class="btn btn-sm btn-secondary" data-act="toggle-sec" data-s="${si}" type="button" style="width:32px">${open?'▾':'▸'}</button>
 <input class="form-control" data-s="${si}" data-f="title" value="${Utils.escape(s.title||'')}" placeholder="عنوان القسم (عربي)" style="flex:1;min-width:160px">
 <input class="form-control" data-s="${si}" data-f="key" value="${Utils.escape(s.key||'')}" placeholder="key" dir="ltr" style="width:120px;direction:ltr;text-align:left">
-<input type="number" min="0" max="100" step="0.5" class="form-control" data-s="${si}" data-f="weight" value="${teRound(s.weight)}" style="width:90px" title="وزن القسم">
+<input type="number" min="0" max="100" step="0.01" required class="form-control" data-s="${si}" data-f="weight" value="${teRound(s.weight)}" style="width:90px" title="وزن القسم">
 <select class="form-control" data-s="${si}" data-f="type" style="width:130px"><option value="non-critical" ${s.type!=='critical'?'selected':''}>non-critical</option><option value="critical" ${s.type==='critical'?'selected':''}>critical</option></select>
+${teMoveButtons(si,st.sections.length,`data-s="${si}"`)}
 <button class="btn btn-sm btn-danger" data-act="del-section" data-s="${si}" type="button">حذف</button>
 </div>
 <div style="${open?'':'display:none'}">
@@ -5712,11 +5664,19 @@ const sec=st.sections[si]; if(!sec) return;
 st.dirty=true;
 if(iti!=null){ if(sec.subsections[subi]&&sec.subsections[subi].items[iti]) sec.subsections[subi].items[iti][f]=t.value; }
 else if(subi!=null){ const sub=sec.subsections[subi]; if(sub){ sub[f]= f==='weight'?teRound(t.value):t.value; if(f==='weight') teRecalc(); } }
-else { sec[f]= f==='weight'?teRound(t.value):t.value; if(f==='weight') teRecalc(); }
+else if(f==='weight'){
+  teResize(sec,teRound(t.value));
+  sec.subsections.forEach((b,i)=>{const input=document.querySelector('#te-tree [data-s="'+si+'"][data-sub="'+i+'"][data-f="weight"]');if(input)input.value=b.weight;});
+  teRecalc();
+}else sec[f]=t.value;
 }
 
-function teRedistSections(){ const st=window._teState; const w=teEqualWeights(st.sections.length); st.sections.forEach((s,i)=>s.weight=w[i]); }
-function teRedistSubs(si){ const st=window._teState; const sec=st.sections[si]; const subs=sec.subsections||[]; const n=subs.length; if(!n) return; const W=teRound(sec.weight)||0; const each=teRound(W/n); subs.forEach(s=>s.weight=each); const s2=subs.reduce((a,x)=>a+x.weight,0); subs[n-1].weight=teRound(subs[n-1].weight+(W-s2)); }  // #29: الفرعية تجمع وزن القسم
+function teRedistSections(){ const st=window._teState; const w=teEqualWeights(st.sections.length); st.sections.forEach((s,i)=>teResize(s,w[i])); }
+
+function teRedistSubs(si){
+  const sec=window._teState.sections[si],weights=teEqualWeights(sec.subsections.length,sec.weight);
+  sec.subsections.forEach((sub,i)=>sub.weight=weights[i]);
+}
 
 function teOnClick(e){
 const b=e.target.closest('[data-act]'); if(!b) return;
@@ -5725,6 +5685,12 @@ const act=b.dataset.act; const si=b.dataset.s!=null?+b.dataset.s:null; const sub
 if(act==='toggle-sec'){ st.sections[si]._open = !(st.sections[si]._open!==false); teRenderTree(); return; }
 let changed=true;
 switch(act){
+case 'move-up':
+case 'move-down': {
+  const list=iti!=null?st.sections[si].subsections[subi].items:subi!=null?st.sections[si].subsections:st.sections;
+  const index=iti??subi??si;
+  changed=teMove(list,index,act==='move-up'?-1:1);break;
+}
 case 'add-section': st.sections.push(teNewSection(st.sections.length)); teRedistSections(); break;
 case 'del-section': { const s=st.sections[si]; if(!confirm('حذف القسم «'+(s.title||'—')+'»؟ هذا لا يمكن التراجع عنه قبل الحفظ.')) return; st.sections.splice(si,1); teRedistSections(); break; }
 case 'redist-sections': teRedistSections(); break;
@@ -5742,12 +5708,15 @@ function teClose(){ const st=window._teState; if(st&&st.dirty&&!confirm('هنا�
 
 async function teSave(){
 const st=window._teState; if(!st) return;
-const nm=(st.name||'').trim();
-if(!/^[a-z][a-z0-9_]{1,49}$/.test(nm)){ Toast.error('الاسم يجب أن يبدأ بحرف إنجليزي صغير (2–50: حروف صغيرة/أرقام/شرطة سفلية)'); return; }
-const jr=(st.jobRole||'').trim();
-if(jr && !/^[a-z][a-z0-9_]{1,49}$/.test(jr)){ Toast.error('الدور الوظيفي: صيغة slug غير صحيحة'); return; }
+const label=(st.name||'').trim();
+const nm=label,jr=st.isEdit?st.originalRole:teEncode((st.jobRole||'').trim());
+if(!nm||nm.length>150){Toast.error('اكتب اسم النموذج من ١ إلى ١٥٠ حرفًا');return;}
+if(st.jobRole.trim()&&!jr){Toast.error('اختصر معرّف الدور أو اتركه فارغًا للتوليد التلقائي');return;}
+const secKeys=new Set(),subKeys=new Set(),itemKeys=new Set();
 if(!st.isEdit && !st.deptId){ Toast.error('القسم مطلوب'); return; }
 if(!st.sections.length){ Toast.error('أضف قسماً واحداً على الأقل'); return; }
+const invalidWeight=document.querySelector?.('#te-tree input[data-f="weight"]:invalid');
+if(invalidWeight){Toast.error('حدّد الأوزان بين ٠ و١٠٠ بمنزلتين عشريتين على الأكثر');invalidWeight.focus();return;}
 // بناء نسخة نظيفة + تحقق عميلي + ملء/تصحيح المفاتيح (بلا حقول انتقالية مثل _open)
 const clean=[];
 for(let si=0; si<st.sections.length; si++){ const s=st.sections[si];
@@ -5759,42 +5728,47 @@ if(!(sub.items||[]).length){ Toast.error('الفرعي '+(bi+1)+' في «'+s.tit
 const items=[];
 for(let ii=0; ii<sub.items.length; ii++){ const it=sub.items[ii];
 if(!(it.label||'').trim()){ Toast.error('بند بلا نص في «'+s.title+'»'); return; }
-items.push({ key:teValidKey(it.key,'item_'+(ii+1)), label:it.label.trim() }); }
-subs.push({ key:teValidKey(sub.key,'sub_'+(bi+1)), title:(sub.title||'').trim(), weight:teRound(sub.weight), items }); }
-clean.push({ key:teValidKey(s.key,'section_'+(si+1)), title:s.title.trim(), type:(s.type==='critical'?'critical':'non-critical'), weight:teRound(s.weight), subsections:subs }); }
+items.push({ ...it,key:teUniqueKey(it.key,'item_'+(ii+1),itemKeys), label:it.label.trim() }); }
+subs.push({ ...sub,key:teUniqueKey(sub.key,'sub_'+(bi+1),subKeys), title:(sub.title||'').trim(), weight:teRound(sub.weight), items }); }
+const {_open,...definition}=s;
+clean.push({ ...definition,key:teUniqueKey(s.key,'section_'+(si+1),secKeys), title:s.title.trim(), type:(s.type==='critical'?'critical':'non-critical'), weight:teRound(s.weight), subsections:subs }); }
+if(clean.some(s=>s.weight<0||s.subsections.some(b=>b.weight<0))){Toast.error('الأوزان السالبة غير مسموحة');return;}
 const secSum=teRound(clean.reduce((a,s)=>a+s.weight,0));
 if(secSum!==100){ Toast.error('مجموع أوزان الأقسام = '+secSum+'% (يجب أن يكون 100%)'); return; }
 for(const s of clean){ const ss=teRound(s.subsections.reduce((a,x)=>a+x.weight,0)); const sw=teRound(s.weight); if(ss!==sw){ Toast.error('مجموع أوزان الفرعية في «'+s.title+'» = '+ss+'% (يجب أن يساوي وزن القسم = '+sw+'%)'); return; } }
 const btn=document.getElementById('te-save');
 await submitWithFeedback(btn, 'جارٍ الحفظ...', null, async ()=>{
-// تحقق خادمي عبر _validate_template_sections (م25) مع fallback خطأ الصلاحية
-const { data:vErr, error:vErrRpc } = await window.sb.rpc('_validate_template_sections', { p_type:'section_based', p_sections:clean });
-const permDenied = vErrRpc && (vErrRpc.code==='42501' || /permission denied/i.test(vErrRpc.message||''));
-if(vErrRpc && !permDenied){ if(!handleSessionError(vErrRpc.message)) Toast.error('تعذّر التحقق الخادمي: '+vErrRpc.message); return false; }
-if(!vErrRpc && vErr){ Toast.error(vErr); return false; }
-const tok=(window.getSessionToken?getSessionToken():null);
-let data, error;
-if(st.isEdit) ({data,error}=await window.sb.rpc('update_template',{p_session_token:tok,p_id:st.id,p_name:nm,p_job_role:jr||null,p_sections:clean}));
-else ({data,error}=await window.sb.rpc('create_template',{p_session_token:tok,p_department_id:parseInt(st.deptId),p_name:nm,p_job_role:jr||null,p_template_type:'section_based',p_sections:clean}));
+// Validate the complete tree locally. Creation also validates in SQL.
+const tok=window.getSessionToken?.();
+if(!tok){ Toast.error('انتهت الجلسة'); return false; }
+let data,error;
+if(st.isEdit){
+  const fresh=await fetchTemplateById(st.id);
+  if(!fresh||fresh.template_type!=='section_based'||fresh.department_id!==st.deptId||
+     fresh.version!==st.version||(fresh.job_role||'')!==st.originalRole||fresh.name!==st.originalName){
+    Toast.error('تعذّر تأكيد إصدار النموذج. أعد فتحه قبل التعديل.');return false;
+  }
+  ({data,error}=await window.sb.rpc('update_template',{p_session_token:tok,p_id:st.id,p_name:nm,p_job_role:jr||null,p_sections:clean,p_meta:{expected_version:st.version}}));
+}else{
+  ({data,error}=await window.sb.rpc('create_template',{p_session_token:tok,p_department_id:parseInt(st.deptId),p_name:nm,p_job_role:jr||('model_'+crypto.randomUUID().replaceAll('-','')),p_template_type:'section_based',p_sections:clean}));
+}
 const r=(!error&&Array.isArray(data)&&data[0])?data[0]:(data||null);
 if(!r||!r.ok){ const m=(r&&r.message)||(error&&error.message)||'تعذّر الحفظ'; if(!handleSessionError(m)) Toast.error(m); return false; }
-try{window._mahzamTpls={};}catch(_){}
+teInvalidate();
 st.dirty=false;
-if (window.SupabaseSync) SupabaseSync.invalidateTTL('evaluation_templates');   // ★ #66
-Modal.close(); Toast.success('تم حفظ النموذج «'+nm+'»'); loadTemplatesCards(); return true;
+Modal.close(); Toast.success('تم حفظ النموذج «'+label+'» للتقييمات الجديدة'); loadTemplatesCards(); return true;
 });
 }
+
 async function tmCopy(t){
-if(!t) return;
-const nm=(prompt('اسم النموذج الجديد (slug إنجليزي):','')||'').trim();
-if(!nm) return;
-const jr=(prompt('الدور الوظيفي للنسخة (اختياري — اتركه فارغاً):','')||'').trim()||null;
-const tok=(window.getSessionToken?getSessionToken():null);
-const {data,error}=await window.sb.rpc('copy_template',{p_session_token:tok,p_id:t.id,p_new_name:nm,p_new_job_role:jr});
-const r=(!error&&Array.isArray(data)&&data[0])?data[0]:(data||null);
-if(!r||!r.ok){const m=(r&&r.message)||(error&&error.message)||'تعذّر النسخ'; if(!handleSessionError(m)) Toast.error(m); return;}
-try{window._mahzamTpls={};}catch(_){}
-Toast.success('تم نسخ النموذج'); loadTemplatesCards();
+  if(!t)return;
+  if(t.template_type==='pdf_based_weekly')return openCgWizard('duplicate',t.job_role,t.id);
+  const original=await fetchTemplateById(t.id);
+  if(!original?.template_jsonb?.sections?.length){Toast.error('تعذّر جلب بنود النموذج');return;}
+  const sections=JSON.parse(JSON.stringify(original.template_jsonb.sections));
+  window._teState={isEdit:false,deptId:original.department_id,name:teDisplay(original.name)+' (نسخة)',jobRole:'',
+    adjusted:teBalanceDraft(sections),sections,dirty:false};
+  teShowModal();
 }
 async function tmSetStatus(id,st){
 if(st==='archived' && !confirm('أرشفة النموذج؟ (لا يظهر في القوائم؛ يمكن تفعيله لاحقاً)')) return;
@@ -6450,25 +6424,27 @@ return `<div class="card" style="margin-bottom:16px;border-top:4px solid #1D5BD8
 </div>`;
 }
 const CG_DEFAULT_CRIT = [{name:'الجودة',weight:30},{name:'الإبداع',weight:25},{name:'الالتزام بالبريف',weight:20},{name:'العرض والتقديم',weight:15},{name:'التسليم في الوقت',weight:10}];
-async function openCgWizard(mode, jobRole) {
+async function openCgWizard(mode, jobRole, templateId) {
+let source;
 if (!cgTemplateCanManage()) { Toast.error('غير مصرح'); return; }
 let tpl = { name:'', job_title:'', job_role:'', criteria:[], allowed_action_types:['warning','training','praise','other'], objection_window_hours:48, pdf_max_size_mb:20 };
 if (mode === 'new') {
 tpl.criteria = CG_DEFAULT_CRIT.map((c,i)=>({ id:'c'+(i+1), name:c.name, weight:c.weight, type:'score', min:0, max:100 }));
 } else {
-const src = await fetchCgRoleTemplate(jobRole || null);
+const src = templateId?await fetchTemplateById(templateId):await fetchCgRoleTemplate(jobRole||null);
+source=src;
 if (!src) { Toast.error('النموذج غير موجود'); return; }
 const tj = src.template_jsonb || {};
-tpl.name = tj.name || (jobRole ? 'نموذج '+cgRoleArabic(jobRole) : 'النموذج الافتراضي');
-tpl.job_title = tj.job_title || (jobRole ? cgRoleArabic(jobRole) : '');
+tpl.name = src.name || tj.name || (jobRole ? 'نموذج '+cgRoleArabic(jobRole) : 'النموذج الافتراضي');
+tpl.job_title = tj.job_title || (jobRole ? cgRoleArabic(jobRole) : tpl.name);
 tpl.job_role = jobRole || '';
-tpl.criteria = (Array.isArray(tj.criteria)?tj.criteria:[]).map((c,i)=>({ id:c.id||('c'+(i+1)), name:c.name||'', weight:parseFloat(c.weight)||0, type:c.type||'score', min:c.min!=null?c.min:0, max:c.max!=null?c.max:100 }));
+tpl.criteria = (Array.isArray(tj.criteria)?tj.criteria:[]).map((c,i)=>({ ...c,id:c.id||('c'+(i+1)), name:c.name||'', weight:parseFloat(c.weight)||0, type:c.type||'score', min:c.min!=null?c.min:0, max:c.max!=null?c.max:100 }));
 tpl.allowed_action_types = Array.isArray(tj.allowed_action_types)?tj.allowed_action_types:tpl.allowed_action_types;
 tpl.objection_window_hours = tj.objection_window_hours||48;
 tpl.pdf_max_size_mb = tj.pdf_max_size_mb||20;
 if (mode === 'duplicate') { tpl.name = tpl.name+' (نسخة)'; tpl.job_role=''; tpl.job_title=''; }
 }
-window._cgWiz = { mode, origRole: (mode==='edit'?(jobRole||''):null), step:1, tpl };
+window._cgWiz = { source,mode, origRole: (mode==='edit'?(jobRole||''):null), step:1, tpl };
 cgWizShow();
 }
 function cgWizShow() {
@@ -6486,24 +6462,24 @@ cgWizAttach();
 }
 function cgWizStep1HTML() {
 const w = window._cgWiz, t = w.tpl, locked = (w.mode==='edit');
-return `<div class="form-group"><label class="form-label">اسم النموذج *</label><input class="form-control" id="wiz-name" value="${Utils.escape(t.name||'')}" placeholder="مثال: نموذج مصوّر فيديو"></div>
+return `<div class="form-group"><label class="form-label">اسم النموذج *</label><input class="form-control" maxlength="150" id="wiz-name" value="${Utils.escape(t.name||'')}" placeholder="مثال: نموذج مصوّر فيديو"></div>
 <div class="form-group"><label class="form-label">المسمى الوظيفي (بالعربي) *</label><input class="form-control" id="wiz-jtitle" value="${Utils.escape(t.job_title||'')}" placeholder="مثال: مصوّر فيديو"></div>
-<div class="form-group"><label class="form-label">المعرّف التقني (job_role) * <span title="معرّف إنجليزي فريد بأحرف صغيرة وأرقام و_ فقط — يربط الموظف بالنموذج ولا يظهر للموظفين" style="cursor:help;color:#1D5BD8">ⓘ</span></label>
+<div class="form-group"><label class="form-label">المعرّف التقني (اختياري) <span title="معرّف إنجليزي فريد بأحرف صغيرة وأرقام و_ فقط — يربط الموظف بالنموذج ولا يظهر للموظفين" style="cursor:help;color:#1D5BD8">ⓘ</span></label>
 <input class="form-control" id="wiz-jrole" dir="ltr" value="${Utils.escape(t.job_role||'')}" placeholder="videographer" ${locked?'disabled style="background:#f1f5f9;color:#64748b"':''}>
 ${locked?'<div style="font-size:12px;color:var(--muted);margin-top:4px"> لا يمكن تغيير المعرّف التقني لنموذج موجود (يحافظ على ربط التقييمات)</div>':'<button type="button" class="btn btn-sm btn-secondary" id="wiz-gen" style="margin-top:6px">توليد من الاسم</button>'}</div>`;
 }
 function cgWizStep2HTML() {
 const w = window._cgWiz, crit = w.tpl.criteria;
-const sum = Math.round(crit.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok = Math.round(sum)===100;
-const rows = crit.map((c,i)=>`<tr><td><input class="form-control wiz-cname" data-i="${i}" value="${Utils.escape(c.name||'')}" placeholder="اسم المعيار"></td><td style="width:120px"><input type="number" min="0" max="100" step="0.5" class="form-control wiz-cw" data-i="${i}" value="${c.weight}"></td><td style="width:52px"><button class="btn btn-sm btn-danger wiz-cdel" data-i="${i}">حذف</button></td></tr>`).join('');
+const sum = Math.round(crit.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok = sum===100;
+const rows = crit.map((c,i)=>`<tr><td><input class="form-control wiz-cname" data-i="${i}" value="${Utils.escape(c.name||'')}" placeholder="اسم المعيار"></td><td style="width:120px"><input type="number" min="0" max="100" step="0.01" class="form-control wiz-cw" data-i="${i}" value="${c.weight}"></td><td style="min-width:155px">${teMoveButtons(i,crit.length,`data-i="${i}"`)}<button class="btn btn-sm btn-danger wiz-cdel" data-i="${i}">حذف</button></td></tr>`).join('');
 return `<div style="overflow-x:auto"><table class="table"><thead><tr><th>اسم المعيار</th><th>الوزن</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-<button type="button" class="btn btn-secondary btn-sm" id="wiz-addcrit"> إضافة معيار</button>
+<button type="button" class="btn btn-secondary btn-sm" id="wiz-addcrit"> إضافة معيار</button> <button type="button" class="btn btn-secondary btn-sm" id="wiz-rebalance">توزيع الأوزان</button>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px;border-radius:8px;background:${ok?'#f0fdf4':'#fef2f2'}"><strong>مجموع الأوزان</strong><strong id="wiz-sum" style="font-size:22px;color:${ok?'#16a34a':'#dc2626'}">${sum} / 100</strong></div>
 <div id="wiz-sum-note" style="font-size:12px;margin-top:4px;color:${ok?'#16a34a':'#dc2626'}">${ok?'✓ المجموع صحيح':' يجب أن يساوي المجموع 100 قبل الحفظ'}</div>`;
 }
 function cgWizStep3HTML() {
 const w = window._cgWiz, t = w.tpl;
-const sum = Math.round(t.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100;
+const sum = teRound(t.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100;
 const rows = t.criteria.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)"><span>${Utils.escape(c.name||'—')}</span><strong>0 - ${c.weight}</strong></div>`).join('');
 const warn = (w.mode!=='new') ? '<div class="alert alert-info" style="margin-top:12px;font-size:13px"> التعديلات ستُطبَّق على التقييمات الجديدة فقط، والتقييمات السابقة تحتفظ بالنموذج القديم (snapshot).</div>' : '';
 return `<div class="card"><div class="card-header"><div class="card-title"> ${Utils.escape(t.name||'—')} <span style="font-size:12px;color:var(--muted);font-weight:400">(كما سيراها موظف الجودة)</span></div></div><div class="card-body">
@@ -6528,9 +6504,14 @@ const next=document.getElementById('wiz-next'); if(next) next.addEventListener('
 const save=document.getElementById('wiz-save'); if(save) save.addEventListener('click',cgWizSave);
 if(w.step===1){ const gen=document.getElementById('wiz-gen'); if(gen) gen.addEventListener('click',()=>{ const src=(document.getElementById('wiz-jtitle').value||document.getElementById('wiz-name').value||''); document.getElementById('wiz-jrole').value = src.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }); }
 if(w.step===2){
-const add=document.getElementById('wiz-addcrit'); if(add) add.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.push({id:'c_'+Date.now(),name:'',weight:0,type:'score',min:0,max:100}); cgWizShow(); });
-document.querySelectorAll('.wiz-cdel').forEach(b=>b.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.splice(+b.dataset.i,1); cgWizShow(); }));
-const recompute=()=>{ cgWizSyncStep2(); const sum=Math.round(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok=Math.round(sum)===100; const el=document.getElementById('wiz-sum'), note=document.getElementById('wiz-sum-note'); if(el){el.textContent=sum+' / 100'; el.style.color=ok?'#16a34a':'#dc2626';} if(note){note.textContent=ok?'✓ المجموع صحيح':' يجب أن يساوي المجموع 100 قبل الحفظ'; note.style.color=ok?'#16a34a':'#dc2626';} };
+const balance=()=>{const weights=teEqualWeights(w.tpl.criteria.length);w.tpl.criteria.forEach((c,i)=>c.weight=weights[i]);cgWizShow();};
+document.getElementById('wiz-rebalance').addEventListener('click',()=>{cgWizSyncStep2();balance();});
+document.querySelectorAll('[data-act][data-i]').forEach(b=>b.addEventListener('click',()=>{
+  cgWizSyncStep2();teMove(w.tpl.criteria,Number(b.dataset.i),b.dataset.act==='move-up'?-1:1);cgWizShow();
+}));
+const add=document.getElementById('wiz-addcrit'); if(add) add.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.push({id:'c_'+Date.now(),name:'',weight:0,type:'score',min:0,max:100}); balance(); });
+document.querySelectorAll('.wiz-cdel').forEach(b=>b.addEventListener('click',()=>{ cgWizSyncStep2(); w.tpl.criteria.splice(+b.dataset.i,1); balance(); }));
+const recompute=()=>{ cgWizSyncStep2(); const sum=teRound(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0)*100)/100, ok=sum===100; const el=document.getElementById('wiz-sum'), note=document.getElementById('wiz-sum-note'); if(el){el.textContent=sum+' / 100'; el.style.color=ok?'#16a34a':'#dc2626';} if(note){note.textContent=ok?'✓ المجموع صحيح':' يجب أن يساوي المجموع 100 قبل الحفظ'; note.style.color=ok?'#16a34a':'#dc2626';} };
 document.querySelectorAll('.wiz-cw').forEach(i=>i.addEventListener('input',recompute));
 }
 }
@@ -6539,22 +6520,23 @@ const w = window._cgWiz;
 if(w.step===1){ cgWizSyncStep1();
 if(!w.tpl.name){ Toast.error('اسم النموذج مطلوب'); return; }
 if(!w.tpl.job_title){ Toast.error('المسمى الوظيفي مطلوب'); return; }
-if(w.mode!=='edit'){ if(!w.tpl.job_role){ Toast.error('المعرّف التقني (job_role) مطلوب'); return; } if(!/^[a-z0-9_]+$/.test(w.tpl.job_role)){ Toast.error('المعرّف التقني: أحرف إنجليزية صغيرة وأرقام و_ فقط'); return; } }
+if(w.mode!=='edit'){ if(!w.tpl.job_role)w.tpl.job_role='model_'+crypto.randomUUID().replaceAll('-',''); if(!/^[a-z0-9_]+$/.test(w.tpl.job_role)){ Toast.error('المعرّف التقني: أحرف إنجليزية صغيرة وأرقام و_ فقط'); return; } }
 w.step=2; cgWizShow(); return;
 }
 if(w.step===2){ cgWizSyncStep2();
 if(!w.tpl.criteria.length){ Toast.error('أضف معياراً واحداً على الأقل'); return; }
+if(w.tpl.criteria.some(c=>c.weight<0||c.weight>100||teRound(c.weight)!==c.weight)){Toast.error('حدّد وزن كل معيار بين ٠ و١٠٠ بمنزلتين عشريتين على الأكثر');return;}
 if(w.tpl.criteria.some(c=>!c.name||!c.name.trim())){ Toast.error('كل معيار يحتاج اسماً'); return; }
-const sum=Math.round(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0));
+const sum=teRound(w.tpl.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0));
 if(sum!==100){ Toast.error(`مجموع الأوزان = ${sum} — يجب أن يساوي 100`); return; }
 w.step=3; cgWizShow(); return;
 }
 }
 async function cgWizSave() {
 const w = window._cgWiz, t = w.tpl;
-const sum = Math.round(t.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0));
+const sum = teRound(t.criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0));
 if(!t.name||!t.job_title){ w.step=1; cgWizShow(); Toast.error('أكمل البيانات الأساسية'); return; }
-if(sum!==100){ w.step=2; cgWizShow(); Toast.error('مجموع الأوزان يجب أن يساوي 100'); return; }
+if(sum!==100||t.criteria.some(c=>c.weight<0||c.weight>100)){ w.step=2; cgWizShow(); Toast.error('مجموع الأوزان يجب أن يساوي 100'); return; }
 // م25: تحقق أوزان/بنية خادمي عبر _validate_template_sections (نفس منطق section_based) — قبل الحفظ، يغطّي new+edit
 { const { data: vErr, error: vErrRpc } = await window.sb.rpc('_validate_template_sections', { p_type:'pdf_based_weekly', p_sections:t.criteria });
   // fallback: قبل تنفيذ GRANT (SQL 38) ترجع «permission denied» → نتجاهلها ونتابع بالتحقق العميلي فقط (سلوك ما قبل م25)
@@ -6565,13 +6547,11 @@ const payload = { name:t.name, job_title:t.job_title, job_role:(w.mode==='edit'?
 const btn = document.getElementById('wiz-save');
 await submitWithFeedback(btn, 'جارٍ الحفظ...', null, async () => {
 let data, error;
-if(w.mode==='edit'){ ({data,error} = await window.sb.rpc('upsert_evaluation_template',{ p_session_token:cgToken(), p_department_id:cgDeptId(), p_template:payload, p_template_type:'pdf_based_weekly', p_job_role:(w.origRole||null) })); }
+if(w.mode==='edit'){ ({data,error} = await window.sb.rpc('upsert_evaluation_template',{ p_session_token:cgToken(), p_department_id:w.source.department_id, p_template:{...payload,_expected_id:w.source.id,_expected_version:w.source.version}, p_template_type:'pdf_based_weekly', p_job_role:(w.origRole||null) })); }
 else { ({data,error} = await window.sb.rpc('create_cg_template',{ p_session_token:cgToken(), p_department_id:cgDeptId(), p_job_role:t.job_role, p_template:payload })); }
 const r = Array.isArray(data)?data[0]:data;
 if(error || !r || !r.ok){ const m=(r&&r.message)||(error&&error.message)||'تعذّر الحفظ'; if(!handleSessionError(m)) Toast.error(m); return false; }
-if(window._templates) delete window._templates[cgDeptId()]; if(window._jrCache) delete window._jrCache[cgDeptId()];
-if (window.SupabaseSync) SupabaseSync.invalidateTTL('evaluation_templates');   // ★ #66
-Modal.close(); Toast.success(w.mode==='edit'?'تم تحديث النموذج (يُطبَّق على التقييمات الجديدة فقط)':'تم إنشاء النموذج بنجاح'); loadTemplatesTree(); return true;
+teInvalidate(); Modal.close(); Toast.success(w.mode==='edit'?'تم تحديث النموذج (يُطبَّق على التقييمات الجديدة فقط)':'تم إنشاء النموذج بنجاح'); loadTemplatesTree(); return true;
 });
 }
 function cgTemplateToggle(jobRole, active) {
@@ -6965,8 +6945,9 @@ if (period === 'year') params.year = document.getElementById('rep-year')?.value;
 if (period === 'month') params.month = document.getElementById('rep-month')?.value;
 if (period === 'custom') { params.from = document.getElementById('rep-from')?.value; params.to = document.getElementById('rep-to')?.value; }
 if(params.from&&params.to&&params.from>params.to){Toast.error('تاريخ البداية يجب أن يسبق تاريخ النهاية');return;}
-const s = document.getElementById('rep-sup')?.value; if (s) params.sup = s;
-const em = document.getElementById('rep-emp')?.value; if (em && event?.target?.id!=='rep-sup') params.emp = em;
+const unit=document.getElementById('rep-unit')?.value; if(unit)params.unit=unit;
+const s = document.getElementById('rep-sup')?.value; if (s && event?.target?.id!=='rep-unit') params.sup = s;
+const em = document.getElementById('rep-emp')?.value; if (em && !['rep-sup','rep-unit'].includes(event?.target?.id)) params.emp = em;
 navigate('reports', params);
 };
 document.querySelectorAll('.rep-filter').forEach(el => el.addEventListener('change', applyRepFilters));
